@@ -1,0 +1,56 @@
+{
+  "bahce-mobilyalari": {
+    "src": "/assets/categories/olive-chair.webp",
+    "alt": {
+      "tr": "Bahçe Mobilyaları",
+      "en": "Garden furniture",
+      "ar": "أثاث الحدائق",
+      "ru": "Садовая мебель"
+    }
+  },
+  "cadirlar": {
+    "src": "/assets/categories/tents.webp",
+    "alt": {
+      "tr": "Çadırlar",
+      "en": "Tents",
+      "ar": "الخيام",
+      "ru": "Шатры"
+    }
+  },
+  "pergolalar": {
+    "src": "/assets/categories/pergola-terrace.webp",
+    "alt": {
+      "tr": "Pergolalar",
+      "en": "Pergolas",
+      "ar": "البرجولات",
+      "ru": "Перголы"
+    }
+  },
+  "plastik-paletler": {
+    "src": "/assets/categories/blue-pallet.webp",
+    "alt": {
+      "tr": "Plastik Paletler",
+      "en": "Plastic pallets",
+      "ar": "المنصات البلاستيكية",
+      "ru": "Пластиковые поддоны"
+    }
+  },
+  "cop-konteynerleri": {
+    "src": "/assets/categories/green-lid-bin.webp",
+    "alt": {
+      "tr": "Çöp Konteynerleri",
+      "en": "Waste containers",
+      "ar": "حاويات النفايات",
+      "ru": "Контейнеры для отходов"
+    }
+  },
+  "plastik-urunler": {
+    "src": "/assets/categories/beige-crate.webp",
+    "alt": {
+      "tr": "Plastik Ürünler",
+      "en": "Plastic products",
+      "ar": "المنتجات البلاستيكية",
+      "ru": "Изделия из пластика"
+    }
+  }
+}

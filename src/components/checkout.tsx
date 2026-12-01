@@ -1,0 +1,267 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import Link from 'next/link';
+import { useBasket, saveBasket } from './basket';
+import type { Locale } from '@/lib/model';
+import type { SaleSettings, Summary } from '@/lib/commerce-model';
+import { saleText } from '@/lib/checkout-copy';
+
+export function Checkout({
+  locale,
+  settings,
+}: {
+  locale: Locale;
+  settings: SaleSettings;
+}) {
+  const items = useBasket();
+  const text = (key: Parameters<typeof saleText>[1]) => saleText(locale, key);
+  const [method, setMethod] = useState<'pickup' | 'delivery'>(
+    settings.pickup ? 'pickup' : 'delivery',
+  );
+  const [region, setRegion] = useState('');
+  const [approved, setApproved] = useState(false);
+  const [result, setResult] = useState<{
+    summary: Summary;
+    review: string;
+    selection: string;
+  }>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const requestId = useRef('');
+  const selection = {
+    locale,
+    method,
+    region: method === 'delivery' ? region : '',
+    items: items.map(({ id, variant, quantity }) => ({
+      id,
+      variant,
+      quantity,
+    })),
+  };
+  const signature = JSON.stringify(selection);
+  const current = result?.selection === signature ? result : undefined;
+  const format = (value: string, currency: string) =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency }).format(
+      Number(value),
+    );
+  async function send(submit: boolean, form?: FormData) {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/checkout', {
+        method: submit ? 'POST' : 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(
+          submit
+            ? {
+                ...Object.fromEntries(form!),
+                ...selection,
+                website: '',
+                id: (requestId.current ||= crypto.randomUUID()),
+                district: form?.get('district') || '',
+                address: form?.get('address') || '',
+                acknowledge: approved,
+                review: current?.review,
+              }
+            : selection,
+        ),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (submit && response.status === 409) {
+          setResult(undefined);
+          requestId.current = '';
+        }
+        setError(
+          locale === 'tr' && typeof data.error === 'string'
+            ? data.error
+            : text('error'),
+        );
+        return;
+      }
+      if (submit) {
+        saveBasket([]);
+        window.location.assign(data.path);
+      } else {
+        setResult({ ...data, selection: signature });
+        setApproved(false);
+        requestId.current = '';
+      }
+    } catch {
+      setError(text('error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!items.length)
+    return (
+      <div className="empty-state">
+        <p>{text('empty')}</p>
+        <Link className="button button-dark" href={'/' + locale + '/urunler'}>
+          {text('continue')}
+        </Link>
+      </div>
+    );
+  return (
+    <div className="quote-layout checkout-layout">
+      <form
+        className="quote-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (current && approved)
+            void send(true, new FormData(event.currentTarget));
+        }}
+      >
+        <fieldset>
+          <legend>{text('payment')}</legend>
+          {(['pickup', 'delivery'] as const)
+            .filter((item) => settings[item])
+            .map((item) => (
+              <label className="checkout-method" key={item}>
+                <input
+                  type="radio"
+                  name="method-choice"
+                  checked={method === item}
+                  onChange={() => {
+                    setMethod(item);
+                    setApproved(false);
+                  }}
+                />
+                {text(item)}
+              </label>
+            ))}
+        </fieldset>
+        {method === 'pickup' ? (
+          <p>{settings.pickupAddress}</p>
+        ) : (
+          <>
+            <label className="input-label">
+              {text('region')}
+              <select
+                required
+                value={region}
+                onChange={(event) => {
+                  setRegion(event.target.value);
+                  setApproved(false);
+                }}
+              >
+                <option value="">—</option>
+                {settings.regions.map((item) => (
+                  <option key={item.name}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="input-label">
+              {text('district')}
+              <input name="district" required minLength={2} maxLength={120} />
+            </label>
+            <label className="input-label">
+              {text('address')}
+              <textarea name="address" required minLength={8} maxLength={600} />
+            </label>
+          </>
+        )}
+        <div className="two-fields">
+          <label className="input-label">
+            {text('name')}
+            <input
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={160}
+            />
+          </label>
+          <label className="input-label">
+            {text('company')}
+            <input name="company" autoComplete="organization" maxLength={160} />
+          </label>
+          <label className="input-label">
+            {text('phone')}
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              maxLength={60}
+            />
+          </label>
+          <label className="input-label">
+            {text('email')}
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+            />
+          </label>
+        </div>
+        <label className="input-label">
+          {text('notes')}
+          <textarea name="message" maxLength={3500} />
+        </label>
+        {current && (
+          <>
+            <p className="prose-copy">{current.summary.policies}</p>
+            <label className="checkout-method">
+              <input
+                type="checkbox"
+                checked={approved}
+                onChange={(event) => setApproved(event.target.checked)}
+                required
+              />
+              {text('agree')}
+            </label>
+          </>
+        )}
+        {error && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
+        <div className="action-row">
+          <button
+            className="button button-outline"
+            type="button"
+            disabled={busy || (method === 'delivery' && !region)}
+            onClick={() => void send(false)}
+          >
+            {text('review')}
+          </button>
+          <button
+            className="button button-dark"
+            disabled={busy || !current || !approved}
+          >
+            {text('submit')}
+          </button>
+        </div>
+      </form>
+      <section className="quote-summary" aria-live="polite">
+        <h2>{text('bag')}</h2>
+        {(current?.summary.lines || items).map((item) => (
+          <p key={item.id + ':' + item.variant}>
+            {item.quantity} × {item.name}
+            {'option' in item && item.option && ' · ' + item.option}
+            {'total' in item &&
+              current &&
+              ' · ' + format(item.total, current.summary.currency)}
+          </p>
+        ))}
+        {current && (
+          <dl className="specifications">
+            {(['subtotal', 'shipping', 'total'] as const).map((key) => (
+              <div key={key}>
+                <dt>{text(key)}</dt>
+                <dd>
+                  {format(current.summary[key], current.summary.currency)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+    </div>
+  );
+}

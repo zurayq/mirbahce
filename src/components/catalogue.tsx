@@ -1,0 +1,398 @@
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { copy } from '@/lib/copy';
+import { loc, type Category, type Locale, type PublicSite } from '@/lib/model';
+import {
+  campaigns,
+  catalogue,
+  categoryTrail,
+  descendants,
+  publicPrice,
+} from '@/lib/store';
+import { toCard } from '@/lib/showroom';
+import { Breadcrumbs } from '@/lib/seo';
+import { CardGrid } from './showroom';
+import { Picture } from './pictures';
+import { rows } from '@/lib/db';
+import { verifiedAvailability, type Inventory } from '@/lib/stock';
+import { saleText } from '@/lib/checkout-copy';
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+export const first = (query: SearchParams, key: string) =>
+  (Array.isArray(query[key]) ? query[key][0] : query[key]) || '';
+const normalize = (value: string) =>
+  value
+    .toLocaleLowerCase('tr')
+    .replaceAll('ı', 'i')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
+const pageLength = 16;
+export async function Catalogue({
+  item,
+  locale,
+  settings,
+  query,
+}: {
+  item?: Category;
+  locale: Locale;
+  settings: PublicSite;
+  query: SearchParams;
+}) {
+  const [{ cats, items }, active, stock] = await Promise.all([
+    catalogue(),
+    campaigns(),
+    rows<Inventory>('SELECT * FROM inventory'),
+  ]);
+  const base = '/' + locale;
+  const path = base + (item ? '/kategori/' + item.slug : '/urunler');
+  const scope = item ? descendants(cats, item.id) : undefined;
+  const chosen = cats.find(
+    (row) =>
+      row.slug === first(query, 'category') && (!scope || scope.has(row.id)),
+  );
+  const categoryScope = chosen ? descendants(cats, chosen.id) : scope;
+  const input = first(query, 'q').trim().slice(0, 120);
+  const attr = first(query, 'attribute').slice(0, 200);
+  const value = first(query, 'value').trim().slice(0, 200);
+  const sorting = first(query, 'sort');
+  const colour = first(query, 'colour').slice(0, 150);
+  const availability = first(query, 'availability');
+  const maxPrice = first(query, 'maxPrice').slice(0, 16);
+  const choices = [
+    ...new Set(
+      items.flatMap((product) =>
+        product.data.variants
+          .filter((option) => option.published !== false && option.hex)
+          .map((option) => loc(option.name, locale)),
+      ),
+    ),
+  ].sort();
+  const list = items.filter(
+    (product) =>
+      !categoryScope ||
+      (product.categoryId && categoryScope.has(product.categoryId)),
+  );
+  const attributes = [
+    ...new Set(
+      list.flatMap((product) =>
+        product.data.specs.map((spec) => loc(spec.label, locale)),
+      ),
+    ),
+  ]
+    .slice(0, 130)
+    .sort((a, b) => a.localeCompare(b, locale));
+  const keywords = normalize(input).split(/\s+/).filter(Boolean);
+  const filtered = list.filter((product) => {
+    const data = product.data;
+    if (keywords.length) {
+      const haystack = normalize(
+        [
+          loc(data.name, locale),
+          data.name.tr,
+          data.sku,
+          loc(data.short, locale),
+          ...data.specs.flatMap((spec) => [
+            loc(spec.label, locale),
+            loc(spec.value, locale),
+          ]),
+        ].join(' '),
+      );
+      if (!keywords.every((word) => haystack.includes(word))) return false;
+    }
+    const variants = data.variants.filter(
+      (option) => option.published !== false,
+    );
+    const options = data.variants.length ? variants : [undefined];
+    if (
+      (colour || availability || (settings.showPrices && maxPrice)) &&
+      !options.some((option) => {
+        const inventory = stock.find(
+          (row) =>
+            row.product_id === product.id && row.variant === (option?.id || ''),
+        );
+        const actual = verifiedAvailability(
+          inventory,
+          option?.availability || data.availability,
+        );
+        const price = publicPrice(
+          option?.price
+            ? { ...product, price: option.price, discount: null }
+            : product,
+          settings,
+          active,
+          cats,
+        );
+        return (
+          (!colour || (option?.hex && loc(option.name, locale) === colour)) &&
+          (!availability || availability === actual) &&
+          (!settings.showPrices ||
+            !maxPrice ||
+            (price && Number(price.final) <= Number(maxPrice)))
+        );
+      })
+    )
+      return false;
+    if (!attr && !value) return true;
+    return data.specs.some(
+      (spec) =>
+        (!attr || loc(spec.label, locale) === attr) &&
+        (!value ||
+          normalize(loc(spec.value, locale)).includes(normalize(value))),
+    );
+  });
+  if (sorting === 'latest')
+    filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  if (sorting === 'name')
+    filtered.sort((a, b) =>
+      loc(a.data.name, locale).localeCompare(loc(b.data.name, locale), locale),
+    );
+  if (
+    (sorting === 'price-up' || sorting === 'price-down') &&
+    settings.showPrices
+  ) {
+    const prices = new Map(
+      filtered.map((product) => {
+        const price = publicPrice(product, settings, active, cats);
+        return [product.id, price ? Number(price.final) : null];
+      }),
+    );
+    filtered.sort((a, b) => {
+      const av = prices.get(a.id),
+        bv = prices.get(b.id);
+      if (av == null || bv == null)
+        return av == null ? (bv == null ? 0 : 1) : -1;
+      return sorting === 'price-up' ? av - bv : bv - av;
+    });
+  }
+  const last = Math.max(1, Math.ceil(filtered.length / pageLength));
+  const current = Math.min(
+    last,
+    Math.max(1, Number.parseInt(first(query, 'page'), 10) || 1),
+  );
+  const shown = filtered
+    .slice((current - 1) * pageLength, current * pageLength)
+    .map((product) => toCard(product, settings, active, cats, locale, stock));
+  const trail = [
+    { label: loc(copy.home, locale), path: base },
+    { label: loc(copy.all, locale), path: base + '/urunler' },
+    ...categoryTrail(cats, item).map((cat) => ({
+      label: loc(cat.data.name, locale),
+      path: base + '/kategori/' + cat.slug,
+    })),
+  ];
+  const options = item
+    ? cats.filter((cat) => cat.parentId === item.id)
+    : cats.filter((cat) => !cat.parentId);
+  const pageHref = (index: number) =>
+    path +
+    '?' +
+    new URLSearchParams(
+      Object.entries({
+        q: input,
+        sort: sorting,
+        attribute: attr,
+        value,
+        category: chosen?.slug || '',
+        colour,
+        availability,
+        maxPrice,
+        page: String(index),
+      }).filter(([, v]) => Boolean(v)),
+    );
+  return (
+    <main className="shell catalogue-page">
+      <Breadcrumbs trail={trail} />
+      <div
+        className={
+          'catalogue-intro' + (item?.data.image.src ? ' illustrated' : '')
+        }
+      >
+        <div>
+          <h1>{item ? loc(item.data.name, locale) : loc(copy.all, locale)}</h1>
+          {item && <p>{loc(item.data.description, locale)}</p>}
+        </div>
+        {item?.data.image.src && (
+          <div className="catalogue-cover">
+            <Picture
+              image={item.data.image}
+              locale={locale}
+              sizes="(max-width: 680px) 100vw, 35vw"
+            />
+          </div>
+        )}
+      </div>
+      {!!options.length && (
+        <nav
+          className="category-tabs"
+          aria-label={loc(copy.categories, locale)}
+        >
+          <Link href={path} aria-current="page">
+            {loc(copy.all, locale)}
+          </Link>
+          {options.map((option) => (
+            <Link key={option.id} href={base + '/kategori/' + option.slug}>
+              {loc(option.data.name, locale)}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <form action={path} className="filters">
+        <div className="filter-search">
+          <Search size={19} />
+          <input
+            type="search"
+            defaultValue={input}
+            maxLength={120}
+            name="q"
+            aria-label={loc(copy.search, locale)}
+            placeholder={loc(copy.searchPlaceholder, locale)}
+          />
+        </div>
+        {!item && (
+          <select
+            name="category"
+            defaultValue={chosen?.slug || ''}
+            aria-label={loc(copy.categories, locale)}
+          >
+            <option value="">{loc(copy.categories, locale)}</option>
+            {cats.map((cat) => (
+              <option key={cat.id} value={cat.slug}>
+                {cat.parentId ? '— ' : ''}
+                {loc(cat.data.name, locale)}
+              </option>
+            ))}
+          </select>
+        )}
+        {item && chosen && (
+          <input type="hidden" name="category" value={chosen.slug} />
+        )}
+        {attributes.length > 0 && (
+          <>
+            <select
+              name="attribute"
+              defaultValue={attr}
+              aria-label={loc(copy.attribute, locale)}
+            >
+              <option value="">{loc(copy.attribute, locale)}</option>
+              {attributes.map((label) => (
+                <option key={label}>{label}</option>
+              ))}
+            </select>
+            <input
+              name="value"
+              defaultValue={value}
+              maxLength={200}
+              placeholder={loc(copy.attributeValue, locale)}
+              aria-label={loc(copy.attributeValue, locale)}
+            />
+          </>
+        )}
+        <select
+          name="sort"
+          defaultValue={sorting}
+          aria-label={loc(copy.sort, locale)}
+        >
+          <option value="">{loc(copy.defaultSort, locale)}</option>
+          <option value="latest">{loc(copy.latest, locale)}</option>
+          <option value="name">{loc(copy.name, locale)}</option>
+          {settings.showPrices && (
+            <>
+              <option value="price-up">{loc(copy.priceUp, locale)}</option>
+              <option value="price-down">{loc(copy.priceDown, locale)}</option>
+            </>
+          )}
+        </select>
+        {choices.length > 0 && (
+          <select
+            name="colour"
+            aria-label={saleText(locale, 'colour')}
+            defaultValue={colour}
+          >
+            <option value="">{saleText(locale, 'colour')}</option>
+            {choices.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        )}
+        <select
+          name="availability"
+          aria-label={saleText(locale, 'availability')}
+          defaultValue={availability}
+        >
+          <option value="">{saleText(locale, 'availability')}</option>
+          {Object.entries(copy.stock).map(([key, label]) => (
+            <option key={key} value={key}>
+              {loc(label, locale)}
+            </option>
+          ))}
+        </select>
+        {settings.showPrices && (
+          <input
+            name="maxPrice"
+            type="number"
+            min={0}
+            step="0.01"
+            aria-label={saleText(locale, 'maxPrice')}
+            placeholder={saleText(locale, 'maxPrice')}
+            defaultValue={maxPrice}
+          />
+        )}
+        <button className="button button-dark">
+          <SlidersHorizontal size={17} />
+          {loc(copy.filter, locale)}
+        </button>
+      </form>
+      <div className="results-head">
+        <span>
+          {new Intl.NumberFormat(locale).format(filtered.length)}{' '}
+          {loc(copy.result, locale)}
+        </span>
+        {(input || chosen || sorting || attr || value) && (
+          <Link className="text-link" href={path}>
+            {loc(copy.clear, locale)}
+          </Link>
+        )}
+      </div>
+      {shown.length ? (
+        <CardGrid cards={shown} cats={cats} locale={locale} />
+      ) : (
+        <div className="empty-state">
+          <p>
+            {loc(
+              item?.data.placeholder ? copy.placeholder : copy.empty,
+              locale,
+            )}
+          </p>
+          <Link className="button button-outline" href={base + '/iletisim'}>
+            {loc(copy.contact, locale)}
+          </Link>
+        </div>
+      )}
+      {last > 1 && (
+        <nav className="pagination">
+          <span>
+            {current} / {last}
+          </span>
+          {current > 1 && (
+            <Link
+              className="icon-button"
+              href={pageHref(current - 1)}
+              aria-label={loc(copy.previous, locale)}
+            >
+              <ArrowLeft className="directional" size={20} />
+            </Link>
+          )}
+          {current < last && (
+            <Link
+              className="icon-button"
+              href={pageHref(current + 1)}
+              aria-label={loc(copy.next, locale)}
+            >
+              <ArrowRight className="directional" size={20} />
+            </Link>
+          )}
+        </nav>
+      )}
+    </main>
+  );
+}
