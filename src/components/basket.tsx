@@ -88,7 +88,7 @@ export function addBasket(item: BasketItem) {
   const items = read();
   const match = items.find((existing) => same(existing, item));
   if (!match && items.length >= 50) return false;
-  return saveBasket(
+  const saved = saveBasket(
     match
       ? items.map((existing) =>
           same(existing, item)
@@ -100,6 +100,8 @@ export function addBasket(item: BasketItem) {
         )
       : [...items, item],
   );
+  if (saved) window.dispatchEvent(new CustomEvent('mirbahce-bag-add', { detail: item.slug }));
+  return saved;
 }
 export function BasketIcon({
   locale,
@@ -192,6 +194,7 @@ export function BasketIcon({
         <div className="bag-actions">
           <Link className="button button-dark"
             href={'/' + locale + (directOrder ? '/odeme' : items.length ? '/teklif' : '/urunler')}
+            data-storefront-event={directOrder ? 'checkout-start' : items.length ? 'quote-start' : undefined}
             onClick={() => drawer.close(true)}>
             {directOrder ? saleText(locale, 'checkout') : items.length ? loc(copy.requestTitle, locale) : saleText(locale, 'continue')}
           </Link>

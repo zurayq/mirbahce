@@ -21,12 +21,22 @@ export function StorefrontActivity() {
       if (slug && route === 'kategori') record('category', slug);
     }
     function contact(event: MouseEvent) {
-      const href = event.target instanceof Element ? event.target.closest('a[href]')?.getAttribute('href') : '';
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      const href = link?.getAttribute('href');
+      const kind = link?.getAttribute('data-storefront-event');
       if (href?.startsWith('tel:')) record('phone');
       if (href?.startsWith('https://wa.me/')) record('whatsapp');
+      if (kind === 'checkout-start' || kind === 'quote-start') record(kind);
+    }
+    function bag(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') record('bag-add', event.detail);
     }
     document.addEventListener('click', contact);
-    return () => document.removeEventListener('click', contact);
+    window.addEventListener('mirbahce-bag-add', bag);
+    return () => {
+      document.removeEventListener('click', contact);
+      window.removeEventListener('mirbahce-bag-add', bag);
+    };
   }, [pathname]);
   return null;
 }

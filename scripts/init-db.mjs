@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { applyCatalogueRelease, auditCatalogueAssets } from './catalogue-release.mjs';
 import { randomUUID } from 'node:crypto';
 import nextEnv from '@next/env';
 import ts from 'typescript';
@@ -21,6 +22,7 @@ const commerceSql = await readFile(
   'utf8',
 );
 const workspaceSql = await readFile(new URL('../db/inventory-workspace.sql', import.meta.url), 'utf8');
+const operationsSql = await readFile(new URL('../db/operations.sql', import.meta.url), 'utf8');
 const connection = await mysql.createConnection({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
@@ -55,26 +57,24 @@ try {
     readJson('../data/catalogue/products.json'),
     readJson('../db/wordpress-seed.json'),
   ]) : [[], [], null];
-  if (seed) {
-    const photos = new Set();
-    for (const product of seedProducts) {
-      for (const variant of product.data.variants) {
-        for (const src of [variant.gallery?.[0]?.src, variant.lifestyle?.src]) {
-          if (!/^\/assets\/catalogue-staging\/[a-z0-9-]+\/[a-z0-9-]+\/(studio|lifestyle)\.webp$/.test(src ?? ''))
-            throw new Error('Invalid curated catalogue photograph for ' + product.slug);
-          photos.add(src);
-        }
-      }
-    }
-    await Promise.all([...photos].map(src => access(new URL('../public' + src, import.meta.url))));
-  }
+  if (seed) await auditCatalogueAssets(seedCategories, seedProducts);
   await connection.query("SET time_zone='+00:00'");
-  for (const statement of (sql + ';' + commerceSql + ';' + workspaceSql)
+  for (const statement of (sql + ';' + commerceSql + ';' + workspaceSql + ';' + operationsSql)
     .split(';')
     .map((value) => value.trim())
     .filter(Boolean))
     await connection.query(statement);
   await makeStockNullable(connection);
+  for (const [table, column, definition] of [
+    ['requests', 'notification_attempts', 'INT UNSIGNED NOT NULL DEFAULT 0'],
+    ['request_items', 'variant_id', "VARCHAR(180) NOT NULL DEFAULT ''"],
+  ]) {
+    const [[{ found }]] = await connection.execute(
+      'SELECT COUNT(*) AS found FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?',
+      [table, column],
+    );
+    if (!found) await connection.query('ALTER TABLE ' + table + ' ADD COLUMN ' + column + ' ' + definition);
+  }
   await connection.beginTransaction();
   await connection.execute('INSERT IGNORE INTO site (id,data) VALUES (1,?)', [
     JSON.stringify(siteDefaults),
@@ -205,6 +205,8 @@ try {
   }
   if (process.argv.includes('--clean-fixtures'))
     await cleanKnownFixtures(connection);
+  const [audit] = await connection.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('catalogue-repository-audit-2026')");
+  if (audit.affectedRows) await applyCatalogueRelease(connection);
   await connection.commit();
   console.log(
     seed

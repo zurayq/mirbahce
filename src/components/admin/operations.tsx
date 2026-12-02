@@ -45,6 +45,7 @@ import { adjustPrice, normalizePrice } from '@/lib/inventory-workspace';
 type Choice = readonly [string, string];
 type CampaignDraft = Omit<Campaign, 'id'> & { id?: string };
 import { dateTr } from '@/lib/admin-labels';
+import type { MediaUse } from '@/lib/media';
 const blankCampaign = (): CampaignDraft => ({
   enabled: false,
   kind: 'percent',
@@ -537,6 +538,7 @@ export function RequestDetails({ row }: { row: RequestRow }) {
         </Badge>
       </summary>
       <div className="request-details">
+        <a className="button button-outline" href={'/admin/teklif-belgesi/' + row.id}>Teklif PDF belgesi</a>
         <dl className="request-meta">
           <dt>Talep no</dt>
           <dd>{row.id}</dd>
@@ -631,7 +633,7 @@ export function RequestDetails({ row }: { row: RequestRow }) {
     </details>
   );
 }
-export function MediaLibrary({ items }: { items: Media[] }) {
+export function MediaLibrary({ items, usage }: { items: Media[]; usage: Record<string, MediaUse[]> }) {
   const [file, setFile] = useState<File>();
   const [alt, setAlt] = useState('');
   const [fileVersion, bump] = useState(0);
@@ -688,13 +690,13 @@ export function MediaLibrary({ items }: { items: Media[] }) {
               .includes(query.toLocaleLowerCase('tr')),
           )
           .map((item) => (
-            <MediaCard key={item.id} item={item} />
+            <MediaCard key={item.id} item={item} usage={usage[item.id] ?? []} />
           ))}
       </div>
     </div>
   );
 }
-function MediaCard({ item }: { item: Media }) {
+function MediaCard({ item, usage }: { item: Media; usage: MediaUse[] }) {
   const action = useAction();
   const [alt, setAlt] = useState(item.alt);
   return (
@@ -707,6 +709,7 @@ function MediaCard({ item }: { item: Media }) {
         />
       </div>
       <p className="media-filename">{item.filename}</p>
+      {usage.length ? <ul>{usage.map(use => <li key={use.label + use.href}><Link href={use.href}>{use.label} ({use.count})</Link></li>)}</ul> : <p>Kayıtlı kullanım yok</p>}
       <Field name="Alternatif metin" value={alt} onChange={setAlt} />
       <div className="admin-actions">
         <Button
@@ -739,6 +742,7 @@ function MediaCard({ item }: { item: Media }) {
           size="icon"
           variant="danger"
           aria-label="Görseli sil"
+          disabled={action.busy || usage.length > 0}
           onClick={() => {
             if (confirm('Görseli silmek istiyor musunuz?'))
               void action.run(() =>

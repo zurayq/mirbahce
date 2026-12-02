@@ -2279,7 +2279,7 @@
       "sku": "PM307",
       "gallery": [
         {
-          "src": "/assets/catalogue-staging/pm307-premium-table/dark-green/studio.webp",
+          "src": "/assets/catalogue-staging/pm307-premium-table/dark-green-verified/studio.webp",
           "alt": {
             "tr": "PM307 Kare Masa",
             "en": "PM307 Square Table",
@@ -2542,7 +2542,7 @@
           "ar": "طاولة خارجية بسطح مربع 80 × 80 سم.",
           "ru": "Уличный стол с квадратной столешницей 80 × 80 см."
         },
-        "image": "/assets/catalogue-staging/pm307-premium-table/dark-green/studio.webp",
+        "image": "/assets/catalogue-staging/pm307-premium-table/dark-green-verified/studio.webp",
         "index": false,
         "canonical": ""
       },

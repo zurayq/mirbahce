@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { documentCopy } from '@/lib/document-copy';
 import { Check, MessageCircle, Phone, Share2 } from 'lucide-react';
 import { Gallery } from './gallery';
 import { addBasket, Quantity, type BasketItem } from './basket';
@@ -106,6 +108,9 @@ export function VariantShowcase({
                   .join(' · ')}
                 aria-pressed={option.id === row.id}
                 onClick={() => {
+                  const next = new URL(window.location.href);
+                  next.searchParams.set('variant', row.id);
+                  window.history.replaceState(null, '', next);
                   setSelected(row.id);
                   setAdded(false);
                 }}
@@ -221,6 +226,10 @@ export function VariantShowcase({
             </div>
           </div>
         )}
+      </div>
+      <div className="document-links">
+        <Link href={new URL(item.url).pathname + '/qr' + (option.id ? '?variant=' + encodeURIComponent(option.id) : '')}>{documentCopy[locale].qr}</Link>
+        <Link href={'/' + locale + '/karsilastir?p=' + encodeURIComponent(item.slug)}>{documentCopy[locale].compare}</Link>
       </div>
       {(phone || number) && !controlsNearBottom && (
         <div className="mobile-commerce-contact">

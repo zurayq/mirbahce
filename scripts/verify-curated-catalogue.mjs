@@ -13,6 +13,7 @@ const db = await mysql.createConnection({
   charset: 'utf8mb4',
 });
 const failures = [];
+const origin = process.env.MIRBAHCE_TEST_ORIGIN || 'http://localhost:3000';
 const mojibake = /[\u00c3\u00c2\u00d0\u00d9\u00d8\ufffd]|\?{2,}/;
 function inspectText(value, label) {
   if (typeof value === 'string' && mojibake.test(value)) failures.push(`${label}: text encoding anomaly`);
@@ -56,18 +57,18 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const routes = ['/tr', '/tr/urunler?page=1', '/tr/urun/venus-armchair', '/tr/urun/pm307-premium-table', '/admin/giris'];
 const statuses = [];
 for (const route of routes) {
-  const response = await page.goto(`http://127.0.0.1:3000${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 15000 });
   statuses.push({ route, status: response?.status() });
   if (!response?.ok()) failures.push(`${route}: HTTP ${response?.status()}`);
 }
 const productRoutes = [];
 for (const row of rows) {
   const route = `/tr/urun/${row.slug}`;
-  const response = await page.goto(`http://127.0.0.1:3000${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 15000 });
   productRoutes.push({ route, status: response?.status() });
   if (!response?.ok()) failures.push(`${route}: HTTP ${response?.status()}`);
 }
-await page.goto('http://127.0.0.1:3000/tr/urun/venus-armchair', { waitUntil: 'domcontentloaded' });
+await page.goto(origin + '/tr/urun/venus-armchair', { waitUntil: 'domcontentloaded' });
 const swatches = await page.locator('button.product-swatch').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
 const expected = ['Kapuçino', 'Kahverengi', 'Tik', 'Kırmızı', 'Mavi', 'Sarı', 'Turuncu', 'Yeşil'];
 for (const color of expected) {
@@ -83,7 +84,7 @@ for (const color of expected) {
   if (!imageUrls.some((src) => src.includes(`/venus-armchair/${key}/studio.webp`)) && !imageUrls.some((src) => src.includes(`/venus-armchair/${key}/studio-verified.webp`))) failures.push(`Venus ${color}: studio image not selected`);
   if (!imageUrls.some((src) => src.includes(`/venus-armchair/${key}/lifestyle.webp`))) failures.push(`Venus ${color}: lifestyle image not selected`);
 }
-await page.goto('http://127.0.0.1:3000/tr/urun/pm307-premium-table', { waitUntil: 'domcontentloaded' });
+await page.goto(origin + '/tr/urun/pm307-premium-table', { waitUntil: 'domcontentloaded' });
 const pm307Images = await page.locator('img').evaluateAll((imgs) => imgs.map((img) => {
   const src = img.currentSrc || img.src;
   try { const url = new URL(src); return decodeURIComponent(url.searchParams.get('url') || src); } catch { return src; }

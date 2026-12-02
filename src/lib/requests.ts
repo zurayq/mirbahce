@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { dueMail } from './mail-retry';
 import { execute, rows, transaction, json } from './db';
 import { HttpError, appOrigin } from './security';
 import { loc, type Product, type QuoteInput } from './model';
@@ -110,7 +111,7 @@ export async function saveRequest(input: QuoteInput) {
       }
       lines.set(key, item.quantity);
       await execute(
-        'INSERT INTO request_items (request_id,position,product_id,name,slug,variant,quantity) VALUES (?,?,?,?,?,?,?)',
+        'INSERT INTO request_items (request_id,position,product_id,name,slug,variant,variant_id,quantity) VALUES (?,?,?,?,?,?,?,?)',
         [
           input.id,
           position,
@@ -118,6 +119,7 @@ export async function saveRequest(input: QuoteInput) {
           loc(product.data.name, input.locale),
           product.slug,
           variation ? loc(variation.name, input.locale) : '',
+          variation?.id || '',
           item.quantity,
         ],
         cx,
@@ -129,12 +131,15 @@ export async function saveRequest(input: QuoteInput) {
 }
 
 // Adapted from Nero Home's database-backed SMTP claim and plain-text notification.
-export async function notify(id: string) {
+export const dueQuoteMail = dueMail('notification', 'notification_at', 'notification_attempts');
+
+export async function notify(id: string, automatic = false) {
   const recipient =
     (await site()).notificationTo || process.env.NOTIFICATION_TO || '';
   if (!smtpEnabled(recipient)) return { sent: false, disabled: true };
   const claim = await execute(
-    "UPDATE requests SET notification='sending',notification_at=UTC_TIMESTAMP(3) WHERE id=? AND (notification IN ('disabled','pending','failed') OR (notification='sending' AND notification_at<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE)))",
+    "UPDATE requests SET notification='sending',notification_attempts=notification_attempts+1,notification_at=UTC_TIMESTAMP(3) WHERE id=? AND " +
+      (automatic ? dueQuoteMail : "(notification IN ('disabled','pending','failed') OR (notification='sending' AND notification_at<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 15 MINUTE)))"),
     [id],
   );
   if (!claim.affectedRows) return { sent: false, disabled: false };
@@ -191,14 +196,14 @@ export async function notify(id: string) {
       messageId: '<' + id + '@' + new URL(appOrigin()).hostname + '>',
     });
     if (!result.accepted.length) throw new Error('SMTP rejected');
-    await execute("UPDATE requests SET notification='sent' WHERE id=?", [id]);
+    await execute("UPDATE requests SET notification='sent',notification_at=UTC_TIMESTAMP(3) WHERE id=?", [id]);
     return { sent: true, disabled: false };
   } catch (error) {
     console.error(
       'Mirbahçe SMTP failure',
       (error as { code?: string })?.code || 'SMTP',
     );
-    await execute("UPDATE requests SET notification='failed' WHERE id=?", [id]);
+    await execute("UPDATE requests SET notification='failed',notification_at=UTC_TIMESTAMP(3) WHERE id=?", [id]);
     return { sent: false, disabled: false };
   }
 }

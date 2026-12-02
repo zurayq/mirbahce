@@ -11,6 +11,7 @@ import { lockCommerce, updateOrder, type Inventory } from '@/lib/commerce';
 import { saleSchema, status } from '@/lib/commerce-model';
 import { execute, json, rows, transaction } from '@/lib/db';
 import { deliverOrderMail } from '@/lib/order-mail';
+import { adminActivity } from '@/lib/admin-activity';
 
 const action = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('settings'), value: saleSchema }),
@@ -128,6 +129,7 @@ export async function POST(request: Request) {
           );
         }
       });
+    await adminActivity(admin.id, 'commerce-' + input.kind, 'id' in input ? input.id : null);
     return Response.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

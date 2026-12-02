@@ -5,6 +5,7 @@ import { bodyJson, errorResponse, HttpError, requireAdmin } from '@/lib/security
 import type { Product } from '@/lib/model';
 import type { Inventory } from '@/lib/stock';
 import { normalizePrice, workspaceAction, type WorkspaceChange } from '@/lib/inventory-workspace';
+import { adminActivity } from '@/lib/admin-activity';
 
 type ProductData = Product['data'] & { packageSize?: number };
 type PriceRecord = { product_id: string; variant: string; old_price: string | null; new_price: string | null };
@@ -111,6 +112,7 @@ export async function POST(request: Request) {
       }
       if (input.action === 'restore')
         await execute('UPDATE price_batches SET restored_at=UTC_TIMESTAMP(3) WHERE id=?', [input.id], cx);
+      await adminActivity(admin.id, input.action === 'restore' ? 'inventory-restore' : 'inventory-batch', input.action === 'restore' ? input.id : batch, cx);
     });
     return Response.json({ ok: true });
   } catch (error) {

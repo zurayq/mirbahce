@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { documentCopy } from '@/lib/document-copy';
 import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { copy } from '@/lib/copy';
 import { loc, type Category, type Locale, type PublicSite } from '@/lib/model';
@@ -112,7 +113,7 @@ export async function Catalogue({
         );
         const actual = verifiedAvailability(
           inventory,
-          option?.availability || data.availability,
+          data.availability, option?.availability,
         );
         const price = publicPrice(
           product,
@@ -209,6 +210,10 @@ export async function Catalogue({
         <div>
           <h1>{item ? loc(item.data.name, locale) : loc(copy.all, locale)}</h1>
           {item && <p>{loc(item.data.description, locale)}</p>}
+          <div className="document-links">
+            <Link href={base + '/katalog'}>{documentCopy[locale].catalogue}</Link>
+            <Link href={base + '/karsilastir'}>{documentCopy[locale].compare}</Link>
+          </div>
         </div>
         {item?.data.image.src && (
           <div className="catalogue-cover">

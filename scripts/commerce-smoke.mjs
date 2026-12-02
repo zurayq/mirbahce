@@ -159,6 +159,17 @@ try {
     region: 'QA Region',
     items: [{ id: product, variant: 'green', quantity: 3 }],
   };
+  const writeAvailability = (parent, child) => conn.query('UPDATE products SET data=? WHERE id=?', [
+    JSON.stringify({ ...data, availability: parent, variants: [{ ...variant, availability: child }] }), product,
+  ]);
+  await body(await stock(5, false, 5), 200);
+  for (const [parent, child] of [['out-of-stock', 'in-stock'], ['in-stock', 'out-of-stock']]) {
+    await writeAvailability(parent, child);
+    const unavailable = await guest.put('/api/checkout', { data: selection });
+    assert.equal(unavailable.status(), 409, await unavailable.text());
+  }
+  await writeAvailability('in-stock');
+  await body(await stock(5, true, 5), 200);
   const review = await body(
     await guest.put('/api/checkout', { data: selection }),
     200,
@@ -202,6 +213,17 @@ try {
   assert.equal(await quantity(), 5);
   const update = (id, status) =>
     put({ kind: 'order', id, status, paid: false, notes: '' });
+  await body(await stock(5, false, 5), 200);
+  for (const [parent, child] of [['out-of-stock', 'in-stock'], ['in-stock', 'out-of-stock']]) {
+    await writeAvailability(parent, child);
+    const blocked = await update(ids[0], 'accepted');
+    assert.equal(blocked.status(), 409, await blocked.text());
+    const [[current]] = await conn.query('SELECT status FROM commerce_orders WHERE id=?', [ids[0]]);
+    assert.equal(current.status, 'pending');
+    assert.equal(await quantity(), 5);
+  }
+  await writeAvailability('in-stock');
+  await body(await stock(5, true, 5), 200);
   const approvals = await Promise.all(ids.map((id) => update(id, 'accepted')));
   assert.deepEqual(
     approvals.map((response) => response.status()).sort(),

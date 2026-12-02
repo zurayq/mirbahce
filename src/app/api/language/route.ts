@@ -14,9 +14,12 @@ export async function GET(request: Request) {
     sameSite: 'lax',
     secure: process.env.APP_ORIGIN?.startsWith('https:'),
   });
+  const pathname = page.split(/[?#]/, 1)[0];
   const path =
-    localPath.safeParse(page).success &&
-    new RegExp('^/' + selected + '(?:/|[?]|$)').test(page)
+    page.length <= 4096 && !/[\u0000-\u001f]/.test(page) &&
+    localPath.safeParse(pathname).success &&
+    new RegExp('^/' + selected + '(?:/|$)').test(pathname) &&
+    new RegExp('^/' + selected + '(?:/|$)').test(new URL(pathname, url.origin).pathname)
       ? page
       : '/' + selected;
   return Response.redirect(

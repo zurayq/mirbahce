@@ -23,7 +23,7 @@ import {
 } from './commerce-model';
 
 export type { Inventory } from './stock';
-import { hasTrackedStock, type Inventory } from './stock';
+import { hasTrackedStock, mayOrderQuantity, type Inventory } from './stock';
 export type OrderRow = {
   id: string;
   fingerprint: string;
@@ -143,12 +143,7 @@ export async function review(
     const inv = stock.find(
       (row) => row.product_id === item.id && row.variant === item.variant,
     );
-    if (
-      inv?.tracking &&
-      (!hasTrackedStock(inv) ||
-        inv.quantity < item.quantity ||
-        (variant?.availability || product.data.availability) === 'out-of-stock')
-    )
+    if (!mayOrderQuantity(inv, item.quantity, product.data.availability, variant?.availability))
       throw new HttpError(409, 'Seçilen miktar için yeterli stok yok.');
     const wholesale = product.data.wholesale;
     if (
@@ -350,6 +345,8 @@ export async function updateOrder(
               409,
               'Ürün veya varyant artık siparişe açık değil.',
             );
+          if (!restore && !mayOrderQuantity(inv, line.quantity, data?.availability, option?.availability))
+            throw new HttpError(409, 'Ürün siparişe kapalı veya stok yetersiz.');
           if (restore) {
             const [entry] = await rows(
               'SELECT id FROM inventory_history WHERE order_id=? AND product_id=? AND variant=? AND cause=?',
@@ -358,13 +355,7 @@ export async function updateOrder(
             );
             if (!entry) continue;
           } else if (!inv?.tracking) continue;
-          if (
-            inv?.quantity == null ||
-            (!restore &&
-              (inv.quantity < line.quantity ||
-                (option?.availability || data?.availability) ===
-                  'out-of-stock'))
-          )
+          if (inv?.quantity == null)
             throw new HttpError(
               409,
               'Stok yetersiz veya eski stok kaydı eksik.',

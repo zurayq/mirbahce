@@ -4,14 +4,17 @@ import { trackingPath, type OrderRow } from './commerce';
 import { orderLabel, type OrderStatus, type Snapshot } from './commerce-model';
 import { appOrigin } from './security';
 import { site } from './store';
+import { dueMail } from './mail-retry';
 
-export async function deliverOrderMail(id: string) {
+export const dueOrderMail = dueMail('state', 'updated_at', 'attempts');
+
+export async function deliverOrderMail(id: string, only?: { event: OrderStatus; recipient: string }) {
   const [order] = await rows<OrderRow>(
     'SELECT * FROM commerce_orders WHERE id=?',
     [id],
   );
   if (!order) return;
-  const jobs = await rows<{ event: OrderStatus; recipient: string }>(
+  const jobs = only ? [only] : await rows<{ event: OrderStatus; recipient: string }>(
     "SELECT event,recipient FROM commerce_mail WHERE order_id=? AND state<>'sent' ORDER BY updated_at",
     [id],
   );
@@ -20,7 +23,8 @@ export async function deliverOrderMail(id: string) {
   const snapshot = json<Snapshot>(order.snapshot);
   for (const job of jobs) {
     const claim = await execute(
-      "UPDATE commerce_mail SET state='sending',attempts=attempts+1 WHERE order_id=? AND event=? AND recipient=? AND (state IN ('pending','failed') OR (state='sending' AND updated_at<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 15 MINUTE)))",
+      "UPDATE commerce_mail SET state='sending',attempts=attempts+1 WHERE order_id=? AND event=? AND recipient=? AND " +
+        (only ? dueOrderMail : "(state IN ('pending','failed') OR (state='sending' AND updated_at<DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 15 MINUTE)))"),
       [id, job.event, job.recipient],
     );
     if (!claim.affectedRows) continue;
@@ -108,8 +112,9 @@ export async function deliverOrderMail(id: string) {
       );
     }
     await execute(
-      'UPDATE commerce_mail SET state=? WHERE order_id=? AND event=? AND recipient=?',
+      'UPDATE commerce_mail SET state=?,updated_at=UTC_TIMESTAMP(3) WHERE order_id=? AND event=? AND recipient=?',
       [state, id, job.event, job.recipient],
     );
   }
+  return jobs.length;
 }

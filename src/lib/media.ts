@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { execute, rows, transaction, json } from './db';
 import { HttpError } from './security';
 import type { Media } from './model';
+import type { PoolConnection } from 'mysql2/promise';
 
 // Store image variants separately from the release directory, as in Nero Home.
 const root = () => path.resolve(process.env.MEDIA_DIR || '.runtime/media');
@@ -69,22 +70,46 @@ export async function upload(
   }
   return { id, filename, alt, widths, createdAt: new Date().toISOString() };
 }
+const referenceTables = [
+  ['site', 'id', 'Yayındaki site', '/admin/site'],
+  ['site_drafts', 'admin_id', 'Site taslağı', '/admin/site'],
+  ['site_versions', 'id', 'Yayın geçmişi', '/admin/surumler'],
+  ['categories', 'id', 'Kategori', '/admin/kategoriler'],
+  ['products', 'id', 'Ürün', '/admin/urunler'],
+  ['campaigns', 'id', 'Kampanya', '/admin/kampanyalar'],
+] as const;
+
+export type MediaUse = { label: string; href: string; count: number };
+
+async function mediaUsage(id?: string, cx?: PoolConnection) {
+  const result: Record<string, MediaUse[]> = {};
+  for (const [table, key, label, href] of referenceTables) {
+    const query = id
+      ? `SELECT ${key} AS id,data FROM ${table} WHERE data LIKE ? LIMIT 1`
+      : `SELECT ${key} AS id,data FROM ${table} WHERE data LIKE ?`;
+    const records = await rows<{ id: string; data: unknown }>(query, ['%"/media/' + (id ? id + '"' : '') + '%'], cx);
+    for (const record of records) {
+      const source = typeof record.data === 'string' ? record.data : JSON.stringify(record.data);
+      const ids = new Set([...source.matchAll(/"\/media\/([0-9a-f-]{36})"/gi)].map(match => match[1]));
+      for (const reference of ids) {
+        const uses = result[reference] ??= [];
+        const destination = table === 'categories' || table === 'products' || table === 'campaigns' ? href + '/' + record.id : href;
+        const existing = uses.find(item => item.label === label && item.href === destination);
+        if (existing) existing.count++;
+        else uses.push({ label, href: destination, count: 1 });
+      }
+    }
+  }
+  return result;
+}
+
+export const allMediaUsage = () => mediaUsage();
+
 export async function deleteMedia(id: string) {
   await transaction(async (cx) => {
     await rows('SELECT id FROM site WHERE id=1 FOR UPDATE', [], cx);
-    const pattern = '%' + '"/media/' + id + '"' + '%';
-    for (const table of ['site', 'categories', 'products', 'campaigns']) {
-      const [found] = await rows(
-        'SELECT id FROM ' + table + ' WHERE data LIKE ? LIMIT 1',
-        [pattern],
-        cx,
-      );
-      if (found)
-        throw new HttpError(
-          409,
-          'Bu görsel kullanımda. Önce ilgili içerikten kaldırın.',
-        );
-    }
+    if ((await mediaUsage(id, cx))[id]?.length)
+      throw new HttpError(409, 'Bu görsel içerikte, taslakta veya yayın geçmişinde kullanımda.');
     const result = await execute('DELETE FROM media WHERE id=?', [id], cx);
     if (!result.affectedRows) throw new HttpError(404, 'Görsel bulunamadı.');
   });

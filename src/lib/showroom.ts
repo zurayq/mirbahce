@@ -60,7 +60,7 @@ export function toCard(
           unavailable:
             verifiedAvailability(
               inventory,
-              item.availability || product.data.availability,
+              product.data.availability, item.availability,
             ) === 'out-of-stock',
         },
       ];

@@ -11,8 +11,8 @@ const groups = [
   ['Satış ve Ürünler', [['urunler', 'Ürünler', Boxes], ['kategoriler', 'Kategoriler', FolderTree], ['stok', 'Fiyat ve Stok', Coins],
     ['siparisler', 'Siparişler', ClipboardList], ['talepler', 'Teklif Talepleri', ClipboardList], ['kampanyalar', 'Kampanyalar', Tags]]],
   ['Web Sitesi', [['site', 'Siteyi Düzenle', PanelsTopLeft], ['medya', 'Medya', Image], ['ceviriler', 'Çeviriler', Languages]]],
-  ['Büyüme', [['istatistikler', 'İstatistikler', BarChart3], ['seo', 'SEO ve Google Alışveriş', Globe2]]],
-  ['Sistem', [['ayarlar', 'Ayarlar', Settings]]],
+  ['Büyüme', [['istatistikler', 'İstatistikler', BarChart3], ['seo', 'SEO ve Google Alışveriş', Globe2], ['kalite', 'İçerik ve SEO Sağlığı', Globe2]]],
+  ['Sistem', [['ayarlar', 'Ayarlar', Settings], ['etkinlik', 'Yönetici Etkinliği', ClipboardList]]],
 ] as const;
 
 function Navigation({ pending, grouped = true }: { pending: number; grouped?: boolean }) {

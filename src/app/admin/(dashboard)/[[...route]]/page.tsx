@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { orderLabel, type OrderStatus } from '@/lib/commerce-model';
 import { isDeepStrictEqual } from 'node:util';
 import { rows, json } from '@/lib/db';
+import { allMediaUsage } from '@/lib/media';
 import type { Site } from '@/lib/model';
 import { notFound } from 'next/navigation';
 import {
@@ -674,7 +675,7 @@ export default async function Management({ params, searchParams }: Props) {
     return (
       <>
         <Heading title={titles[part]} />
-        <MediaLibrary items={files} />
+        <MediaLibrary items={files} usage={await allMediaUsage()} />
       </>
     );
   if (part === 'seo')

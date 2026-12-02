@@ -12,6 +12,7 @@ import {
   verifyPassword,
 } from '@/lib/security';
 import { mutate } from '@/lib/admin-ops';
+import { adminActivity } from '@/lib/admin-activity';
 
 const account = z.object({
   email: z.email().max(254),
@@ -49,9 +50,13 @@ export async function POST(
       await logout();
       return Response.json({ ok: true });
     }
-    return Response.json(
-      await mutate(action, await bodyJson(request), admin.id),
-    );
+    const input: unknown = await bodyJson(request);
+    const result = await mutate(action, input, admin.id);
+    if (action !== 'prices-preview') {
+      const candidate = (value: unknown) => value && typeof value === 'object' && 'id' in value ? value.id : null;
+      await adminActivity(admin.id, action, candidate(result) ?? candidate(input));
+    }
+    return Response.json(result);
   } catch (error) {
     return errorResponse(error);
   }

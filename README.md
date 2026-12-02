@@ -41,6 +41,8 @@ Requirements are Node.js 22 or newer, npm, and MySQL 8.0+ or MariaDB 10.6+ with 
 
 Running `npm run db:init` without `--seed` installs the schema and initial site copy. The `--seed` option installs the curated products and categories from `data/catalogue`, verifies their local photographs, and imports legacy redirects with available product destinations. It preserves existing products and prices. A fresh seed leaves prices and inventory unconfigured. Back up the database before a schema upgrade. An existing database with the old catalogue needs a separate content migration if it should match the curated release exactly.
 
+Follow the [MeoHost cPanel staging runbook](docs/meohost-staging.md) for Node 22, persistent media, HTTPS, mail verification and scheduled retries.
+
 ## Managed content
 
 - **Ürünler and Kategoriler** manage publication, localized names and copy, category hierarchy, technical specifications, variants, media, and metadata. Imported technical content is initially Turkish. Untranslated fields use the Turkish source text. Translated catalogue entries become eligible for their localized sitemap URLs. Russian is available alongside Turkish, English, and Arabic.

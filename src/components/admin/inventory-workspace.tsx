@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Minus, Plus, Search, Tag } from 'lucide-react';
 import { adjustPrice, normalizePrice, type WorkspaceChange } from '@/lib/inventory-workspace';
+import { inventoryCsv, inventoryCsvChanges } from '@/lib/inventory-csv';
 import type { Asset } from '@/lib/model';
 import { Picture } from '@/components/pictures';
 import { request, useAction } from './action';
@@ -156,6 +157,39 @@ export function InventoryWorkspace({ tiles, categories, history, stockHistory, c
   const visible = filtered.slice(index * pageSize, (index + 1) * pageSize);
   const selectedRows = tiles.filter(tile => selected.has(tile.key));
   const parents = [...new Map(tiles.filter(tile => tile.variant).map(tile => [tile.id, tile])).values()];
+  function exportSheet() {
+    const entries = [...parents.map(tile => ({ ...tile, key: tile.id, variant: '', colour: '', sku: '', price: tile.base, quantity: null, pack: null })), ...tiles];
+    const csv = inventoryCsv(entries.map(tile => ({
+      product_id: tile.id, variant_id: tile.variant, product: tile.name, colour: tile.colour, sku: tile.sku,
+      price: tile.price ?? '', quantity: tile.quantity?.toString() ?? '', package_size: tile.pack?.toString() ?? '',
+    })));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = 'mirbahce-fiyat-stok.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }
+  async function importSheet(file: File) {
+    try {
+      if (file.size > 1024 * 1024) throw new Error('CSV dosyası 1 MB sınırını aşıyor.');
+      const snapshot = new Map<string, { tracking: boolean; parentOnly?: boolean }>(tiles.map(tile => [tile.key, tile]));
+      for (const tile of parents) snapshot.set(tile.id, { tracking: false, parentOnly: true });
+      const updates = inventoryCsvChanges(await file.text(), snapshot);
+      setConfirming(false);
+      setDrafts(previous => {
+        const next = { ...previous };
+        for (const { key, data } of updates) {
+          const current = tiles.find(tile => tile.key === key) ?? { price: parents.find(tile => tile.id === key)?.base };
+          const merged = { ...next[key], ...data };
+          const patched = Object.fromEntries(Object.entries(merged).filter(([field, value]) => current[field as keyof typeof current] !== value));
+          if (Object.keys(patched).length) next[key] = patched;
+          else delete next[key];
+        }
+        return next;
+      });
+      setPreview(`${updates.length} CSV satırı doğrulandı. Değişiklikleri kaydetmeden önce gözden geçirin.`);
+    } catch (error) { setPreview(error instanceof Error ? error.message : 'CSV dosyası okunamadı.'); }
+  }
   function change(tile: Tile, patch: Draft) {
     setConfirming(false);
     setDrafts(previous => {
@@ -236,6 +270,18 @@ export function InventoryWorkspace({ tiles, categories, history, stockHistory, c
         <Button variant="ghost" size="small" onClick={() => setSelected(new Set())}>Seçimi temizle</Button>
         <span>{new Set(selectedRows.map(tile => tile.id)).size} ürün · {selectedRows.length} seçili satış kaydı</span>
       </div>
+      <details className="inventory-options">
+        <summary>CSV içe ve dışa aktarma</summary>
+        <div className="admin-actions">
+          <Button variant="secondary" size="small" onClick={exportSheet}>CSV indir</Button>
+          <label>CSV ile değişiklikleri önizle <input type="file" accept=".csv,text/csv" onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (file) void importSheet(file);
+          }} /></label>
+        </div>
+        <p>Boş hücreler değişiklik yapmaz. Bir değeri silmek için CLEAR yazın. Sütun başlıklarını ve kimlikleri koruyun.</p>
+      </details>
       <div className="workspace-bulk">
         <select aria-label="Toplu fiyat işlemi" value={operation} onChange={event => setOperation(event.target.value)}>
           <option value="plus-fixed">Sabit tutar artır</option><option value="minus-fixed">Sabit tutar azalt</option>

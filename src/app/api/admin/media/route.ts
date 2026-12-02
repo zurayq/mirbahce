@@ -9,10 +9,11 @@ import {
 } from '@/lib/security';
 import { execute } from '@/lib/db';
 import { id, mediaSchema, text } from '@/lib/model';
+import { adminActivity } from '@/lib/admin-activity';
 
 export async function POST(request: Request) {
   try {
-    await requireAdmin(request);
+    const admin = await requireAdmin(request);
     const url = new URL(request.url);
     const filename = text(255)
       .min(1)
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       filename,
       alt,
     );
+    await adminActivity(admin.id, 'media-upload', result.id);
     return Response.json(result, { status: 201 });
   } catch (error) {
     return errorResponse(error);
@@ -36,13 +38,14 @@ export async function POST(request: Request) {
 }
 export async function PATCH(request: Request) {
   try {
-    await requireAdmin(request);
+    const admin = await requireAdmin(request);
     const value = mediaSchema.parse(await bodyJson(request, 4000));
     const result = await execute('UPDATE media SET alt=? WHERE id=?', [
       value.alt,
       value.id,
     ]);
     if (!result.affectedRows) throw new HttpError(404, 'Görsel bulunamadı.');
+    await adminActivity(admin.id, 'media-edit', value.id);
     return Response.json({ ok: true });
   } catch (error) {
     return errorResponse(error);
@@ -50,9 +53,10 @@ export async function PATCH(request: Request) {
 }
 export async function DELETE(request: Request) {
   try {
-    await requireAdmin(request);
+    const admin = await requireAdmin(request);
     const value = z.object({ id }).parse(await bodyJson(request, 4000));
     await deleteMedia(value.id);
+    await adminActivity(admin.id, 'media-delete', value.id);
     return Response.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

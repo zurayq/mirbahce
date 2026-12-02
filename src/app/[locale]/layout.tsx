@@ -3,7 +3,9 @@ import Script from 'next/script';
 import { MobileContact } from '@/components/mobile-contact';
 import { StorefrontWhatsApp } from '@/components/floating-whatsapp';
 import { StorefrontActivity } from '@/components/storefront-activity';
-import { headers } from 'next/headers';
+import { headers, cookies } from 'next/headers';
+import { PrivacyPreferences } from '@/components/privacy-preferences';
+import { analyticsAllowed, consentCookie } from '@/lib/privacy';
 import { Header, Footer } from '@/components/showroom';
 import { catalogue, publicSite } from '@/lib/store';
 import { populatedCategories } from '@/lib/home-catalogue';
@@ -23,6 +25,9 @@ export default async function PublicLayout({
   const privatePage = /^\/(?:tr|en|ar|ru)\/(?:siparis|odeme)(?:\/|$)/.test(
     pathname,
   );
+  const choice = (await cookies()).get(consentCookie)?.value;
+  const metricsEnabled = !privatePage && process.env.INDEXING_DISABLED !== 'true';
+  const analytics = metricsEnabled && choice === analyticsAllowed;
   if (!isLocale(locale)) notFound();
   const [settings, { cats, items }, saleSettings] = await Promise.all([
     publicSite(),
@@ -39,9 +44,10 @@ export default async function PublicLayout({
   return (
     <>
       <Header site={settings} cats={navigationCats} cards={cards} locale={locale} ordering={saleSettings.enabled} />
-      {!privatePage && process.env.INDEXING_DISABLED !== 'true' && <StorefrontActivity />}
+      {analytics && <StorefrontActivity />}
       {children}
       <Footer site={settings} cats={navigationCats} locale={locale} />
+      {metricsEnabled && <PrivacyPreferences locale={locale} choice={choice} analyticsId={settings.analytics} />}
       {settings.whatsapp && settings.floatingWhatsappEnabled !== false && (
         <StorefrontWhatsApp number={settings.whatsapp} locale={locale} />
       )}
@@ -50,7 +56,7 @@ export default async function PublicLayout({
         phone={settings.phone}
         number={settings.whatsapp}
       />
-      {!privatePage &&
+      {analytics &&
         settings.analytics &&
         process.env.NODE_ENV === 'production' &&
         process.env.INDEXING_DISABLED !== 'true' && (
@@ -63,9 +69,9 @@ export default async function PublicLayout({
               }
             />
             <Script strategy="afterInteractive" id="mirbahce-analytics">
-              {'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",' +
+              {'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});gtag("js",new Date());gtag("config",' +
                 JSON.stringify(settings.analytics) +
-                ');'}
+                ',{allow_google_signals:false,allow_ad_personalization_signals:false});'}
             </Script>
           </>
         )}

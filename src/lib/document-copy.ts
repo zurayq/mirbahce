@@ -1,0 +1,6 @@
+export const documentCopy = {
+  tr: { catalogue: 'Katalog PDF', compare: 'Ürünleri karşılaştır', qr: 'Ürün QR etiketi', print: 'Yazdır / PDF kaydet', quote: 'Fiyat teklifi', unit: 'Birim fiyat', total: 'Toplam', item: 'Ürün', colour: 'Seçenek', quantity: 'Adet', specs: 'Özellikler', select: 'Ürün seçin', unavailable: 'Fiyat için iletişime geçin' },
+  en: { catalogue: 'Catalogue PDF', compare: 'Compare products', qr: 'Product QR label', print: 'Print / Save as PDF', quote: 'Quotation', unit: 'Unit price', total: 'Total', item: 'Product', colour: 'Option', quantity: 'Quantity', specs: 'Specifications', select: 'Select a product', unavailable: 'Contact us for pricing' },
+  ar: { catalogue: 'كتالوج PDF', compare: 'مقارنة المنتجات', qr: 'ملصق رمز المنتج', print: 'طباعة / حفظ PDF', quote: 'عرض سعر', unit: 'سعر الوحدة', total: 'الإجمالي', item: 'المنتج', colour: 'الخيار', quantity: 'الكمية', specs: 'المواصفات', select: 'اختر منتجًا', unavailable: 'اتصل بنا لمعرفة السعر' },
+  ru: { catalogue: 'Каталог PDF', compare: 'Сравнить товары', qr: 'QR-этикетка товара', print: 'Печать / сохранить PDF', quote: 'Коммерческое предложение', unit: 'Цена за единицу', total: 'Итого', item: 'Товар', colour: 'Вариант', quantity: 'Количество', specs: 'Характеристики', select: 'Выберите товар', unavailable: 'Уточните цену у нас' },
+} as const;

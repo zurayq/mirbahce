@@ -8,7 +8,8 @@ import {
 } from './store';
 import { sales, type Inventory } from './commerce';
 import { rows } from './db';
-import { verifiedAvailability } from './stock';
+import { hasTrackedStock, verifiedAvailability } from './stock';
+import { validGtin } from './identifiers';
 
 const xml = (value: string) =>
   value.replace(
@@ -40,6 +41,18 @@ export async function googleFeed() {
     site.currency === 'TRY' &&
     site.seo.index &&
     publicUrl('/').startsWith('https:');
+  const gtinCounts = new Map<string, number>();
+  for (const { data } of items) {
+    if (!data.google?.include || data.placeholder) continue;
+    const values = data.variants.length
+      ? data.variants.filter(variant => variant.published !== false).map(variant => variant.gtin)
+      : [data.google.gtin];
+    for (const value of values) {
+      if (!value || !validGtin(value)) continue;
+      const normalized = value.padStart(14, '0');
+      gtinCounts.set(normalized, (gtinCounts.get(normalized) ?? 0) + 1);
+    }
+  }
   const reports = items.flatMap((product) => {
     const data = product.data;
     const variants = data.variants.filter((item) => item.published !== false);
@@ -57,7 +70,9 @@ export async function googleFeed() {
           item.product_id === product.id &&
           item.variant === (variant?.id || ''),
       );
-      const availability = verifiedAvailability(inventory).replaceAll('-', '_');
+      const availability = hasTrackedStock(inventory)
+        ? verifiedAvailability(inventory, data.availability, variant?.availability).replaceAll('-', '_')
+        : '';
       const images = (
         variant?.gallery?.some((image) => image.src)
           ? variant.gallery
@@ -67,6 +82,8 @@ export async function googleFeed() {
             ]
       ).filter((image) => image.src);
       const google = data.google;
+      const gtin = variant ? variant.gtin || '' : google?.gtin || '';
+      const mpn = variant ? variant.mpn || '' : google?.mpn || '';
       const reasons = [
         !ready &&
           'Akış ayarları, HTTPS, indeksleme, TRY ve kapıda ödeme bölgelerini kontrol edin.',
@@ -76,10 +93,9 @@ export async function googleFeed() {
         price && new Decimal(price.final).lte(0) && 'Pozitif fiyat gerekli.',
         !images.length && 'Ürün görseli gerekli.',
         !(data.short.tr || data.description.tr) && 'Türkçe açıklama gerekli.',
-        (!['in_stock', 'out_of_stock'].includes(availability) ||
-          (availability === 'in_stock' &&
-            (variant?.availability || data.availability) === 'out-of-stock')) &&
-          'Doğrulanmış stok durumu gerekli.',
+        !availability && 'Doğrulanmış stok durumu gerekli.',
+        gtin && !validGtin(gtin) && 'GTIN kontrol basamağı geçersiz.',
+        gtin && (gtinCounts.get(gtin.padStart(14, '0')) ?? 0) > 1 && 'GTIN birden fazla kayıt için kullanılıyor.',
         !google?.brand && 'Doğrulanmış marka gerekli.',
         variant && !variant.hex && 'Renk bilgisi gerekli.',
         (data.wholesale?.minimum || 1) > 1 &&
@@ -109,8 +125,8 @@ export async function googleFeed() {
         color: variant?.name.tr || '',
         material: google?.material || '',
         google_product_category: google?.category || '',
-        gtin: variant ? '' : google?.gtin || '',
-        mpn: variant ? '' : google?.mpn || '',
+        gtin,
+        mpn,
       };
       return {
         key,

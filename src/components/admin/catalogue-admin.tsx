@@ -420,6 +420,14 @@ export function ProductEditor({
                   })
                 }
               />
+              <div className="admin-two">
+                {(['gtin', 'mpn'] as const).map(key => (
+                  <Field key={key} name={key === 'gtin' ? 'Doğrulanmış varyant GTIN' : 'Varyant üretici kodu (MPN)'}
+                    value={variant[key] || ''} onChange={value => details({
+                      variants: data.variants.map((row, i) => i === index ? { ...row, [key]: value || undefined } : row),
+                    })} />
+                ))}
+              </div>
               <Field
                 name="Varyant fiyatı"
                 value={variant.price || ''}

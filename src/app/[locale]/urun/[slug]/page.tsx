@@ -87,7 +87,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     );
     const status = verifiedAvailability(
       inv,
-      item?.availability || data.availability,
+      data.availability, item?.availability,
     );
     const optionPrice = publicPrice(product, settings, active, cats, { variant: item });
     return {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validGtin } from './identifiers';
 
 export const locales = ['tr', 'en', 'ar', 'ru'] as const;
 export type Locale = (typeof locales)[number];
@@ -234,6 +235,8 @@ export const variant = z
     gallery: z.array(image).max(24).optional(),
     lifestyle: image.optional(),
     sku: text(120).optional(),
+    gtin: text(14).refine(value => !value || validGtin(value), 'GTIN kontrol basamağı geçersiz.').optional(),
+    mpn: text(70).optional(),
     sourceFilename: text(255).optional(),
     sourcePage: z.union([z.number().int().min(1).max(500), text(100), z.null()]).optional(),
     packageSize: z.number().int().min(1).max(100_000_000).optional(),
@@ -267,8 +270,8 @@ export const productData = z
         brand: text(100),
         material: text(200),
         category: text(160),
-        gtin: z.string().regex(/^(?:|\d{8}|\d{12,14})$/),
-        mpn: text(100),
+        gtin: text(14).refine(value => !value || validGtin(value), 'GTIN kontrol basamağı geçersiz.'),
+        mpn: text(70),
       })
       .optional(),
     wholesale: z
