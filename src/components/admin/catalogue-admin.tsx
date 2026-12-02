@@ -41,6 +41,7 @@ export function ProductEditor({
   const [draft, setDraft] = useState<ProductDraft>(initial || newProduct());
   const [media, setMedia] = useState(initialMedia);
   const [locale, setLocale] = useState<Locale>('tr');
+  const [section, setSection] = useState('general');
   const action = useAction();
   const data = draft.data;
   const patch = (changes: Partial<ProductDraft>) =>
@@ -79,7 +80,7 @@ export function ProductEditor({
     }, 'Ürün gizli bir kopya olarak kaydedildi.');
   }
   return (
-    <div className="admin-stack">
+    <div className="admin-stack studio-product" data-section={section}>
       <div className="admin-actions">
         <LocaleTabs value={locale} onChange={setLocale} />
         {initial?.status === 'published' && (
@@ -106,7 +107,15 @@ export function ProductEditor({
         </Button>
       </div>
       <Feedback message={action.message} error={action.error} />
-      <Card>
+      <div className="studio-tabs" aria-label="Ürün formu bölümleri">
+        {[
+          ['general', 'Genel Bilgiler'], ['photos', 'Fotoğraflar'], ['variants', 'Renk ve Varyantlar'],
+          ['specs', 'Teknik Özellikler'], ['price', 'Fiyat ve Stok'], ['translations', 'Çeviriler'], ['seo', 'SEO'],
+        ].map(([key, label]) => <button key={key} type="button" aria-pressed={section === key} onClick={() => setSection(key)}>{label}</button>)}
+      </div>
+      {section === 'translations' && <Card><h2>Ürün çevirileri</h2><p>Bir dil seçerek ürün adını ve metinlerini düzenleyin. Fotoğraf, varyant ve teknik özellik alanları da seçili dili kullanır.</p>
+        <LocaleTabs value={locale} onChange={setLocale} /></Card>}
+      <Card className="studio-product-section" data-panel="general">
         <h2>Ürün bilgileri</h2>
         <Translation
           name="Ürün adı"
@@ -201,8 +210,9 @@ export function ProductEditor({
           onChange={(placeholder) => details({ placeholder })}
         />
       </Card>
-      <Card>
-        <h2>Fiyat</h2>
+      <Card className="studio-product-section" data-panel="price">
+        <h2>Fiyat ve stok</h2>
+        {initial && <Button asChild variant="secondary"><Link href={'/admin/stok?q=' + encodeURIComponent(data.sku || data.name.tr)}>Varyant fiyatları ve stok</Link></Button>}
         <div className="admin-two">
           <Field
             name={'Normal fiyat (' + currency + ')'}
@@ -225,7 +235,7 @@ export function ProductEditor({
           onChange={(priceVisible) => patch({ priceVisible })}
         />
       </Card>
-      <Card>
+      <Card className="studio-product-section" data-panel="photos">
         <h2>Ürün galerisi</h2>
         <div className="admin-two">
           <AssetField
@@ -307,7 +317,7 @@ export function ProductEditor({
           </div>
         )}
       </Card>
-      <Card>
+      <Card className="studio-product-section" data-panel="specs">
         <h2>Teknik özellikler</h2>
         {data.specs.map((spec, index) => (
           <div key={index} className="ordered-row">
@@ -358,8 +368,8 @@ export function ProductEditor({
           Özellik ekle
         </Button>
       </Card>
-      <Card>
-        <h2>Varyantlar</h2>
+      <Card className="studio-product-section" data-panel="variants">
+        <h2>Renk ve varyantlar</h2>
         {data.variants.map((variant, index) => (
           <div key={index} className="ordered-row">
             <div className="admin-two">
@@ -565,7 +575,7 @@ export function ProductEditor({
           Varyant ekle
         </Button>
       </Card>
-      <Card>
+      <Card className="studio-product-section" data-panel="price">
         <h2>Toptan satış</h2>
         <Toggle
           name="Adet kuralları ve toptan fiyatlandırma"
@@ -585,14 +595,14 @@ export function ProductEditor({
           />
         )}
       </Card>
-      <Card>
+      <Card className="studio-product-section" data-panel="seo">
         <h2>Google ürün bilgileri</h2>
         <GoogleFields
           value={data.google}
           change={(google) => details({ google })}
         />
       </Card>
-      <Card>
+      <Card className="studio-product-section" data-panel="seo">
         <h2>Ürün SEO</h2>
         <MetaFields
           value={data.seo}
@@ -734,6 +744,14 @@ export function CategoryEditor({
           name="Gezinme menüsü görseli"
           value={data.navImage || asset()}
           onChange={(navImage) => details({ navImage })}
+          locale={locale}
+          media={media}
+          onUpload={addMedia}
+        />
+        <AssetField
+          name="Ana sayfa kategori illüstrasyonu"
+          value={data.shortcutImage || asset()}
+          onChange={(shortcutImage) => details({ shortcutImage })}
           locale={locale}
           media={media}
           onUpload={addMedia}

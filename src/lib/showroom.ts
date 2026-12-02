@@ -42,14 +42,7 @@ export function toCard(
       const inventory = stock.find(
         (row) => row.product_id === product.id && row.variant === item.id,
       );
-      const selectedPrice = item.price
-        ? publicPrice(
-            { ...product, price: item.price, discount: null },
-            settings,
-            active,
-            cats,
-          )
-        : price;
+      const selectedPrice = publicPrice(product, settings, active, cats, { variant: item });
       return [
         {
           price: selectedPrice
@@ -82,34 +75,18 @@ export function toCard(
     url: publicUrl('/' + locale + '/urun/' + product.slug),
   };
 }
-export async function homeData(locale: Locale, preview = false) {
+export async function homeData(locale: Locale) {
   const [settings, { cats, items }, active, stock] = await Promise.all([
     publicSite(),
     catalogue(),
     campaigns(),
     rows<Inventory>('SELECT * FROM inventory'),
   ]);
-  const shown = preview
-    ? items
-    : settings.featuredIds.length
-      ? items.filter((item) => settings.featuredIds.includes(item.id))
-      : items.filter((item) => item.featured).slice(0, 4);
   return {
     settings,
     data: {
       cats,
-      cards: [
-        ...new Map(
-          [
-            ...shown,
-            ...items.filter((item) =>
-              settings.shopLook?.hotspots.some(
-                (point) => point.product === item.id,
-              ),
-            ),
-          ].map((item) => [item.id, item]),
-        ).values(),
-      ].map((product) =>
+      cards: items.map((product) =>
         toCard(product, settings, active, cats, locale, stock),
       ),
       active,

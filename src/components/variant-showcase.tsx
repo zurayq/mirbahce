@@ -8,6 +8,7 @@ import { copy } from '@/lib/copy';
 import { loc, type Asset, type Locale } from '@/lib/model';
 import { saleText } from '@/lib/checkout-copy';
 import { whatsApp } from '@/lib/paths';
+import { FloatingWhatsApp } from './floating-whatsapp';
 
 export type DisplayOption = {
   id: string;
@@ -29,6 +30,7 @@ export function VariantShowcase({
   initial,
   phone,
   number,
+  floatingWhatsapp,
   category,
   description,
   placeholder,
@@ -40,6 +42,7 @@ export function VariantShowcase({
   initial: string;
   phone: string;
   number: string;
+  floatingWhatsapp: boolean;
   category: string;
   description: string;
   placeholder: boolean;
@@ -68,11 +71,9 @@ export function VariantShowcase({
   const url = option.id
     ? item.url + '?variant=' + encodeURIComponent(option.id)
     : item.url;
-  const message = [
-    loc(copy.waIntro, locale),
-    quantity + ' × ' + item.name + (option.name ? ' / ' + option.name : ''),
-    url,
-  ].join('\n');
+  const productLine = item.name + (option.name ? ' / ' + option.name : '');
+  const intro = loc(copy.waIntro, locale);
+  const message = [intro, quantity + ' × ' + productLine, url].join('\n');
   const quick = whatsApp(number, message);
   const tel = 'tel:' + phone.replace(/[^+\d]/g, '');
   return (
@@ -169,6 +170,7 @@ export function VariantShowcase({
                       url,
                       image: option.gallery[0]?.src,
                       priceLabel: option.price,
+                      originalPriceLabel: option.original,
                       variant: option.id,
                       variantName: option.name,
                       quantity,
@@ -229,6 +231,9 @@ export function VariantShowcase({
             </a>
           )}
         </div>
+      )}
+      {number && floatingWhatsapp && (
+        <FloatingWhatsApp number={number} message={[intro, productLine, url].join('\n')} />
       )}
     </div>
   );

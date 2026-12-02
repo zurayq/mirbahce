@@ -1,0 +1,68 @@
+.floating-whatsapp {
+  position: fixed;
+  z-index: 20;
+  inset-block-end: calc(24px + env(safe-area-inset-bottom));
+  inset-inline-end: 24px;
+  pointer-events: none;
+}
+.floating-whatsapp-link {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 8px 24px #0002;
+  pointer-events: auto;
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+.floating-whatsapp-link > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.floating-whatsapp-link:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+.floating-whatsapp[data-footer-visible='true'] .floating-whatsapp-link,
+body:has(dialog[open]) .floating-whatsapp-link {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.92);
+}
+.floating-whatsapp[data-commerce='true'] {
+  inset: auto 0 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-block-start: 1px solid var(--line);
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+.floating-whatsapp[data-commerce='true'][data-footer-visible='true'],
+body:has(dialog[open]) .floating-whatsapp[data-commerce='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+html:has(.floating-whatsapp[data-commerce='true']) {
+  scroll-padding-block-end: calc(74px + env(safe-area-inset-bottom));
+}
+body:has(.floating-whatsapp[data-commerce='true']) {
+  padding-block-end: calc(74px + env(safe-area-inset-bottom));
+}
+@media (max-width: 1100px) {
+  .floating-whatsapp { inset-inline-end: 20px; }
+  .floating-whatsapp-link { width: 48px; height: 48px; }
+  .floating-whatsapp[data-commerce='true'] { padding-inline: 20px; }
+}
+@media (max-width: 700px) {
+  body:has(.mobile-commerce-contact) .floating-whatsapp[data-commerce='false'] {
+    inset-block-end: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-whatsapp, .floating-whatsapp-link { transition: none; }
+}

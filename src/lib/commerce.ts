@@ -160,10 +160,7 @@ export async function review(
         400,
         'Asgari sipariş miktarını ve adet artışını kontrol edin.',
       );
-    const source: Product = variant?.price
-      ? { ...product, price: variant.price, discount: null }
-      : product;
-    const price = publicPrice(source, store, active, cats);
+    const price = publicPrice(product, store, active, cats, { variant, quantity: item.quantity });
     if (!price) throw new HttpError(409, 'Bu ürün için teklif isteyin.');
     const tier = wholesale?.tiers
       .filter((tier) => tier.quantity <= item.quantity)

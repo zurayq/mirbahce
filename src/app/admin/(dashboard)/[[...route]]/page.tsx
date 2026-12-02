@@ -6,10 +6,13 @@ import type { Site } from '@/lib/model';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Boxes,
   ClipboardList,
-  FolderTree,
+  Coins,
+  Package,
+  PanelsTopLeft,
   Plus,
   Search,
   Tags,
@@ -169,86 +172,85 @@ function Pagination({
   );
 }
 async function Dashboard() {
-  const [count, recent, [commerce], recentOrders] = await Promise.all([
+  const [count, recent, [commerce], recentOrders, popular] = await Promise.all([
     stats(),
     requests(),
     rows<{
       published: number;
       variants: number;
       low: number;
-      out: number;
       fresh: number;
       pending: number;
-      completed: number;
+      quotations: number;
     }>(
       "SELECT (SELECT COUNT(*) FROM products WHERE status='published') AS published," +
-        "(SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(data,'$.variants'))),0) FROM products) AS variants," +
-        '(SELECT COUNT(DISTINCT product_id) FROM inventory WHERE tracking=1 AND quantity>0 AND quantity<=threshold) AS low,' +
-        '(SELECT COUNT(DISTINCT product_id) FROM inventory WHERE tracking=1 AND quantity=0) AS `out`,' +
-        '(SELECT COUNT(*) FROM commerce_orders WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 7 DAY)) AS fresh,' +
+        "(SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(data,'$.variants'))),0) FROM products WHERE status='published') AS variants," +
+        "(SELECT COUNT(DISTINCT i.product_id) FROM inventory i JOIN products p ON p.id=i.product_id WHERE p.status='published' AND i.tracking=1 AND i.quantity>0 AND i.quantity<=i.threshold) AS low," +
+        "(SELECT COUNT(*) FROM commerce_orders WHERE status='pending' AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 7 DAY)) AS fresh," +
         "(SELECT COUNT(*) FROM commerce_orders WHERE status='pending') AS pending," +
-        "(SELECT COUNT(*) FROM commerce_orders WHERE status='completed') AS completed",
+        "(SELECT COUNT(*) FROM requests WHERE status IN ('new','contacted','quoted')) AS quotations",
     ),
-    rows<{ id: string; status: OrderStatus }>(
-      'SELECT id,status FROM commerce_orders ORDER BY created_at DESC LIMIT 5',
-    ),
+    rows<{ id: string; status: OrderStatus; customer: string; created_at: string }>(
+      "SELECT id,status,created_at,JSON_UNQUOTE(JSON_EXTRACT(snapshot,'$.name')) AS customer FROM commerce_orders ORDER BY created_at DESC LIMIT 5"),
+    rows<{ id: string; name: string; hits: number }>(
+      "SELECT p.id,JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.name.tr')) AS name,SUM(a.hits) AS hits FROM storefront_activity a JOIN products p ON p.slug=a.subject WHERE a.kind='product' AND a.day>=DATE_SUB(UTC_DATE(), INTERVAL 29 DAY) AND p.status='published' GROUP BY p.id,p.data ORDER BY hits DESC LIMIT 5"),
   ]);
   const metrics = [
-    ['Ürünler', count.products, 'urunler', Boxes],
+    ['Yeni siparişler', commerce.fresh, 'siparisler?state=new', ClipboardList],
+    ['Onay bekleyen siparişler', commerce.pending, 'siparisler?state=pending', ClipboardList],
+    ['Aktif teklif talepleri', commerce.quotations, 'talepler', ClipboardList],
+    ['Az stoklu ürünler', commerce.low, 'stok?status=low', Package],
     ['Yayındaki ürünler', commerce.published, 'urunler', Boxes],
     ['Ürün varyantları', commerce.variants, 'urunler', Boxes],
-    ['Az stoklu ürünler', commerce.low, 'stok', Boxes],
-    ['Stokta olmayan ürünler', commerce.out, 'stok', Boxes],
-    ['Son 7 gündeki siparişler', commerce.fresh, 'siparisler', ClipboardList],
-    ['Onay bekleyen siparişler', commerce.pending, 'siparisler', ClipboardList],
-    ['Tamamlanan siparişler', commerce.completed, 'siparisler', ClipboardList],
-    ['Kategoriler', count.categories, 'kategoriler', FolderTree],
-    ['Sipariş talepleri', count.requests, 'talepler', ClipboardList],
     ['Aktif kampanyalar', count.campaigns, 'kampanyalar', Tags],
   ] as const;
+  const quick = [
+    ['Yeni ürün ekle', '/admin/urunler/yeni', Plus],
+    ['Fiyatları güncelle', '/admin/stok', Coins],
+    ['Stok miktarlarını güncelle', '/admin/stok#inventory-records', Package],
+    ['Kampanya oluştur', '/admin/kampanyalar/yeni', Tags],
+    ['Yeni siparişleri gör', '/admin/siparisler?state=new', ClipboardList],
+    ['Siteyi düzenle', '/admin/site', PanelsTopLeft],
+  ] as const;
   return (
-    <>
+    <section className="admin-stack studio-overview">
       <Heading
         title="Genel Bakış"
-        description="Kataloğunuzu, site içeriğini ve gelen teklif taleplerini yönetin."
+        description="Siparişleri, teklifleri ve kataloğunuzun güncel durumunu takip edin."
       />
-      <div className="admin-metrics">
-        {metrics.map(([label, value, path, Icon]) => (
+      <div className="admin-metrics" aria-label="İşletme özeti">
+        {metrics.map(([label, value, path, Icon], index) => (
           <Link key={label} href={'/admin/' + path}>
-            <Card>
-              <Icon size={22} />
-              <span>{label}</span>
+            <Card data-attention={index < 4 && Number(value) > 0}>
+              <div><Icon size={18} /><span>{label}</span></div>
               <strong>{value}</strong>
             </Card>
           </Link>
         ))}
       </div>
-      <div className="admin-actions quick-admin">
-        <Button asChild>
-          <Link href="/admin/urunler/yeni">
-            <Plus size={17} />
-            Ürün ekle
-          </Link>
-        </Button>
-        <Button variant="secondary" asChild>
-          <Link href="/admin/site">
-            Siteyi düzenle
-            <ArrowUpRight size={16} />
-          </Link>
-        </Button>
-      </div>
-      <Card>
-        <h2>Son siparişler</h2>
+      <div className="studio-overview-grid">
+      <Card className="studio-overview-orders">
+        <div className="admin-between"><h2>Son siparişler</h2>
+          <Link href="/admin/siparisler">Tümünü gör <ArrowRight size={15} /></Link></div>
         {recentOrders.length ? (
           recentOrders.map((order) => (
-            <Link key={order.id} href={'/admin/siparisler?q=' + order.id}>
-              {orderLabel(order.status, 'tr')} · {order.id}
+            <Link className="studio-recent-order" key={order.id} href={'/admin/siparisler?id=' + order.id}>
+              <span><strong>{order.customer}</strong><small>{dateTr(order.created_at)} · {order.id.slice(0, 8).toUpperCase()}</small></span>
+              <Badge tone={order.status === 'pending' ? 'amber' : 'neutral'}>{orderLabel(order.status, 'tr')}</Badge>
             </Link>
           ))
         ) : (
-          <p>Henüz sipariş yok.</p>
+          <div className="studio-overview-empty"><Package size={23} /><strong>Henüz sipariş yok</strong><p>Yeni siparişler geldiğinde burada görünür.</p></div>
         )}
       </Card>
+      <Card className="studio-quick-actions"><h2>Hızlı işlemler</h2>
+        {quick.map(([label, href, Icon]) => <Link key={label} href={href}>
+          <span><Icon size={17} /></span><strong>{label}</strong><ArrowRight size={16} />
+        </Link>)}
+      </Card>
+      </div>
+      {popular.length > 0 && <Card><h2>İlgi gören ürünler</h2>{popular.map(row =>
+        <Link className="admin-between" href={'/admin/urunler/' + row.id} key={row.id}><span>{row.name}</span><strong>{row.hits} görüntüleme</strong></Link>)}</Card>}
       <Card>
         <div className="admin-between">
           <h2>Son talepler</h2>
@@ -264,7 +266,7 @@ async function Dashboard() {
           <p>Henüz teklif talebi yok.</p>
         )}
       </Card>
-    </>
+    </section>
   );
 }
 type Props = {
@@ -498,6 +500,7 @@ export default async function Management({ params, searchParams }: Props) {
             key={record}
             initial={item}
             products={items.map((row) => [row.id, row.data.name.tr])}
+            variants={items.flatMap(row => row.data.variants.map(option => [row.id + ':' + option.id, row.data.name.tr + ' · ' + option.name.tr] as const))}
             categories={cats.map((row) => [row.id, row.data.name.tr])}
             initialMedia={files}
           />

@@ -28,6 +28,7 @@ export type BasketItem = {
   url: string;
   image?: string;
   priceLabel?: string;
+  originalPriceLabel?: string;
 };
 const key = 'mirbahce:quote:v1';
 const empty: BasketItem[] = [];
@@ -103,15 +104,18 @@ export function addBasket(item: BasketItem) {
 export function BasketIcon({
   locale,
   label,
+  ordering = false,
 }: {
   locale: Locale;
   label: string;
+  ordering?: boolean;
 }) {
   const items = useBasket();
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawer = useDialogMotion(drawerRef, true);
   const title = saleText(locale, 'bag');
+  const directOrder = ordering && items.length > 0 && items.every(item => item.priceLabel);
   return (
     <>
       <button
@@ -133,7 +137,7 @@ export function BasketIcon({
           drawer.close();
         }}
       >
-        <div className="action-row">
+        <div className="action-row bag-heading">
           <h2>{title}{count ? ' (' + count + ')' : ''}</h2>
           <button
             type="button"
@@ -161,14 +165,14 @@ export function BasketIcon({
                   </span>
                 )}
                 <div className="bag-item-description">
-                  <strong>{item.name}</strong>
+                  <Link href={`/${locale}/urun/${item.slug}${item.variant ? '?variant=' + encodeURIComponent(item.variant) : ''}`} onClick={() => drawer.close(true)}>{item.name}</Link>
                   {item.variantName && <p>{item.variantName}</p>}
                 </div>
                 <Quantity value={item.quantity} label={loc(copy.quantity, locale)}
                   onChange={(quantity) => saveBasket(items.map((row) =>
                     same(row, item) ? { ...row, quantity } : row,
                   ))} />
-                {item.priceLabel && <span className="bag-price">{item.priceLabel}</span>}
+                {item.priceLabel && <span className="bag-price">{item.originalPriceLabel && <del>{item.originalPriceLabel}</del>} {item.priceLabel}</span>}
                 <button
                   type="button"
                   className="icon-button"
@@ -185,13 +189,14 @@ export function BasketIcon({
         ) : (
           <p>{saleText(locale, 'empty')}</p>
         )}
-        <Link
-          className="button button-dark"
-          href={'/' + locale + '/teklif'}
-          onClick={() => drawer.close(true)}
-        >
-          {title}
-        </Link>
+        <div className="bag-actions">
+          <Link className="button button-dark"
+            href={'/' + locale + (directOrder ? '/odeme' : items.length ? '/teklif' : '/urunler')}
+            onClick={() => drawer.close(true)}>
+            {directOrder ? saleText(locale, 'checkout') : items.length ? loc(copy.requestTitle, locale) : saleText(locale, 'continue')}
+          </Link>
+          {directOrder && <Link className="text-link" href={'/' + locale + '/teklif'} onClick={() => drawer.close(true)}>{loc(copy.requestTitle, locale)}</Link>}
+        </div>
       </dialog>
     </>
   );

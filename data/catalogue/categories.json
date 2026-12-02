@@ -1,0 +1,642 @@
+[
+  {
+    "slug": "bahce-mobilyalari",
+    "parent": null,
+    "position": 0,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Bahçe Mobilyaları",
+        "en": "Garden furniture",
+        "ar": "أثاث الحدائق"
+      },
+      "description": {
+        "tr": "Ankara’da bahçe, balkon ve teraslar için oturma grupları, masalar ve sandalyeler.",
+        "en": "Seating sets, tables and chairs for gardens, balconies and terraces.",
+        "ar": "أطقم جلوس وطاولات وكراسٍ للحدائق والشرفات والتراسات."
+      },
+      "image": {
+        "src": "/assets/categories/olive-chair.webp",
+        "alt": {
+          "tr": "Bahçe Mobilyaları",
+          "en": "Garden furniture",
+          "ar": "أثاث الحدائق",
+          "ru": "Садовая мебель"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "Ankara’da bahçe, balkon ve teraslar için oturma grupları, masalar ve sandalyeler.",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "plastik-paletler",
+    "parent": null,
+    "position": 1,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Plastik Paletler",
+        "en": "Plastic pallets",
+        "ar": "المنصات البلاستيكية"
+      },
+      "description": {
+        "tr": "Depolama ve sevkiyat için plastik palet seçenekleri.",
+        "en": "Plastic pallet options for storage and shipping.",
+        "ar": "خيارات المنصات البلاستيكية للتخزين والشحن."
+      },
+      "image": {
+        "src": "/assets/categories/blue-pallet.webp",
+        "alt": {
+          "tr": "Plastik Paletler",
+          "en": "Plastic pallets",
+          "ar": "المنصات البلاستيكية",
+          "ru": "Пластиковые поддоны"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "Depolama ve sevkiyat için plastik palet seçenekleri.",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "cop-konteynerleri",
+    "parent": null,
+    "position": 2,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Atık Konteynerleri",
+        "en": "Waste containers",
+        "ar": "حاويات النفايات"
+      },
+      "description": {
+        "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
+        "en": "Browse wheeled containers and pedal bins.",
+        "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة."
+      },
+      "image": {
+        "src": "/assets/categories/green-lid-bin.webp",
+        "alt": {
+          "tr": "Çöp Konteynerleri",
+          "en": "Waste containers",
+          "ar": "حاويات النفايات",
+          "ru": "Контейнеры для отходов"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "pergolalar",
+    "parent": null,
+    "position": 2,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Pergolalar",
+        "en": "Pergolas",
+        "ar": "البرجولات",
+        "ru": "Перголы"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": "",
+        "ru": ""
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": "",
+          "ru": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": "",
+          "ru": ""
+        },
+        "image": "",
+        "canonical": "",
+        "index": false
+      },
+      "placeholder": false,
+      "image": {
+        "src": "/assets/categories/pergola-terrace.webp",
+        "alt": {
+          "tr": "Pergolalar",
+          "en": "Pergolas",
+          "ar": "البرجولات",
+          "ru": "Перголы"
+        }
+      }
+    }
+  },
+  {
+    "slug": "cadirlar",
+    "parent": null,
+    "position": 3,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Çadırlar",
+        "en": "Tents",
+        "ar": "الخيام"
+      },
+      "description": {
+        "tr": "Kategori hazırlık aşamasında.",
+        "en": "This category is being prepared.",
+        "ar": "يجري إعداد هذه الفئة."
+      },
+      "image": {
+        "src": "/assets/categories/tents.webp",
+        "alt": {
+          "tr": "Çadırlar",
+          "en": "Tents",
+          "ar": "الخيام",
+          "ru": "Шатры"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": false,
+        "canonical": ""
+      },
+      "placeholder": true
+    }
+  },
+  {
+    "slug": "plastik-urunler",
+    "parent": null,
+    "position": 4,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Plastik Ürünler",
+        "en": "Plastic products",
+        "ar": "المنتجات البلاستيكية"
+      },
+      "description": {
+        "tr": "Kategori hazırlık aşamasında.",
+        "en": "This category is being prepared.",
+        "ar": "يجري إعداد هذه الفئة."
+      },
+      "image": {
+        "src": "/assets/categories/beige-crate.webp",
+        "alt": {
+          "tr": "Plastik Ürünler",
+          "en": "Plastic products",
+          "ar": "المنتجات البلاستيكية",
+          "ru": "Изделия из пластика"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": false,
+        "canonical": ""
+      },
+      "placeholder": true
+    }
+  },
+  {
+    "slug": "masa",
+    "parent": "bahce-mobilyalari",
+    "position": 5,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Masa",
+        "en": "Tables",
+        "ar": "الطاولات"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-masa.webp",
+        "alt": {
+          "tr": "Masa",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "pedalli-cop-kovalari",
+    "parent": "cop-konteynerleri",
+    "position": 6,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Pedallı Çöp Kovaları",
+        "en": "Pedal bins",
+        "ar": "سلال بدواسة"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-pedalli-cop-kovalari.webp",
+        "alt": {
+          "tr": "Pedallı Çöp Kovaları",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "sandalye",
+    "parent": "bahce-mobilyalari",
+    "position": 7,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Sandalye",
+        "en": "Chairs",
+        "ar": "الكراسي"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-sandalye.webp",
+        "alt": {
+          "tr": "Sandalye",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "setler",
+    "parent": "bahce-mobilyalari",
+    "position": 8,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Setler",
+        "en": "Sets",
+        "ar": "الأطقم"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-setler.webp",
+        "alt": {
+          "tr": "Setler",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "sezlong",
+    "parent": "bahce-mobilyalari",
+    "position": 9,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Şezlong",
+        "en": "Sun loungers",
+        "ar": "كراسي الاستلقاء"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-sezlong.webp",
+        "alt": {
+          "tr": "Şezlong",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "standart-plastik-paletler",
+    "parent": "plastik-paletler",
+    "position": 10,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Standart Plastik Paletler",
+        "en": "Standard plastic pallets",
+        "ar": "منصات بلاستيكية قياسية"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-standart-plastik-paletler.webp",
+        "alt": {
+          "tr": "Standart Plastik Paletler",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "tabure",
+    "parent": "bahce-mobilyalari",
+    "position": 11,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Tabure",
+        "en": "Stools",
+        "ar": "المقاعد"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-tabure.webp",
+        "alt": {
+          "tr": "Tabure",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "tekerlekli-konteynerler",
+    "parent": "cop-konteynerleri",
+    "position": 12,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Tekerlekli Konteynerler",
+        "en": "Wheeled containers",
+        "ar": "حاويات بعجلات"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-tekerlekli-konteynerler.webp",
+        "alt": {
+          "tr": "Tekerlekli Konteynerler",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
+    "slug": "tekyon-paletler",
+    "parent": "plastik-paletler",
+    "position": 13,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Tekyön Paletler",
+        "en": "One-way pallets",
+        "ar": "منصات للشحن أحادي الاتجاه"
+      },
+      "description": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "image": {
+        "src": "/seed/category-tekyon-paletler.webp",
+        "alt": {
+          "tr": "Tekyön Paletler",
+          "en": "",
+          "ar": ""
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "description": {
+          "tr": "",
+          "en": "",
+          "ar": ""
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  }
+]

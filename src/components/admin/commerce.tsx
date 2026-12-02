@@ -247,31 +247,29 @@ export function OrderForm({
   retry: boolean;
 }) {
   const { feedback, busy, save } = useSave();
+  const actions: Partial<Record<OrderStatus, string>> = {
+    accepted: 'Siparişi onayla', rejected: 'Siparişi reddet', preparing: 'Hazırlamaya başla',
+    ready: 'Teslime hazır', dispatched: 'Yola çıktı', completed: 'Tamamla', cancelled: 'İptal et',
+  };
   return (
     <form
       className="admin-stack"
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        const target = (submitter?.value || status) as OrderStatus;
+        if (['accepted', 'rejected', 'cancelled', 'completed'].includes(target) && target !== status &&
+          !confirm((actions[target] || orderLabel(target, 'tr')) + ' işlemini onaylıyor musunuz?')) return;
         void save({
           kind: 'order',
           id,
-          status: form.get('status'),
+          status: target,
           paid: form.has('paid'),
           notes: form.get('notes'),
         });
       }}
     >
-      <label className="admin-field">
-        Sipariş durumu
-        <select name="status" defaultValue={status}>
-          {[status, ...next].map((option) => (
-            <option key={option} value={option}>
-              {orderLabel(option, 'tr')}
-            </option>
-          ))}
-        </select>
-      </label>
       <label className="admin-check">
         <input name="paid" type="checkbox" defaultChecked={paid} />
         Ödeme alındı
@@ -280,9 +278,13 @@ export function OrderForm({
         İç notlar
         <textarea name="notes" defaultValue={notes} />
       </label>
-      <Button type="submit" disabled={busy}>
-        Siparişi kaydet
-      </Button>
+      <div className="admin-actions">
+        <Button type="submit" variant="secondary" disabled={busy}>Ödeme ve notu kaydet</Button>
+        {next.map(target => <Button key={target} type="submit" value={target} disabled={busy}
+          variant={target === 'cancelled' || target === 'rejected' ? 'danger' : 'default'}>
+          {actions[target] || orderLabel(target, 'tr')}
+        </Button>)}
+      </div>
       {retry && (
         <Button
           variant="secondary"

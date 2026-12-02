@@ -115,12 +115,11 @@ export async function Catalogue({
           option?.availability || data.availability,
         );
         const price = publicPrice(
-          option?.price
-            ? { ...product, price: option.price, discount: null }
-            : product,
+          product,
           settings,
           active,
           cats,
+          { variant: option },
         );
         return (
           (!colour || (option?.hex && loc(option.name, locale) === colour)) &&

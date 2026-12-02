@@ -39,13 +39,13 @@ Requirements are Node.js 22 or newer, npm, and MySQL 8.0+ or MariaDB 10.6+ with 
 
 5. Run `npm run dev`. Open `http://localhost:3000` for the catalogue and `http://localhost:3000/admin` for administration.
 
-Running `npm run db:init` without `--seed` installs the schema and initial site copy. The `--seed` option also inserts the imported catalogue and legacy redirects. It leaves existing rows with the same primary keys or slugs in place. Back up the database before performing a content reimport or schema upgrade.
+Running `npm run db:init` without `--seed` installs the schema and initial site copy. The `--seed` option installs the curated products and categories from `data/catalogue`, verifies their local photographs, and imports legacy redirects with available product destinations. It preserves existing products and prices. A fresh seed leaves prices and inventory unconfigured. Back up the database before a schema upgrade. An existing database with the old catalogue needs a separate content migration if it should match the curated release exactly.
 
 ## Managed content
 
 - **Ürünler and Kategoriler** manage publication, localized names and copy, category hierarchy, technical specifications, variants, media, and metadata. Imported technical content is initially Turkish. Untranslated fields use the Turkish source text. Translated catalogue entries become eligible for their localized sitemap URLs. Russian is available alongside Turkish, English, and Arabic.
 - **Siteyi Düzenle** edits homepage section order and visibility, hero slides, catalogue selections, navigation, contact content, footer, social links, and corporate and legal pages. The desktop and mobile iframe preview shows draft changes before the administrator saves them.
-- **Fiyat Yönetimi** shows the global and product visibility settings, previews decimal price changes, and records each applied batch. A batch can be reversed while its resulting prices still match the current values. **Kampanyalar** uses Turkish local time for scheduling and UTC in storage. If multiple campaigns apply, the product displays the lowest applicable price.
+- **Fiyat ve Stok** manages prices and stock using studio photographs for each variant. Package amounts are converted to pieces. Bulk price changes are previewed before saving and can be reverted while their resulting prices still match. Price publication controls are linked from the workspace. **Kampanyalar** uses Turkish local time for scheduling and UTC in storage. The lowest applicable price wins when offers overlap.
 - **Sipariş Talepleri** stores contact and quotation requests, including the selected product and variant names and quantities at the time of submission. Administrators can search requests, update status and notes, and retry notifications.
 - **Medya** stores uploaded WebP variants in `MEDIA_DIR`. Images may be uploaded from an editor and reused from the media picker. Unattached uploads can be deleted in the library.
 - **SEO ve Google** manages metadata, canonical overrides, robots settings, Search Console and Analytics IDs, Merchant Center verification, and the redirect table. The Turkish XML feed is opt-in and requires eligible products and configured, owner-approved cash on delivery. [Google Merchant Center purchase requirements](https://support.google.com/merchants/answer/12756116?hl=en-GB)
@@ -114,7 +114,7 @@ Use `npm run db:init -- --clean-fixtures` after backing up a database if known l
 
 ## Commerce upgrade
 
-Back up the site's database and persistent media, then run `npm run db:init` before replacing the running application. The migration adds inventory, orders, order events, delivery settings, mail jobs, drafts, version history and feed status. It adds Russian and unpublished legal drafts on the first run and preserves existing catalogue and enquiry rows.
+Back up the site's database and persistent media, then run `npm run db:init` before replacing the running application. The migration adds inventory, orders, order events, delivery settings, mail jobs, drafts, version history, feed status, variant price history and aggregate storefront activity. It adds Russian and unpublished legal drafts on the first run and preserves existing catalogue and enquiry rows.
 
 Direct orders start disabled. Configure actual pickup or cash-on-delivery arrangements under **Satış Ayarları**. Keep a stable, random **ORDER_TOKEN_SECRET** before accepting orders. The shared rate-limit secret is the fallback for local installations. Rotating the effective order token secret invalidates existing guest links. Order emails require the SMTP settings, a notification recipient, and the order email toggle. Unsent jobs can be retried from the order record.
 

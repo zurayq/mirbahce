@@ -1,0 +1,38 @@
+.bag-drawer { padding:clamp(15px,3vw,30px); width:min(100%,550px); }
+.bag-heading { display:flex; justify-content:space-between; border-block-end:1px solid var(--line); padding-block-end:12px; }
+.bag-drawer .bag-item-description a { font-weight:750; }
+.bag-price del { color:var(--muted); font-size:.85em; }
+.bag-actions { display:grid; gap:10px; padding-block:15px; margin-block-start:auto; }
+.bag-actions .text-link { justify-self:center; }
+.checkout-layout { grid-template-columns:minmax(0,1.35fr) minmax(295px,1fr); align-items:start; gap:clamp(16px,4vw,46px); }
+.checkout-layout .quote-form, .checkout-layout .quote-summary, .order-confirmation .quote-summary { padding:clamp(16px,3vw,34px); }
+.checkout-layout .quote-summary { position:sticky; top:90px; }
+.checkout-layout .quote-form :is(input:not([type='radio'],[type='checkbox']), textarea, select) { border-radius:9px; }
+.checkout-methods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; border:0; padding:0; }
+.checkout-methods legend { margin-block-end:7px; font-weight:750; }
+.checkout-methods .checkout-method { min-height:52px; border:1px solid var(--line); border-radius:11px; padding:10px; }
+.checkout-methods .checkout-method:has(input:checked) { border-color:var(--green); background:#eef2ee; }
+.checkout-methods .checkout-method:only-of-type { grid-column:1/-1; }
+.checkout-help { padding:12px; background:#f3f5f2; }
+.checkout-help a { font-weight:750; text-decoration:underline; }
+.order-items { list-style:none; margin:10px 0; padding:0; }
+.order-items li { display:grid; grid-template-columns:62px minmax(0,1fr) auto; align-items:center; gap:11px; padding-block:11px; border-block-end:1px solid var(--line); }
+.order-items li > div:not(.order-item-photo) { display:grid; gap:3px; }
+.order-items li :is(span,small,del) { color:var(--muted); }
+.order-item-photo { position:relative; aspect-ratio:1; overflow:hidden; border-radius:9px; background:#fff; }
+.order-item-photo img { object-fit:contain; }
+.order-item-price { justify-items:end; font-size:.9rem; }
+.order-confirmation { max-width:760px; }
+.order-confirmation code { overflow-wrap:anywhere; }
+.order-progress { border-block-start:1px solid var(--line); margin-block-start:16px; padding-block-start:12px; padding-inline-start:18px; }
+@media(max-width:800px) {
+ .checkout-layout { grid-template-columns:1fr; }
+ .checkout-layout .quote-summary { position:static; }
+}
+@media(max-width:550px) {
+ .bag-drawer li { grid-template-columns:56px minmax(0,1fr) auto; }
+ .bag-drawer li .quantity { grid-column:2; }
+ .bag-drawer li .bag-price { grid-column:3; grid-row:2; }
+ .bag-drawer li .icon-button { grid-column:3; grid-row:1; }
+ .checkout-layout .two-fields { grid-template-columns:1fr; }
+}

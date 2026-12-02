@@ -1,134 +1,61 @@
-import { StockForm } from '@/components/admin/commerce';
-import { Card, Button } from '@/components/admin/ui';
+﻿import { InventoryWorkspace, type Tile } from '@/components/admin/inventory-workspace';
 import { rows } from '@/lib/db';
-import { hasTrackedStock, type Inventory } from '@/lib/stock';
+import type { Inventory } from '@/lib/stock';
 import { adminPage } from '@/lib/security';
-import { categories, products } from '@/lib/store';
-export default async function Page({
-  searchParams,
-}: {
+import { campaigns, categories, categoryTrail, products, publicPrice, publicSite } from '@/lib/store';
+
+const packageCount = (value: string) => {
+  const match = value.trim().match(/^(\d+)(?:\s+(?:adet|pcs|pieces?))?$/i);
+  const size = match ? Number(match[1]) : 0;
+  return size > 0 && size <= 100_000_000 ? size : null;
+};
+
+export default async function Page({ searchParams }: {
   searchParams: Promise<{ q?: string; category?: string; status?: string }>;
 }) {
   await adminPage();
-  const [items, cats, stock, query, history] = await Promise.all([
-    products(true),
-    categories(),
-    rows<Inventory>('SELECT * FROM inventory'),
-    searchParams,
-    rows<{
-      id: number;
-      product_id: string;
-      variant: string;
-      old_quantity: number | null;
-      new_quantity: number | null;
-      cause: string;
-      created_at: string;
-    }>('SELECT * FROM inventory_history ORDER BY id DESC LIMIT 50'),
+  const [items, cats, stock, query, settings, active, history, moves] = await Promise.all([
+    products(true), categories(), rows<Inventory>('SELECT * FROM inventory'),
+    searchParams, publicSite(), campaigns(),
+    rows<{ id: string; created_at: string; restored_at: string | null; changes: number }>(
+      'SELECT b.id,b.created_at,b.restored_at,COUNT(*) AS changes FROM price_batches b JOIN inventory_workspace_prices p ON p.batch_id=b.id GROUP BY b.id,b.created_at,b.restored_at ORDER BY b.created_at DESC LIMIT 30'),
+    rows<{ id: number; product_id: string; variant: string; old_quantity: number | null; new_quantity: number | null; cause: string; created_at: string }>(
+      'SELECT id,product_id,variant,old_quantity,new_quantity,cause,created_at FROM inventory_history ORDER BY id DESC LIMIT 30'),
   ]);
-  const lookup = new Map(
-    stock.map((row) => [row.product_id + ':' + row.variant, row]),
-  );
-  const options = items
-    .filter((item) => !query.category || item.categoryId === query.category)
-    .flatMap((item) =>
-      (item.data.variants.length
-        ? item.data.variants
-        : [{ id: '', name: { tr: '' } }]
-      ).map((option) => ({
-        item,
-        option,
-        stock: lookup.get(item.id + ':' + option.id),
-      })),
-    )
-    .filter(
-      (row) =>
-        !query.q ||
-        (row.item.data.name.tr + ' ' + row.option.name.tr)
-          .toLocaleLowerCase('tr')
-          .includes(String(query.q).slice(0, 100).toLocaleLowerCase('tr')),
-    )
-    .filter(
-      ({ stock }) =>
-        !query.status ||
-        (query.status === 'disabled'
-          ? !hasTrackedStock(stock)
-          : hasTrackedStock(stock) &&
-            (query.status === 'out'
-              ? stock.quantity === 0
-              : query.status === 'low'
-                ? stock.quantity > 0 && stock.quantity <= stock.threshold
-                : stock.quantity > stock.threshold)),
-    );
-  return (
-    <section className="admin-stack">
-      <div className="admin-heading">
-        <h1>Stok Yönetimi</h1>
-      </div>
-      <Card>
-        <form className="admin-search">
-          <input aria-label="Ürün veya renk" name="q" defaultValue={query.q} />
-          <select
-            aria-label="Kategori"
-            name="category"
-            defaultValue={query.category}
-          >
-            <option value="">Tüm kategoriler</option>
-            {cats.map((cat) => (
-              <option value={cat.id} key={cat.id}>
-                {cat.data.name.tr}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Stok durumu"
-            name="status"
-            defaultValue={query.status}
-          >
-            <option value="">Tüm stok durumları</option>
-            <option value="out">Stokta yok</option>
-            <option value="low">Az stok</option>
-            <option value="in">Stokta</option>
-            <option value="disabled">Takip kapalı</option>
-          </select>
-          <Button type="submit">Filtrele</Button>
-        </form>
-      </Card>
-      {options.map(({ item, option, stock }) => (
-        <Card
-          key={[
-            item.id,
-            option.id,
-            stock?.quantity,
-            stock?.tracking,
-            stock?.threshold,
-            stock?.exact_public,
-          ].join(':')}
-        >
-          <details>
-            <summary>
-              <strong>{item.data.name.tr}</strong>
-              {option.name.tr && ' · ' + option.name.tr} ·{' '}
-              {stock?.quantity == null
-                ? 'Stok yapılandırılmamış'
-                : stock.tracking
-                  ? stock.quantity
-                  : 'Takip kapalı · ' + stock.quantity}
-            </summary>
-            <StockForm id={item.id} variant={option.id} stock={stock} />
-          </details>
-        </Card>
-      ))}
-      <Card>
-        <h2>Son stok hareketleri</h2>
-        {history.map((row) => (
-          <p key={row.id}>
-            {items.find((item) => item.id === row.product_id)?.data.name.tr ||
-              row.product_id}{' '}
-            {row.variant} · {row.old_quantity ?? '—'} →{' '}
-            {row.new_quantity ?? '—'} · {row.cause}
-          </p>
-        ))}
-      </Card>
-    </section>
-  );
+  const stockByKey = new Map(stock.map(item => [item.product_id + ':' + item.variant, item]));
+  const tiles: Tile[] = items.filter(item => item.status !== 'archived' && !item.data.placeholder).flatMap(item => {
+    const category = cats.find(cat => cat.id === item.categoryId);
+    const ancestry = categoryTrail(cats, category).map(cat => cat.id);
+    const variants = item.data.variants.length ? item.data.variants : [undefined];
+    const data = item.data as typeof item.data & { packageSize?: number };
+    const declaredPack = data.specs.find(spec => /^(paket adedi|paketteki adet)$/i.test(spec.label.tr));
+    return variants.map(option => {
+      const variant = option?.id ?? '';
+      const key = variant ? item.id + ':' + variant : item.id;
+      const inventory = stockByKey.get(item.id + ':' + variant);
+      const price = option?.price ?? (variant ? null : item.price);
+      const effective = publicPrice({ ...item, priceVisible: true }, { ...settings, showPrices: true }, active, cats, { variant: option });
+      const pack = (option ?? data) as { packageSize?: number };
+      return {
+        key, id: item.id, variant, ancestry, category: category?.data.name.tr ?? '',
+        name: data.name.tr, colour: option?.name.tr ?? '', sku: option?.sku || data.sku,
+        image: option ? option.gallery?.find(photo => photo.src) : data.studio?.src ? data.studio : data.gallery.find(photo => photo.src),
+        price, base: variant ? item.price : null,
+        quantity: inventory?.quantity ?? null, tracking: Boolean(inventory?.tracking), exact: Boolean(inventory?.exact_public),
+        threshold: inventory?.threshold ?? 0, pack: pack.packageSize ?? null,
+        documentedPack: (option && data.packageSize) || (declaredPack ? packageCount(declaredPack.value.tr) : null),
+        discount: effective && effective.final !== effective.base ? effective.final : null,
+      };
+    });
+  });
+  return <InventoryWorkspace tiles={tiles} categories={cats.map(cat => ({ id: cat.id, name: categoryTrail(cats, cat).map(item => item.data.name.tr).join(' / ') }))}
+    currency={settings.currency} history={history} stockHistory={moves.map(move => {
+      const tile = tiles.find(item => item.id === move.product_id && item.variant === move.variant);
+      return { id: move.id, name: tile?.name ?? items.find(item => item.id === move.product_id)?.data.name.tr ?? 'Ürün',
+        colour: tile?.colour ?? '', date: move.created_at, before: move.old_quantity, after: move.new_quantity, cause: move.cause };
+    })} initial={{
+      q: typeof query.q === 'string' ? query.q : '',
+      category: typeof query.category === 'string' ? query.category : '',
+      stock: typeof query.status === 'string' && ['unknown', 'configured', 'out', 'low', 'in'].includes(query.status) ? query.status : '',
+    }} />;
 }

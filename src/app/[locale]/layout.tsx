@@ -1,9 +1,13 @@
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import { MobileContact } from '@/components/mobile-contact';
+import { StorefrontWhatsApp } from '@/components/floating-whatsapp';
+import { StorefrontActivity } from '@/components/storefront-activity';
 import { headers } from 'next/headers';
 import { Header, Footer } from '@/components/showroom';
-import { activeCategories, publicSite } from '@/lib/store';
+import { catalogue, publicSite } from '@/lib/store';
+import { populatedCategories } from '@/lib/home-catalogue';
+import { sales } from '@/lib/commerce';
 import { isLocale } from '@/lib/model';
 export const dynamic = 'force-dynamic';
 
@@ -20,16 +24,27 @@ export default async function PublicLayout({
     pathname,
   );
   if (!isLocale(locale)) notFound();
-  const [settings, cats] = await Promise.all([
+  const [settings, { cats, items }, saleSettings] = await Promise.all([
     publicSite(),
-    activeCategories(),
+    catalogue(),
+    sales(),
   ]);
+  const cards = items.map(({ slug, categoryId, data }) => ({
+    slug, categoryId, placeholder: data.placeholder, name: data.name,
+    gallery: data.studio?.src ? [data.studio] : data.gallery.slice(0, 1),
+    lifestyle: data.lifestyle,
+  }));
+  const navigationCats = populatedCategories(cats, cards);
   if (!settings.languages.includes(locale)) notFound();
   return (
     <>
-      <Header site={settings} cats={cats} locale={locale} />
+      <Header site={settings} cats={navigationCats} cards={cards} locale={locale} ordering={saleSettings.enabled} />
+      {!privatePage && process.env.INDEXING_DISABLED !== 'true' && <StorefrontActivity />}
       {children}
-      <Footer site={settings} cats={cats} locale={locale} />
+      <Footer site={settings} cats={navigationCats} locale={locale} />
+      {settings.whatsapp && settings.floatingWhatsappEnabled !== false && (
+        <StorefrontWhatsApp number={settings.whatsapp} locale={locale} />
+      )}
       <MobileContact
         locale={locale}
         phone={settings.phone}

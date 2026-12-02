@@ -4,10 +4,10 @@ import { adminPage } from '@/lib/security';
 export default async function Preview() {
   await adminPage();
   const [tr, en, ar, ru] = await Promise.all([
-    homeData('tr', true),
-    homeData('en', true),
-    homeData('ar', true),
-    homeData('ru', true),
+    homeData('tr'),
+    homeData('en'),
+    homeData('ar'),
+    homeData('ru'),
   ]);
   return (
     <PreviewDocument

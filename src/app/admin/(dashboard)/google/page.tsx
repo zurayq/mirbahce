@@ -13,11 +13,16 @@ export default async function Page() {
     ),
   ]);
   const ready = feed.reports.filter((item) => !item.reasons.length);
+  const missingPrice = feed.reports.filter(item => item.reasons.some(reason => reason.toLocaleLowerCase('tr').includes('fiyat'))).length;
+  const missingStock = feed.reports.filter(item => item.reasons.some(reason => /stok|bulunabilir|envanter/i.test(reason))).length;
+  const metrics = [['Hazır', ready.length], ['Fiyat eksik', missingPrice], ['Stok doğrulaması eksik', missingStock],
+    ['Hariç / eksik bilgi', feed.reports.length - ready.length]] as const;
   return (
     <section className="admin-stack">
       <div className="admin-heading">
         <h1>Google Alışveriş</h1>
       </div>
+      <div className="admin-metrics">{metrics.map(([label, count]) => <Card key={label}><span>{label}</span><strong>{count}</strong></Card>)}</div>
       <Card>
         <h2>Türkiye · TRY</h2>
         <p>

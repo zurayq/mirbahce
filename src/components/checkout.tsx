@@ -6,6 +6,7 @@ import { useBasket, saveBasket } from './basket';
 import type { Locale } from '@/lib/model';
 import type { SaleSettings, Summary } from '@/lib/commerce-model';
 import { saleText } from '@/lib/checkout-copy';
+import { OrderItems } from './order-items';
 
 export function Checkout({
   locale,
@@ -58,6 +59,7 @@ export function Checkout({
                 ...Object.fromEntries(form!),
                 ...selection,
                 website: '',
+                company: '',
                 id: (requestId.current ||= crypto.randomUUID()),
                 district: form?.get('district') || '',
                 address: form?.get('address') || '',
@@ -113,7 +115,7 @@ export function Checkout({
             void send(true, new FormData(event.currentTarget));
         }}
       >
-        <fieldset>
+        <fieldset className="checkout-methods">
           <legend>{text('payment')}</legend>
           {(['pickup', 'delivery'] as const)
             .filter((item) => settings[item])
@@ -133,7 +135,7 @@ export function Checkout({
             ))}
         </fieldset>
         {method === 'pickup' ? (
-          <p>{settings.pickupAddress}</p>
+          <p className="checkout-pickup-address">{settings.pickupAddress}</p>
         ) : (
           <>
             <label className="input-label">
@@ -172,10 +174,6 @@ export function Checkout({
               minLength={2}
               maxLength={160}
             />
-          </label>
-          <label className="input-label">
-            {text('company')}
-            <input name="company" autoComplete="organization" maxLength={160} />
           </label>
           <label className="input-label">
             {text('phone')}
@@ -217,9 +215,10 @@ export function Checkout({
           </>
         )}
         {error && (
-          <p role="alert" className="form-error">
-            {error}
-          </p>
+          <div className="checkout-help"><p role="alert" className="form-error">{error}</p>
+            <Link href={'/' + locale + '/teklif'}>{{
+              tr: 'Teklif iste', en: 'Request a quote', ar: 'اطلب عرض سعر', ru: 'Запросить предложение',
+            }[locale]}</Link></div>
         )}
         <div className="action-row">
           <button
@@ -240,15 +239,10 @@ export function Checkout({
       </form>
       <section className="quote-summary" aria-live="polite">
         <h2>{text('bag')}</h2>
-        {(current?.summary.lines || items).map((item) => (
-          <p key={item.id + ':' + item.variant}>
-            {item.quantity} × {item.name}
-            {'option' in item && item.option && ' · ' + item.option}
-            {'total' in item &&
-              current &&
-              ' · ' + format(item.total, current.summary.currency)}
-          </p>
-        ))}
+        <OrderItems locale={locale} items={current
+          ? current.summary.lines.map(item => ({ ...item, colour: item.option, price: format(item.total, current.summary.currency),
+            original: item.unit !== item.list ? format(String(Number(item.list) * item.quantity), current.summary.currency) : undefined }))
+          : items.map(item => ({ ...item, colour: item.variantName, price: item.priceLabel }))} />
         {current && (
           <dl className="specifications">
             {(['subtotal', 'shipping', 'total'] as const).map((key) => (

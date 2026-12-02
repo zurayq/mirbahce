@@ -46,12 +46,11 @@ export async function googleFeed() {
     return (data.variants.length ? variants : [undefined]).map((variant) => {
       const key = product.id + (variant ? ':' + variant.id : '');
       const price = publicPrice(
-        variant?.price
-          ? { ...product, price: variant.price, discount: null }
-          : product,
+        product,
         site,
         active,
         cats,
+        { variant },
       );
       const inventory = stock.find(
         (item) =>

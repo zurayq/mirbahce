@@ -76,6 +76,22 @@ export const publicSite = cache(async (): Promise<PublicSite> => {
     : undefined;
   if (channels?.phoneEnabled === false) settings.phone = '';
   if (channels?.whatsappEnabled === false) settings.whatsapp = '';
+  const legacyAboutImage = '/seed/about.webp';
+  if (settings.about.image.src === legacyAboutImage || settings.pages.some(page =>
+    page.content.image.src === legacyAboutImage || page.gallery?.some(image => image.src === legacyAboutImage),
+  )) {
+    const { items } = await catalogue();
+    const approved = items.find(item => item.slug === 'garda-3-1-1-sofa-set')?.data.lifestyle
+      ?? items.find(item => !item.data.placeholder && item.data.lifestyle?.src)?.data.lifestyle;
+    const replace = (image: Site['about']['image']) =>
+      image.src === legacyAboutImage ? approved ?? { ...image, src: '' } : image;
+    settings.about = { ...settings.about, image: replace(settings.about.image) };
+    settings.pages = settings.pages.map(page => ({
+      ...page,
+      content: { ...page.content, image: replace(page.content.image) },
+      gallery: page.gallery?.map(replace).filter(image => image.src),
+    }));
+  }
   delete (settings as Partial<Site>).notificationTo;
   if (process.env.INDEXING_DISABLED === 'true')
     settings.seo = { ...settings.seo, index: false };
@@ -174,17 +190,20 @@ export function publicPrice(
   settings: PublicSite,
   active: Campaign[],
   cats: Category[],
+  selection?: { variant?: Product['data']['variants'][number]; quantity?: number },
 ) {
+  const regular = selection?.variant?.price ?? product.price;
   if (
     !settings.showPrices ||
     !product.priceVisible ||
-    product.price === null ||
+    regular === null ||
     product.data.placeholder
   )
     return null;
-  const base = new Decimal(product.price);
+  const base = new Decimal(regular);
   let effective =
-    product.discount === null ? base : Decimal.min(base, product.discount);
+    product.discount === null || selection?.variant?.price !== undefined
+      ? base : Decimal.min(base, product.discount);
   const ancestry = new Set(
     categoryTrail(
       cats,
@@ -192,15 +211,17 @@ export function publicPrice(
     ).map((cat) => cat.id),
   );
   for (const campaign of active) {
-    const { productIds, categoryIds } = campaign.data;
+    const { productIds, categoryIds, variantKeys, specialPrice, minimumQuantity } = campaign.data;
+    if (minimumQuantity && (selection?.quantity ?? 1) < minimumQuantity) continue;
     if (
-      (productIds.length || categoryIds.length) &&
+      (productIds.length || categoryIds.length || variantKeys?.length) &&
       !productIds.includes(product.id) &&
+      !variantKeys?.includes(product.id + ':' + selection?.variant?.id) &&
       !categoryIds.some((id) => ancestry.has(id))
     )
       continue;
     const candidate =
-      campaign.kind === 'fixed'
+      specialPrice ? new Decimal(campaign.amount) : campaign.kind === 'fixed'
         ? base.minus(campaign.amount)
         : base.times(
             new Decimal(1).minus(new Decimal(campaign.amount).div(100)),

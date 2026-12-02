@@ -40,6 +40,7 @@ import {
 } from './fields';
 import { Badge, Button, Card } from './ui';
 import { Picture } from '../pictures';
+import { adjustPrice, normalizePrice } from '@/lib/inventory-workspace';
 
 type Choice = readonly [string, string];
 type CampaignDraft = Omit<Campaign, 'id'> & { id?: string };
@@ -64,17 +65,20 @@ const ianaDate = (value: string) =>
     : '';
 const utcDate = (value: string) =>
   value ? new Date(value + ':00+03:00').toISOString() : '';
+const noCampaignEnd = '2099-12-31T20:59:00.000Z';
 
 export function CampaignEditor({
   initial,
   products,
   categories,
   initialMedia,
+  variants,
 }: {
   initial?: Campaign;
   products: Choice[];
   categories: Choice[];
   initialMedia: Media[];
+  variants: Choice[];
 }) {
   const [draft, setDraft] = useState<CampaignDraft>(
     () => initial || blankCampaign(),
@@ -83,6 +87,13 @@ export function CampaignEditor({
   const [locale, setLocale] = useState<Locale>('tr');
   const action = useAction();
   const data = draft.data;
+  const [samplePrice, setSamplePrice] = useState('');
+  const before = normalizePrice(samplePrice);
+  const amount = normalizePrice(draft.amount);
+  const preview = before && amount
+    ? data.specialPrice ? (Number(amount) < Number(before) ? amount : before)
+      : adjustPrice(before, amount, -1, draft.kind === 'percent')
+    : null;
   const patch = (changes: Partial<CampaignDraft>) =>
     setDraft((value) => ({ ...value, ...changes }));
   const details = (changes: Partial<CampaignDraft['data']>) =>
@@ -116,18 +127,22 @@ export function CampaignEditor({
         <div className="admin-two">
           <SelectField
             name="İndirim türü"
-            value={draft.kind}
-            onChange={(kind) => patch({ kind: kind as Campaign['kind'] })}
+            value={data.specialPrice ? 'sale' : draft.kind}
+            onChange={kind => setDraft(current => ({ ...current, kind: kind === 'percent' ? 'percent' : 'fixed',
+              data: { ...current.data, specialPrice: kind === 'sale' } }))}
             options={[
               ['percent', 'Yüzde'],
               ['fixed', 'Sabit tutar'],
+              ['sale', 'Özel satış fiyatı'],
             ]}
           />
           <Field
-            name={draft.kind === 'percent' ? 'Yüzde (%)' : 'İndirim tutarı'}
+            name={data.specialPrice ? 'Özel satış fiyatı' : draft.kind === 'percent' ? 'Yüzde (%)' : 'İndirim tutarı'}
             value={draft.amount}
             onChange={(amount) => patch({ amount: amount.replace(',', '.') })}
           />
+          <Field name="Gerekli minimum adet" type="number" value={data.minimumQuantity?.toString() || ''}
+            onChange={value => details({ minimumQuantity: value ? Number(value) : undefined })} />
           <Field
             name="Başlangıç (Türkiye saati)"
             type="datetime-local"
@@ -137,10 +152,28 @@ export function CampaignEditor({
           <Field
             name="Bitiş (Türkiye saati)"
             type="datetime-local"
-            value={ianaDate(draft.endsAt)}
-            onChange={(value) => patch({ endsAt: utcDate(value) })}
+            value={draft.endsAt === noCampaignEnd ? '' : ianaDate(draft.endsAt)}
+            onChange={(value) => patch({ endsAt: utcDate(value) || noCampaignEnd })}
           />
         </div>
+        <div className="admin-actions">
+          <Button size="small" variant="secondary" onClick={() => patch({ startsAt: new Date().toISOString() })}>Hemen başlat</Button>
+          <Button size="small" variant="secondary" onClick={() => {
+            patch({ endsAt: noCampaignEnd }); details({ showCountdown: false });
+          }}>Bitiş tarihi kullanma</Button>
+        </div>
+        <MultiPicker name="Belirli renk ve varyantlar" value={data.variantKeys ?? []} options={variants}
+          onChange={variantKeys => details({ variantKeys })} />
+        <Button variant="secondary" onClick={() => {
+          const selection = sessionStorage.getItem('mirbahce-discount-selection');
+          if (!selection) return;
+          const keys = selection.split(',');
+          details({ productIds: keys.filter(key => products.some(([id]) => key === id)).slice(0,400),
+            variantKeys: keys.filter(key => variants.some(([id]) => key === id)).slice(0,400) });
+        }}>Fiyat ve stok seçimini aktar</Button>
+        <p className="admin-hint">En düşük geçerli fiyat uygulanır. İndirimler üst üste eklenmez.</p>
+        <Field name="Önizleme için normal fiyat" value={samplePrice} onChange={setSamplePrice} />
+        {preview !== null && <p role="status">Önizleme: {before} → {preview}</p>}
         <p className="admin-hint">
           Ürün veya kategori seçimi boş bırakılırsa kampanya tüm ürünlere
           uygulanır.
@@ -162,6 +195,8 @@ export function CampaignEditor({
       </Card>
       <Card>
         <h2>Ana sayfa kampanya içeriği</h2>
+        <Toggle name="Ana sayfada göster" value={data.showBanner !== false} onChange={showBanner => details({ showBanner })} />
+        {draft.endsAt !== noCampaignEnd && <Toggle name="Bitiş tarihine geri sayım göster" value={data.showCountdown === true} onChange={showCountdown => details({ showCountdown })} />}
         <SectionFields
           value={data.content}
           onChange={(content) => details({ content })}

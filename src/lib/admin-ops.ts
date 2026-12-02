@@ -83,7 +83,7 @@ export async function stats() {
 }
 export const priceBatches = () =>
   rows<PriceBatch>(
-    'SELECT b.id,b.created_at AS createdAt,b.restored_at AS restoredAt,(SELECT COUNT(*) FROM price_changes c WHERE c.batch_id=b.id) changes FROM price_batches b ORDER BY b.created_at DESC LIMIT 50',
+    'SELECT b.id,b.created_at AS createdAt,b.restored_at AS restoredAt,(SELECT COUNT(*) FROM price_changes c WHERE c.batch_id=b.id) changes FROM price_batches b WHERE EXISTS (SELECT 1 FROM price_changes c WHERE c.batch_id=b.id) ORDER BY b.created_at DESC LIMIT 50',
   );
 const marks = (values: unknown[]) => values.map(() => '?').join(',');
 const databaseDate = (iso: string) => iso.slice(0, 19).replace('T', ' ');

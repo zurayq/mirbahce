@@ -98,7 +98,7 @@ export function SiteEditor({
       : null;
   return (
     <>
-      <div className="admin-actions">
+      <div className="admin-actions studio-editor-actions">
         <LocaleTabs value={locale} onChange={setLocale} />
         <Button
           variant="secondary"
@@ -119,12 +119,10 @@ export function SiteEditor({
       <div className="editor-layout">
         <div className="admin-stack">
           <Card className="editor-options">
-            <SelectField
-              name="Düzenlenen bölüm"
-              value={tab}
-              onChange={(value) => setTab(value as EditorTab)}
-              options={editorSections}
-            />
+            <h2>Site bölümleri</h2>
+            <div className="studio-editor-sections" aria-label="Site bölümleri">
+              {editorSections.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+            </div>
           </Card>
           <Card>
             <h2>{sectionNames[tab]}</h2>
@@ -265,22 +263,36 @@ export function SiteEditor({
                 }
               />
             )}
-            {tab === 'featured' && (
+            {tab === 'featured' && (<>
               <MultiPicker
                 name="Ana sayfa ürünleri"
                 value={draft.featuredIds}
                 options={productOptions}
                 onChange={(value) => set('featuredIds', value.slice(0, 24))}
               />
-            )}
-            {tab === 'categories' && (
+              {draft.featuredIds.map((id, index) => (
+                <div className="ordered-row" key={id}>
+                  <span>{productOptions.find(([key]) => key === id)?.[1] ?? id}</span>
+                  <RowActions index={index} total={draft.featuredIds.length}
+                    move={to => set('featuredIds', reorder(draft.featuredIds, index, to))}
+                    remove={() => set('featuredIds', draft.featuredIds.filter(key => key !== id))} />
+                </div>
+              ))}
+            </>)}
+            {tab === 'categories' && (<>
               <MultiPicker
                 name="Ana sayfa kategorileri"
                 value={draft.categoryIds}
                 options={catOptions}
                 onChange={(value) => set('categoryIds', value.slice(0, 30))}
               />
-            )}
+              <MultiPicker
+                name="Kategori kısayolları (boşsa tüm dolu kategoriler)"
+                value={draft.shortcutCategoryIds ?? []}
+                options={catOptions}
+                onChange={(value) => set('shortcutCategoryIds', value.slice(0, 30))}
+              />
+            </>)}
             {tab === 'contact' && (
               <ContactFields draft={draft} set={set} locale={locale} />
             )}
@@ -512,6 +524,9 @@ export function SiteEditor({
           site={publicDraft(draft)}
           locale={locale}
           pageIndex={tab === 'pages' ? page : null}
+          onSelectSection={key => {
+            if (editorSections.some(([id]) => id === key)) setTab(key as EditorTab);
+          }}
         />
       </div>
     </>
@@ -539,6 +554,11 @@ export function ContactFields({
         onChange={(value) => set('whatsapp', value.replace(/[^\d]/g, ''))}
         placeholder="905…"
       />
+      <Toggle
+        name="Yüzen WhatsApp düğmesini göster"
+        value={draft.floatingWhatsappEnabled !== false}
+        onChange={(value) => set('floatingWhatsappEnabled', value)}
+      />
       <Field
         name="Genel e-posta"
         type="email"
@@ -550,6 +570,11 @@ export function ContactFields({
         value={draft.address}
         onChange={(value) => set('address', value)}
         locale={locale}
+      />
+      <Field
+        name="Doğrulanmış harita koordinatları (enlem, boylam)"
+        value={draft.mapCoordinates ?? ''}
+        onChange={(value) => set('mapCoordinates', value)}
       />
     </div>
   );
@@ -572,6 +597,8 @@ export function SettingsEditor({
     setDraft((current) => ({ ...current, [key]: value }));
   return (
     <div className="admin-stack">
+      <Card><h2>Satış ve teslimat</h2><p>Mağazadan teslim, kapıda ödeme ve sipariş e-postaları.</p>
+        <Button asChild variant="secondary"><Link href="/admin/satis">Satış ayarlarını aç</Link></Button></Card>
       <Card>
         <h2>Marka ve iletişim</h2>
         <Field

@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import nextEnv from '@next/env';
 import ts from 'typescript';
@@ -20,6 +20,7 @@ const commerceSql = await readFile(
   new URL('../db/commerce.sql', import.meta.url),
   'utf8',
 );
+const workspaceSql = await readFile(new URL('../db/inventory-workspace.sql', import.meta.url), 'utf8');
 const connection = await mysql.createConnection({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
@@ -46,17 +47,29 @@ new Function('exports', 'module', 'require', compiled)(
   createRequire(import.meta.url),
 );
 const { siteDefaults } = defaultsModule.exports;
-const seed = process.argv.includes('--seed')
-  ? JSON.parse(
-      await readFile(
-        new URL('../db/wordpress-seed.json', import.meta.url),
-        'utf8',
-      ),
-    )
-  : null;
+const seed = process.argv.includes('--seed');
 try {
+  const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+  const [seedCategories, seedProducts, legacy] = seed ? await Promise.all([
+    readJson('../data/catalogue/categories.json'),
+    readJson('../data/catalogue/products.json'),
+    readJson('../db/wordpress-seed.json'),
+  ]) : [[], [], null];
+  if (seed) {
+    const photos = new Set();
+    for (const product of seedProducts) {
+      for (const variant of product.data.variants) {
+        for (const src of [variant.gallery?.[0]?.src, variant.lifestyle?.src]) {
+          if (!/^\/assets\/catalogue-staging\/[a-z0-9-]+\/[a-z0-9-]+\/(studio|lifestyle)\.webp$/.test(src ?? ''))
+            throw new Error('Invalid curated catalogue photograph for ' + product.slug);
+          photos.add(src);
+        }
+      }
+    }
+    await Promise.all([...photos].map(src => access(new URL('../public' + src, import.meta.url))));
+  }
   await connection.query("SET time_zone='+00:00'");
-  for (const statement of (sql + ';' + commerceSql)
+  for (const statement of (sql + ';' + commerceSql + ';' + workspaceSql)
     .split(';')
     .map((value) => value.trim())
     .filter(Boolean))
@@ -106,16 +119,18 @@ try {
   }
   if (seed) {
     const ids = new Map();
-    for (const category of seed.categories) {
+    for (const category of seedCategories) {
       const categoryId = randomUUID();
+      const parentId = category.parent ? ids.get(category.parent) : null;
+      if (category.parent && !parentId) throw new Error('Missing category parent for ' + category.slug);
       await connection.execute(
         'INSERT IGNORE INTO categories (id,slug,parent_id,position,published,data) VALUES (?,?,?,?,?,?)',
         [
           categoryId,
           category.slug,
-          ids.get(category.parent) || null,
+          parentId,
           category.position,
-          1,
+          category.published,
           JSON.stringify(category.data),
         ],
       );
@@ -125,21 +140,26 @@ try {
       );
       ids.set(category.slug, row.id);
     }
-    for (const product of seed.products) {
+    for (const product of seedProducts) {
+      const categoryId = ids.get(product.category);
+      if (!categoryId) throw new Error('Missing catalogue category for ' + product.slug);
       await connection.execute(
-        "INSERT IGNORE INTO products (id,slug,category_id,status,featured,price,discount_price,price_visible,data) VALUES (?,?,?,'published',?,?,?,0,?)",
+        'INSERT INTO products (id,slug,category_id,status,featured,price,discount_price,price_visible,data) VALUES (?,?,?,?,?,NULL,NULL,0,?) ON DUPLICATE KEY UPDATE id=products.id',
         [
-          randomUUID(),
+          product.id,
           product.slug,
-          ids.get(product.category) || null,
+          categoryId,
+          product.status,
           product.featured,
-          product.price,
-          product.discount,
           JSON.stringify(product.data),
         ],
       );
     }
-    for (const rule of seed.redirects) {
+    const [products] = await connection.query("SELECT slug FROM products WHERE status='published'");
+    const activeSlugs = new Set(products.map(product => product.slug));
+    for (const rule of legacy.redirects) {
+      const productTarget = /^\/tr\/urun\/([^/?#]+)$/.exec(rule.target);
+      if (productTarget && !activeSlugs.has(productTarget[1])) continue;
       await connection.execute(
         'INSERT IGNORE INTO redirects (source,target,permanent) VALUES (?,?,1)',
         [rule.source, rule.target],
@@ -188,7 +208,7 @@ try {
   await connection.commit();
   console.log(
     seed
-      ? `Schema ready. Seed processed: ${seed.products.length} products, ${seed.categories.length} categories.`
+      ? `Schema ready. Seed processed: ${seedProducts.length} products, ${seedCategories.length} categories.`
       : 'Schema ready.',
   );
 } catch (error) {

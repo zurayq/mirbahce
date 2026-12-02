@@ -19,6 +19,11 @@ export const translated = (max = 500) =>
     ru: text(max).optional(),
   });
 export type Translated = z.infer<ReturnType<typeof translated>>;
+export function readMapCoordinates(value?: string) {
+  if (!value || !/^-?\d+(?:\.\d+)?,\s*-?\d+(?:\.\d+)?$/.test(value.trim())) return;
+  const [lat, lng] = value.split(',').map(Number);
+  if (Math.abs(lat) <= 85 && Math.abs(lng) <= 180) return { lat, lng };
+}
 export const emptyTranslation: Translated = { tr: '', en: '', ar: '' };
 export const loc = (value: Translated, locale: Locale) =>
   value[locale] || value.tr;
@@ -113,8 +118,10 @@ export const siteSchema = z
     logo: image,
     phone: text(60).regex(/^(?:|[+\d() .-]{5,60})$/),
     whatsapp: text(35).regex(/^\d{0,20}$/),
+    floatingWhatsappEnabled: z.boolean().optional(),
     email: z.union([z.email(), z.literal('')]),
     address: translated(300),
+    mapCoordinates: text(80).refine(value => !value || Boolean(readMapCoordinates(value)), 'Geçerli enlem ve boylam girin.').optional(),
     social: z.array(z.object({ label: text(60), href: webLink })).max(10),
     nav: z.object({
       products: translated(80),
@@ -155,6 +162,7 @@ export const siteSchema = z
       ),
     featuredIds: z.array(id).max(24),
     categoryIds: z.array(id).max(30),
+    shortcutCategoryIds: z.array(id).max(30).optional(),
     currency: z.enum(['TRY', 'EUR', 'USD', 'GBP']),
     showPrices: z.boolean(),
     languages: z
@@ -192,6 +200,7 @@ export const categoryData = z
     description: translated(3000),
     image,
     navImage: image.optional(),
+    shortcutImage: image.optional(),
     seo: meta,
     placeholder: z.boolean(),
   })
@@ -211,8 +220,8 @@ export type Category = z.infer<typeof categorySchema> & { id: string };
 
 export const spec = z
   .object({ label: translated(200), value: translated(500) })
-  .refine((item) => Boolean(item.label.tr && item.value.tr), {
-    message: 'Teknik özellik için Türkçe ad ve değer gerekli.',
+  .refine((item) => Boolean(item.label.tr), {
+    message: 'Teknik özellik için Türkçe ad gerekli.',
   });
 export const variant = z
   .object({
@@ -226,19 +235,22 @@ export const variant = z
     lifestyle: image.optional(),
     sku: text(120).optional(),
     sourceFilename: text(255).optional(),
-    sourcePage: z.number().int().min(1).max(500).optional(),
+    sourcePage: z.union([z.number().int().min(1).max(500), text(100), z.null()]).optional(),
+    packageSize: z.number().int().min(1).max(100_000_000).optional(),
     price: money.optional(),
     availability: z
       .enum(['in-stock', 'out-of-stock', 'preorder', 'backorder'])
       .optional(),
     published: z.boolean().optional(),
   })
+  .loose()
   .refine((item) => Boolean(item.name.tr), {
     path: ['name', 'tr'],
     message: 'Varyantın Türkçe adı gerekli.',
   });
 export const productData = z
   .object({
+    packageSize: z.number().int().min(1).max(100_000_000).optional(),
     name: translated(220),
     description: translated(18000),
     short: translated(1200),
@@ -292,6 +304,7 @@ export const productData = z
     seo: meta,
     placeholder: z.boolean(),
   })
+  .loose()
   .refine((value) => Boolean(value.name.tr), {
     path: ['name', 'tr'],
     message: 'Türkçe ürün adı gerekli.',
@@ -324,6 +337,11 @@ export const campaignData = z.object({
   content: section,
   productIds: z.array(id).max(400),
   categoryIds: z.array(id).max(100),
+  variantKeys: z.array(z.string().regex(/^[0-9a-f-]{36}:[a-z0-9-]+$/i).max(220)).max(400).optional(),
+  specialPrice: z.boolean().optional(),
+  minimumQuantity: z.number().int().min(1).max(100000).optional(),
+  showBanner: z.boolean().optional(),
+  showCountdown: z.boolean().optional(),
 });
 export const campaignSchema = z.object({
   id: id.optional(),

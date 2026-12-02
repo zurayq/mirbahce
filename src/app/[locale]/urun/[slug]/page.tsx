@@ -89,14 +89,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       inv,
       item?.availability || data.availability,
     );
-    const optionPrice = item?.price
-      ? publicPrice(
-          { ...product, price: item.price, discount: null },
-          settings,
-          active,
-          cats,
-        )
-      : price;
+    const optionPrice = publicPrice(product, settings, active, cats, { variant: item });
     return {
       id: item?.id || '',
       name: item ? loc(item.name, locale) : '',
@@ -222,6 +215,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         />
       )}
       <VariantShowcase
+        key={product.id + ':' + (query.variant ?? '')}
         locale={locale}
         item={{ id: product.id, slug: product.slug, name, url }}
         options={options}
@@ -232,6 +226,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         }
         phone={settings.phone}
         number={settings.whatsapp}
+        floatingWhatsapp={settings.floatingWhatsappEnabled !== false}
         category={category ? loc(category.data.name, locale) : ''}
         description={loc(data.short, locale)}
         placeholder={data.placeholder}

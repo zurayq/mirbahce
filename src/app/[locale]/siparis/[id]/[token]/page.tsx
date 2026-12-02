@@ -8,6 +8,8 @@ import {
 } from '@/lib/commerce-model';
 import { saleText } from '@/lib/checkout-copy';
 import { localeParam } from '@/lib/seo';
+import { OrderItems } from '@/components/order-items';
+import Link from 'next/link';
 export const metadata = {
   robots: { index: false, follow: false },
   referrer: 'no-referrer' as const,
@@ -27,22 +29,22 @@ export default async function Page({
     [id],
   );
   return (
-    <main className="shell subpage">
+    <main className="shell subpage order-confirmation">
       <div className="subpage-heading">
         <h1>{orderLabel(order.status, locale)}</h1>
         <p>
           <code>{id}</code>
         </p>
         {order.status === 'pending' && <p>{saleText(locale, 'received')}</p>}
+        <Link className="text-link" href={`/${locale}/siparis/${id}/${token}`}>
+          {{ tr: 'Sipariş takip bağlantısı', en: 'Order tracking link', ar: 'رابط تتبع الطلب', ru: 'Ссылка для отслеживания' }[locale]}
+        </Link>
       </div>
-      <div className="quote-summary">
+      <section className="quote-summary">
         <h2>{saleText(locale, 'bag')}</h2>
-        {snapshot.lines.map((line) => (
-          <p key={line.id + ':' + line.variant}>
-            {line.quantity} × {line.name}
-            {line.option && ' · ' + line.option}
-          </p>
-        ))}
+        <OrderItems locale={locale} items={snapshot.lines.map(line => ({ ...line, colour: line.option,
+          price: new Intl.NumberFormat(locale, { style: 'currency', currency: snapshot.currency }).format(Number(line.total)),
+        }))} />
         <p>
           {saleText(locale, snapshot.method)} · {snapshot.fulfilment}
         </p>
@@ -53,7 +55,7 @@ export default async function Page({
             currency: snapshot.currency,
           }).format(Number(snapshot.total))}
         </p>
-        <ol>
+        <ol className="order-progress">
           {events.map((event) => (
             <li key={event.status}>
               {orderLabel(event.status, locale)} ·{' '}
@@ -65,7 +67,7 @@ export default async function Page({
             </li>
           ))}
         </ol>
-      </div>
+      </section>
     </main>
   );
 }

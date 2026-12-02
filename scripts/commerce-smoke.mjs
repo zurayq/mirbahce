@@ -31,6 +31,7 @@ const [[sales]] = await conn.query(
 const settings =
   typeof site.data === 'string' ? JSON.parse(site.data) : site.data;
 const ids = [randomUUID(), randomUUID()];
+const pickupId = randomUUID();
 const product = randomUUID(),
   slug = 'commerce-qa-' + product.slice(0, 8);
 const t = (tr) => ({ tr, en: tr, ar: '', ru: tr });
@@ -275,9 +276,6 @@ try {
     .waitFor();
   await page
     .getByRole('dialog', { name: 'Корзина' })
-    .getByRole('link', { name: 'Корзина', exact: true })
-    .click();
-  await page
     .getByRole('link', { name: 'Оформление заказа', exact: true })
     .click();
   await page
@@ -294,7 +292,8 @@ try {
     true,
   );
   await page.goto(first.path);
-  await page.getByText('3 × QA Commerce · Green', { exact: true }).waitFor();
+  await page.locator('.order-items').getByText('QA Commerce', { exact: true }).waitFor();
+  await page.locator('.order-items').getByText('Green', { exact: true }).waitFor();
   for (const lang of ['tr', 'en', 'ar', 'ru']) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -304,12 +303,16 @@ try {
         await page.locator('html').getAttribute('dir'),
         lang === 'ar' ? 'rtl' : 'ltr',
       );
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        true,
-      );
+      const viewport = await page.evaluate(() => ({
+        layout: document.documentElement.scrollWidth,
+        visible: innerWidth,
+        outside: [...document.querySelectorAll('body *')].filter(node =>
+          !node.closest('[inert],dialog,.mb-featured-rail') &&
+          (node.getBoundingClientRect().right > innerWidth + 1 ||
+            node.getBoundingClientRect().left < -1),
+        ).slice(0, 10).map(node => node.getAttribute('class') || node.tagName),
+      }));
+      assert(viewport.layout <= viewport.visible, `Homepage overflow in ${lang} at ${width}px: ${JSON.stringify(viewport)}`);
     }
   }
   await body(await stock(0, true, 5), 200);
@@ -319,25 +322,29 @@ try {
     .getByText('Stokta yok', { exact: true })
     .waitFor();
   await body(await stock(null, false, 0), 200);
+  const pickup = { ...selection, method: 'pickup', region: '', items: [{ id: product, variant: 'green', quantity: 1 }] };
+  const pickupReview = await body(await guest.put('/api/checkout', { data: pickup }), 200);
+  assert.equal(pickupReview.summary.shipping, '0.00');
+  const pickupOrder = await body(await guest.post('/api/checkout', { data: {
+    ...order, ...pickup, id: pickupId, address: '', district: '', review: pickupReview.review,
+  } }), 201);
+  assert.equal((await guest.get(pickupOrder.path)).status(), 200);
   const adminPage = await browser.newPage({
     baseURL: origin,
     storageState: await api.storageState(),
   });
   await adminPage.goto('/admin/stok?q=QA+Commerce');
-  await adminPage
-    .getByText('Stok yapılandırılmamış', { exact: false })
-    .first()
-    .click();
+  await adminPage.getByText('Stok yapılandırılmadı', { exact: true }).first().waitFor();
   assert.equal(
     await adminPage.getByLabel('Stok adedi', { exact: true }).inputValue(),
     '',
   );
   console.log(
-    'Commerce smoke passed: decimal wholesale and delivery fees, rejected stale totals, idempotent submit, competing approvals, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
+    'Commerce smoke passed: decimal wholesale, delivery and pickup, stale totals, idempotent submit, competing approvals, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
   );
 } finally {
   await browser?.close();
-  await conn.query('DELETE FROM commerce_orders WHERE id IN (?,?)', ids);
+  await conn.query('DELETE FROM commerce_orders WHERE id IN (?,?,?)', [...ids, pickupId]);
   await conn.query('DELETE FROM inventory_history WHERE product_id=?', [
     product,
   ]);

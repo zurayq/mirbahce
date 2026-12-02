@@ -6,6 +6,9 @@ import '@fontsource-variable/noto-sans-arabic';
 import './globals.css';
 import '@/components/commerce.css';
 import '@/components/storefront.css';
+import '@/components/home-redesign.css';
+import '@/components/floating-whatsapp.css';
+import '@/components/ordering.css';
 export const metadata: Metadata = {
   title: 'Mirbahçe',
   icons: { icon: '/seed/logo.webp' },

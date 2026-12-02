@@ -91,6 +91,7 @@ export function CardMedia({
                 variantName: '',
                 image: studio?.src,
                 priceLabel: card.price,
+                originalPriceLabel: card.original,
                 quantity: 1,
               }}
               locale={locale}

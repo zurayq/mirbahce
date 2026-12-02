@@ -13,15 +13,18 @@ import { Button } from './ui';
 
 const update = 'mirbahce-preview-update';
 const ready = 'mirbahce-preview-ready';
+const selectSection = 'mirbahce-preview-select';
 // Adapts the Nero Home iframe handshake and renders the same public components in the iframe.
 export function LivePreview({
   site,
   locale,
   pageIndex,
+  onSelectSection,
 }: {
   site: PublicSite;
   locale: Locale;
   pageIndex: number | null;
+  onSelectSection: (key: string) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -39,14 +42,16 @@ export function LivePreview({
     function receive(event: MessageEvent) {
       if (
         event.origin === location.origin &&
-        event.source === frame.current?.contentWindow &&
-        event.data?.type === ready
-      )
-        setLoaded(true);
+        event.source === frame.current?.contentWindow
+      ) {
+        if (event.data?.type === ready) setLoaded(true);
+        if (event.data?.type === selectSection && typeof event.data.section === 'string')
+          onSelectSection(event.data.section);
+      }
     }
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, []);
+  }, [onSelectSection]);
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(
@@ -106,7 +111,7 @@ export function LivePreview({
           }
         />
       </div>
-      <p>Değişiklikler kaydedilene kadar taslakta kalır.</p>
+      <p>Düzenlemek için önizlemede bir bölüme tıklayın. Değişiklikler yayına alınana kadar taslakta kalır.</p>
     </section>
   );
 }
@@ -156,6 +161,12 @@ export function PreviewDocument({
     <div
       className="preview-document"
       onClickCapture={(event) => {
+        if (event.target instanceof Element && !event.target.closest('button, input, select, textarea, summary')) {
+          const section = event.target.closest('main section[id]')?.id
+            || (event.target.closest('footer') ? 'footer' : event.target.closest('header') ? 'navigation'
+              : event.target.closest('.hero') ? 'hero' : page ? 'pages' : '');
+          if (section) window.parent.postMessage({ type: selectSection, section }, location.origin);
+        }
         if ((event.target as HTMLElement).closest?.('a, .quick-quote')) {
           event.preventDefault();
           event.stopPropagation();
@@ -163,7 +174,7 @@ export function PreviewDocument({
       }}
       onSubmitCapture={(event) => event.preventDefault()}
     >
-      <Header site={site} cats={current.cats} locale={locale} />
+      <Header site={site} cats={current.cats} cards={current.cards} locale={locale} />
       {page ? (
         <main className="shell subpage">
           <EditorialContent
