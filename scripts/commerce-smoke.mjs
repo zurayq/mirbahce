@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
 import nextEnv from '@next/env';
 import mysql from 'mysql2/promise';
 import { chromium, request } from '@playwright/test';
@@ -313,6 +314,14 @@ try {
     ),
     true,
   );
+  if (process.env.MIRBAHCE_TEST_OUTPUT) {
+    await mkdir(process.env.MIRBAHCE_TEST_OUTPUT, { recursive: true });
+    for (const [width, label] of [[390, 'mobile'], [1440, 'desktop']]) {
+      await page.setViewportSize({ width, height: 880 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: process.env.MIRBAHCE_TEST_OUTPUT + '/' + label + '-checkout.png' });
+    }
+  }
   await page.goto(first.path);
   await page.locator('.order-items').getByText('QA Commerce', { exact: true }).waitFor();
   await page.locator('.order-items').getByText('Green', { exact: true }).waitFor();
@@ -362,7 +371,7 @@ try {
     '',
   );
   console.log(
-    'Commerce smoke passed: decimal wholesale, delivery and pickup, stale totals, idempotent submit, competing approvals, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
+    'Commerce smoke passed: manual unavailability with tracking off, decimal wholesale, delivery and pickup, stale totals, idempotent submit, competing approvals, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
   );
 } finally {
   await browser?.close();

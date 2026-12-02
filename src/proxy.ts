@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
     }
   }
   if (incoming !== path) {
-    const destination = request.nextUrl.clone();
+    const destination = new URL(request.url);
     destination.pathname = path;
     return NextResponse.redirect(destination, 308);
   }

@@ -166,10 +166,10 @@ try {
   mobile.on('pageerror', (error) => errors.push(error.message));
   await mobile.goto('/tr/urunler?q=' + encodeURIComponent(name));
   const link = mobile.locator('.product-picture');
-  await link.locator('img').waitFor();
+  await link.locator(':scope > img').first().waitFor();
   assert.equal(
     await link
-      .locator('img')
+      .locator(':scope > img').first()
       .evaluate((node) => getComputedStyle(node).objectPosition),
     '68% 47%',
   );
@@ -199,7 +199,6 @@ try {
   await mobile.getByRole('button', { name: 'Menü', exact: true }).tap();
   const menu = mobile.getByRole('dialog', { name: 'Menü' });
   await menu.waitFor();
-  await menu.getByText('Ürünler', { exact: true }).tap();
   await menu.getByRole('link', { name: 'Tüm ürünler', exact: true }).waitFor();
   await mobile.screenshot({ path: outputs + '/mobile-menu.png' });
   await menu.getByRole('button', { name: 'Kapat', exact: true }).tap();
@@ -238,8 +237,12 @@ try {
         });
     }
   }
-  await desktop.goto('/tr/urunler');
-  const unconfigured = desktop.locator('.card-media').first();
+  const withoutLifestyle = structuredClone(data);
+  delete withoutLifestyle.lifestyle;
+  for (const variant of withoutLifestyle.variants) delete variant.lifestyle;
+  await cx.execute('UPDATE products SET data=? WHERE id=?', [JSON.stringify(withoutLifestyle), id]);
+  await desktop.goto('/tr/urunler?q=' + encodeURIComponent(name));
+  const unconfigured = desktop.locator('.product-card').filter({ hasText: name }).locator('.card-media');
   await unconfigured.hover();
   assert.equal(await unconfigured.locator('.card-lifestyle').count(), 0);
   assert.deepEqual(errors, []);

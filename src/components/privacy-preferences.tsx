@@ -16,6 +16,12 @@ export function PrivacyPreferences({ locale, choice, analyticsId }: { locale: Lo
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [title, heading, description, accept, decline, error] = labels[locale];
+  const provider = {
+    tr: 'Bu sitede ölçüm için Google Analytics de kullanılır.',
+    en: 'This site also uses Google Analytics for measurement.',
+    ar: 'يستخدم هذا الموقع أيضًا إحصاءات Google لقياس الاستخدام.',
+    ru: 'Для измерения посещаемости также используется Google Аналитика.',
+  }[locale];
   async function save(choice: typeof analyticsAllowed | typeof analyticsDeclined) {
     setBusy(true);
     setFailed(false);
@@ -43,7 +49,7 @@ export function PrivacyPreferences({ locale, choice, analyticsId }: { locale: Lo
   return <div className="privacy-dock">
     <button type="button" aria-expanded={open} className="privacy-open" onClick={() => setOpen(!open)}>{title}</button>
     {open && <section className="privacy-panel" aria-label={heading}>
-      <strong>{heading}</strong><p>{description}</p>
+      <strong>{heading}</strong><p>{description}{analyticsId && ' ' + provider}</p>
       {failed && <p role="alert">{error}</p>}
       <div>
         <button type="button" className="button button-outline" disabled={busy} onClick={() => void save(analyticsDeclined)}>{decline}</button>

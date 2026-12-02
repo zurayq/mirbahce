@@ -192,13 +192,14 @@ export function BasketIcon({
           <p>{saleText(locale, 'empty')}</p>
         )}
         <div className="bag-actions">
-          <Link className="button button-dark"
-            href={'/' + locale + (directOrder ? '/odeme' : items.length ? '/teklif' : '/urunler')}
-            data-storefront-event={directOrder ? 'checkout-start' : items.length ? 'quote-start' : undefined}
-            onClick={() => drawer.close(true)}>
-            {directOrder ? saleText(locale, 'checkout') : items.length ? loc(copy.requestTitle, locale) : saleText(locale, 'continue')}
-          </Link>
-          {directOrder && <Link className="text-link" href={'/' + locale + '/teklif'} onClick={() => drawer.close(true)}>{loc(copy.requestTitle, locale)}</Link>}
+          {items.length ? <a className="button button-dark"
+            href={'/' + locale + (directOrder ? '/odeme' : '/teklif')}
+            data-storefront-event={directOrder ? 'checkout-start' : 'quote-start'}>
+            {directOrder ? saleText(locale, 'checkout') : loc(copy.requestTitle, locale)}
+          </a> : <Link className="button button-dark" href={'/' + locale + '/urunler'} onClick={() => drawer.close(true)}>
+            {saleText(locale, 'continue')}
+          </Link>}
+          {directOrder && <a className="text-link" href={'/' + locale + '/teklif'} data-storefront-event="quote-start">{loc(copy.requestTitle, locale)}</a>}
         </div>
       </dialog>
     </>

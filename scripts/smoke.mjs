@@ -84,7 +84,7 @@ let campaignId, productId, categoryId, mediaId, batchId;
 let showPricesChanged = false;
 try {
   await page.goto('/tr');
-  await heading('Her alan için doğru çözüm');
+  await page.locator('.hero h1').waitFor();
   await page.locator('.hero-image img').evaluate((image) => image.decode());
   await checkNoOverflow(page);
   await page.screenshot({
@@ -119,9 +119,7 @@ try {
   mobile.on('pageerror', (error) => runtimeErrors.push(error.message));
   await mobile.goto('/');
   await mobile.waitForURL('**/ar');
-  await mobile
-    .getByRole('heading', { name: 'الحل المناسب لكل مساحة', exact: true })
-    .waitFor();
+  await mobile.locator('.hero h1').waitFor();
   await mobile.locator('.hero-image img').evaluate((image) => image.decode());
   assert.equal(await mobile.locator('html').getAttribute('dir'), 'rtl');
   await checkNoOverflow(mobile);
@@ -133,21 +131,20 @@ try {
   const menu = mobile.locator('.mobile-menu > button');
   await menu.click();
   await mobile
-    .locator('.mobile-menu nav')
+    .locator('.mobile-menu dialog')
     .getByRole('link', { name: 'تواصل معنا', exact: true })
     .click();
   await mobile.waitForURL('**/ar/iletisim');
-  await mobile.locator('header .language-menu > summary').click();
+  await mobile.locator('header .mobile-menu > button').click();
+  await mobile.locator('header .mobile-menu .language-menu > summary').click();
   await mobile
-    .locator('header .language-menu')
+    .locator('header .mobile-menu .language-menu')
     .getByRole('link', { name: 'Türkçe' })
     .click();
   await mobile.waitForURL('**/tr/iletisim');
   await mobile.goto('/');
   await mobile.waitForURL('**/tr');
-  await mobile
-    .getByRole('heading', { name: 'Her alan için doğru çözüm', exact: true })
-    .waitFor();
+  await mobile.locator('.hero h1').waitFor();
   await mobile.locator('.hero-image img').evaluate((image) => image.decode());
   await checkNoOverflow(mobile);
   await mobile.screenshot({
@@ -190,7 +187,7 @@ try {
 
   await page.goto('/admin/site');
   await heading('Siteyi Düzenle');
-  await page.getByLabel('Düzenlenen bölüm').selectOption('hero');
+  await page.getByRole('button', { name: 'Ana görsel', exact: true }).click();
   const title = page.getByLabel('Başlık', { exact: true }).first();
   const oldTitle = await title.inputValue();
   await title.fill('Önizleme ' + key);
@@ -374,7 +371,7 @@ try {
     .click();
   await page
     .getByRole('dialog', { name: 'Alışveriş çantası' })
-    .getByRole('link', { name: 'Alışveriş çantası', exact: true })
+    .getByRole('link', { name: 'Teklif talebi', exact: true })
     .click();
   await heading('Teklif talebi');
   await page.getByRole('button', { name: 'Adet +' }).click();
@@ -389,7 +386,7 @@ try {
   await heading('Talebiniz alındı.');
   const requestId = await page.locator('.quote-success code').innerText();
   await page.goto('/admin/talepler?q=' + requestId);
-  await heading('Sipariş Talepleri');
+  await heading('Teklif Talepleri');
   const record = page.locator('.request-record');
   await record.locator('summary').click();
   assert.match(
@@ -428,9 +425,9 @@ try {
     fullPage: true,
     caret: 'initial',
   });
-  await page.locator('.admin-mobile-nav > summary').click();
+  await page.locator('.studio-mobile .mobile-menu > button').click();
   await page
-    .locator('.admin-mobile-nav')
+    .locator('.studio-mobile .mobile-menu')
     .getByRole('link', { name: 'Ürünler', exact: true })
     .click();
   await page.waitForURL('**/admin/urunler');

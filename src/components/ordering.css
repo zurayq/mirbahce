@@ -55,12 +55,13 @@
 .document-catalogue-grid article { border: 1px solid #ddd; padding: .75rem; display: grid; grid-template-columns: 5rem 1fr; align-items: start; gap: .75rem; break-inside: avoid; }
 .document-catalogue-grid h3 { margin: 0 0 .4rem; font-size: 1rem; }
 .document-catalogue-grid p { font-size: .85rem; }
-.document-photo img, .comparison img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.document-photo { position: relative; width: 100%; aspect-ratio: 1; background: #fff; }
+.document-photo img { object-fit: contain; }
 .document-table-wrap { overflow-x: auto; }
 .document-table { border-collapse: collapse; width: 100%; }
 .document-table :is(th,td) { padding: .65rem; border: 1px solid #ddd; vertical-align: top; text-align: start; }
 .comparison td, .comparison thead th:not(:first-child) { min-width: 10rem; max-width: 17rem; }
-.comparison img { max-height: 12rem; display: block; }
+.comparison .document-photo { max-width: 12rem; margin-block-end: .5rem; }
 .document-picker select, .document-table input { min-height: 2.5rem; border: 1px solid #bbb; padding-inline: .4rem; }
 .document-qr img { display: block; width: 12rem; height: 12rem; }
 @media (max-width: 550px) { .document-catalogue-grid { grid-template-columns: 1fr; } }
@@ -70,6 +71,7 @@
   body:has(.print-document) :is(header, footer, .admin-sidebar, .admin-top, .print-action, .print-hide, .document-unit-input, .privacy-dock, .mobile-contact, [class*="floating-whatsapp"], .studio-public-link) { display: none !important; }
   .print-only { display: inline; }
   .admin-shell:has(.print-document), .admin-content:has(.print-document), .print-document { display: block !important; width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .admin-main:has(.print-document), .admin-content:has(.print-document), .print-document { background: #fff !important; min-height: 0 !important; }
   .document-table-wrap { overflow: visible; }
   .document-catalogue-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .document-category h2 { break-after: avoid; }

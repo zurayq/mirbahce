@@ -205,7 +205,7 @@ try {
   }
   if (process.argv.includes('--clean-fixtures'))
     await cleanKnownFixtures(connection);
-  const [audit] = await connection.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('catalogue-repository-audit-2026')");
+  const [audit] = await connection.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('catalogue-repository-audit-locales-2026')");
   if (audit.affectedRows) await applyCatalogueRelease(connection);
   await connection.commit();
   console.log(

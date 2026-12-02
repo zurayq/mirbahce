@@ -11,7 +11,7 @@ const event = z.union([
 ]);
 export async function POST(request: Request) {
   try {
-    if (request.headers.get('sec-fetch-site') !== 'same-origin' ||
+    if (process.env.INDEXING_DISABLED === 'true' || request.headers.get('sec-fetch-site') !== 'same-origin' ||
       (await cookies()).get(consentCookie)?.value !== analyticsAllowed) return new Response(null, { status: 403 });
     const value = event.parse(await bodyJson(request, 1024));
     await limit(request, 'public-activity', 1200, 60);

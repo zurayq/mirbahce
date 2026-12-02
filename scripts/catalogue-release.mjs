@@ -15,6 +15,12 @@ const descriptionsRu = {
   'plastik-paletler': 'Пластиковые поддоны для хранения и перевозки.',
   'cop-konteynerleri': 'Контейнеры на колёсах и мусорные контейнеры с педалью.',
 };
+const languageCodes = ['tr', 'en', 'ar', 'ru'];
+function completeMatching(target, source) {
+  if (target?.tr && target.tr === source.tr) {
+    for (const code of languageCodes) if (source[code]) target[code] ||= source[code];
+  }
+}
 const populatedCopy = {
   cadirlar: {
     tr: 'Açık alanlar, etkinlikler ve geçici kullanım için çadır ve tente seçenekleri.',
@@ -46,6 +52,9 @@ export function correctCategory(slug, data, populated) {
   if (next.shortcutImage?.alt?.tr) next.shortcutImage.alt.ru ||= name;
   if (next.seo?.title && next.name.ru) next.seo.title.ru ||= next.name.ru;
   if (next.seo?.description && next.description.ru) next.seo.description.ru ||= next.description.ru;
+  for (const image of [next.image, next.navImage, next.shortcutImage]) completeMatching(image?.alt, next.name);
+  completeMatching(next.seo?.title, next.name);
+  completeMatching(next.seo?.description, next.description);
   return next;
 }
 
@@ -53,8 +62,6 @@ export function correctProduct(slug, data) {
   if (slug !== 'pm307-premium-table') return data;
   return JSON.parse(JSON.stringify(data).replaceAll(oldPm307, verifiedPm307));
 }
-export const correctCsv = csv => csv.replaceAll(oldPm307, verifiedPm307);
-
 const json = value => typeof value === 'string' ? JSON.parse(value) : value;
 export async function applyCatalogueRelease(connection) {
   const [stocked] = await connection.query("SELECT DISTINCT category_id FROM products WHERE status='published' AND category_id IS NOT NULL");

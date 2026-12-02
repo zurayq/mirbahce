@@ -35,8 +35,8 @@
         },
         "description": {
           "tr": "Ankara’da bahçe, balkon ve teraslar için oturma grupları, masalar ve sandalyeler.",
-          "en": "",
-          "ar": "",
+          "en": "Seating sets, tables and chairs for gardens, balconies and terraces.",
+          "ar": "أطقم جلوس وطاولات وكراسٍ للحدائق والشرفات والتراسات.",
           "ru": "Комплекты мебели, столы и стулья для садов, балконов и террас в Анкаре."
         },
         "image": "",
@@ -82,8 +82,8 @@
         },
         "description": {
           "tr": "Depolama ve sevkiyat için plastik palet seçenekleri.",
-          "en": "",
-          "ar": "",
+          "en": "Plastic pallet options for storage and shipping.",
+          "ar": "خيارات المنصات البلاستيكية للتخزين والشحن.",
           "ru": "Пластиковые поддоны для хранения и перевозки."
         },
         "image": "",
@@ -129,8 +129,8 @@
         },
         "description": {
           "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
-          "en": "",
-          "ar": "",
+          "en": "Browse wheeled containers and pedal bins.",
+          "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة.",
           "ru": "Контейнеры на колёсах и мусорные контейнеры с педалью."
         },
         "image": "",
@@ -302,8 +302,8 @@
         "src": "/seed/category-masa.webp",
         "alt": {
           "tr": "Masa",
-          "en": "",
-          "ar": "",
+          "en": "Tables",
+          "ar": "الطاولات",
           "ru": "Столы"
         }
       },
@@ -347,8 +347,8 @@
         "src": "/seed/category-pedalli-cop-kovalari.webp",
         "alt": {
           "tr": "Pedallı Çöp Kovaları",
-          "en": "",
-          "ar": "",
+          "en": "Pedal bins",
+          "ar": "سلال بدواسة",
           "ru": "Контейнеры с педалью"
         }
       },
@@ -392,8 +392,8 @@
         "src": "/seed/category-sandalye.webp",
         "alt": {
           "tr": "Sandalye",
-          "en": "",
-          "ar": "",
+          "en": "Chairs",
+          "ar": "الكراسي",
           "ru": "Стулья"
         }
       },
@@ -437,8 +437,8 @@
         "src": "/seed/category-setler.webp",
         "alt": {
           "tr": "Setler",
-          "en": "",
-          "ar": "",
+          "en": "Sets",
+          "ar": "الأطقم",
           "ru": "Комплекты мебели"
         }
       },
@@ -482,8 +482,8 @@
         "src": "/seed/category-sezlong.webp",
         "alt": {
           "tr": "Şezlong",
-          "en": "",
-          "ar": "",
+          "en": "Sun loungers",
+          "ar": "كراسي الاستلقاء",
           "ru": "Шезлонги"
         }
       },
@@ -527,8 +527,8 @@
         "src": "/seed/category-standart-plastik-paletler.webp",
         "alt": {
           "tr": "Standart Plastik Paletler",
-          "en": "",
-          "ar": "",
+          "en": "Standard plastic pallets",
+          "ar": "منصات بلاستيكية قياسية",
           "ru": "Стандартные пластиковые поддоны"
         }
       },
@@ -572,8 +572,8 @@
         "src": "/seed/category-tabure.webp",
         "alt": {
           "tr": "Tabure",
-          "en": "",
-          "ar": "",
+          "en": "Stools",
+          "ar": "المقاعد",
           "ru": "Табуреты"
         }
       },
@@ -617,8 +617,8 @@
         "src": "/seed/category-tekerlekli-konteynerler.webp",
         "alt": {
           "tr": "Tekerlekli Konteynerler",
-          "en": "",
-          "ar": "",
+          "en": "Wheeled containers",
+          "ar": "حاويات بعجلات",
           "ru": "Контейнеры на колёсах"
         }
       },
@@ -662,8 +662,8 @@
         "src": "/seed/category-tekyon-paletler.webp",
         "alt": {
           "tr": "Tekyön Paletler",
-          "en": "",
-          "ar": "",
+          "en": "One-way pallets",
+          "ar": "منصات للشحن أحادي الاتجاه",
           "ru": "Однооборотные поддоны"
         }
       },
