@@ -36,7 +36,7 @@ export const imagePath = z
   .refine(
     (value) =>
       value === '' ||
-      /^\/(?:media\/[a-f0-9-]{36}|seed\/[\w.-]+|assets\/(?:categories|editorial)\/[a-z-]+\.webp)$/.test(
+      /^\/(?:media\/[a-f0-9-]{36}|seed\/[\w.-]+|assets\/(?:categories|editorial)\/[a-z-]+\.webp|assets\/catalogue-staging\/[a-z0-9-]+\/[a-z0-9-]+\/(?:studio|lifestyle)\.webp)$/.test(
         value,
       ) ||
       /^https:\/\/mirbahce\.com\.tr\/wp-content\/uploads\/[\w.%/-]+$/.test(
@@ -225,6 +225,8 @@ export const variant = z
     gallery: z.array(image).max(24).optional(),
     lifestyle: image.optional(),
     sku: text(120).optional(),
+    sourceFilename: text(255).optional(),
+    sourcePage: z.number().int().min(1).max(500).optional(),
     price: money.optional(),
     availability: z
       .enum(['in-stock', 'out-of-stock', 'preorder', 'backorder'])

@@ -1,0 +1,10 @@
+﻿import {chromium} from '@playwright/test';
+const b=await chromium.launch({headless:true}); const p=await b.newPage();
+await p.goto('http://127.0.0.1:3000/tr/urun/rambo-chair-spc-r080');
+await p.locator('button.product-swatch[aria-label="Gri"]').click(); await p.waitForTimeout(300);
+console.log('swatch state',JSON.stringify(await p.locator('button.product-swatch').evaluateAll(xs=>xs.map(x=>({a:x.getAttribute('aria-label'),s:x.getAttribute('aria-pressed')})))));
+const imgs=await p.locator('img').evaluateAll(xs=>xs.map(x=>{let u=new URL(x.src);return decodeURIComponent(u.searchParams.get('url')||x.src)}).filter(x=>x.includes('rambo-chair')));
+console.log('product images',JSON.stringify(imgs));
+await p.goto('http://127.0.0.1:3000/tr/urunler');
+const links=await p.locator('a').evaluateAll(xs=>xs.map(x=>({href:x.getAttribute('href'),txt:x.innerText})).filter(x=>JSON.stringify(x).toLowerCase().includes('rambo')).slice(0,5));console.log('links',JSON.stringify(links));
+console.log('body',(await p.locator('body').innerText()).slice(0,500));await b.close();

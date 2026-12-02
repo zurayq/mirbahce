@@ -3,6 +3,7 @@ node_modules/
 .env*
 !.env.example
 .runtime/
+cat_logs/
 playwright-report/
 test-results/
 *.tsbuildinfo
