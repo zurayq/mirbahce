@@ -9,7 +9,7 @@ export const saleSchema = z
     pickup: z.boolean(),
     pickupAddress: text(500),
     delivery: z.boolean(),
-    regions: z.array(z.object({ name: text(130).min(1), fee: money })).max(100),
+    regions: z.array(z.object({ name: text(130).min(1), fee: money.nullable() })).max(100),
     minimum: money,
     policies: text(2500),
     emails: z.boolean(),
@@ -125,6 +125,7 @@ export type Summary = {
   lines: Line[];
   subtotal: string;
   shipping: string;
+  deliveryFeePending?: boolean;
   total: string;
   currency: string;
   fulfilment: string;

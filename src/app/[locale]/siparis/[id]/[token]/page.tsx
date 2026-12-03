@@ -49,12 +49,13 @@ export default async function Page({
           {saleText(locale, snapshot.method)} · {snapshot.fulfilment}
         </p>
         <p>
-          {saleText(locale, order.paid ? 'paid' : 'unpaid')} ·{' '}
+          {saleText(locale, snapshot.deliveryFeePending ? 'beforeDelivery' : order.paid ? 'paid' : 'unpaid')} ·{' '}
           {new Intl.NumberFormat(locale, {
             style: 'currency',
             currency: snapshot.currency,
           }).format(Number(snapshot.total))}
         </p>
+        {snapshot.deliveryFeePending && <p>{saleText(locale, 'deliveryPendingNote')}</p>}
         <ol className="order-progress">
           {events.map((event) => (
             <li key={event.status}>

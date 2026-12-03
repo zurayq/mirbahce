@@ -40,6 +40,7 @@ export async function googleFeed() {
     Boolean(checkoutPrivacyNotice(site, 'tr')) &&
     settings.delivery &&
     settings.regions.length > 0 &&
+    settings.regions.every(region => region.fee !== null) &&
     site.currency === 'TRY' &&
     site.seo.index &&
     publicUrl('/').startsWith('https:');

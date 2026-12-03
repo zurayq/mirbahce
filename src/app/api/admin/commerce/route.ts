@@ -51,15 +51,16 @@ export async function POST(request: Request) {
       if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
       if (order.status !== 'pending') throw new HttpError(409, 'Bu sipariş artık onay beklemiyor.');
       const snapshot = withApprovalDeliveryFee(json<Snapshot>(order.snapshot), input.deliveryFee);
+      if (snapshot.deliveryFeePending) throw new HttpError(400, 'Önizleme için teslimat ücretini belirleyin.');
       const origin = appOrigin();
       const message = await buildOrderMessage({
-        id: order.id, event: 'accepted', locale: order.locale, customer: true,
+        id: order.id, event: 'accepted', locale: order.locale, customer: true, preview: true,
         paid: input.paid, snapshot, products: items, origin,
         trackingUrl: origin + trackingPath(order.id, order.locale),
       });
       return Response.json({
         subject: message.subject, html: message.html,
-        attachments: message.attachments?.map(item => item.filename) ?? [],
+        attachments: message.attachmentNames,
         emailEnabled: sale.emails,
       }, { headers: { 'Cache-Control': 'private, no-store' } });
     } else if (input.kind === 'order') {

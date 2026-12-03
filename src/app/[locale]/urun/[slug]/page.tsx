@@ -279,7 +279,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                   {saleSettings.regions.map(region => (
                     <div key={region.name}>
                       <dt>{region.name}</dt>
-                      <dd>{formatMoney(region.fee, settings.currency, locale)}</dd>
+                      <dd>{region.fee === null ? saleText(locale, 'deliveryPending') : formatMoney(region.fee, settings.currency, locale)}</dd>
                     </div>
                   ))}
                 </dl>

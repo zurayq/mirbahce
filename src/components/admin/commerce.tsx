@@ -113,22 +113,20 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
               />
             </label>
             <label className="admin-field">
-              Ücret
-              <input
-                value={region.fee}
-                inputMode="decimal"
-                onChange={(event) =>
-                  set(
-                    'regions',
-                    draft.regions.map((row, i) =>
-                      i === index
-                        ? { ...row, fee: event.target.value.replace(',', '.') }
-                        : row,
-                    ),
-                  )
-                }
-              />
+              Ücret yöntemi
+              <select value={region.fee === null ? 'after' : 'fixed'} onChange={event =>
+                set('regions', draft.regions.map((row, i) => i === index
+                  ? { ...row, fee: event.target.value === 'after' ? null : '' } : row))}>
+                <option value="after">Sipariş geldikten sonra belirle</option>
+                <option value="fixed">Sabit teslimat ücreti</option>
+              </select>
             </label>
+            {region.fee !== null && <label className="admin-field">
+              Ücret
+              <input value={region.fee} inputMode="decimal" onChange={event =>
+                set('regions', draft.regions.map((row, i) => i === index
+                  ? { ...row, fee: event.target.value.replace(',', '.') } : row))} />
+            </label>}
             <Button
               variant="secondary"
               onClick={() =>
@@ -145,7 +143,7 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
         <Button
           variant="secondary"
           onClick={() =>
-            set('regions', [...draft.regions, { name: '', fee: '0' }])
+            set('regions', [...draft.regions, { name: '', fee: null }])
           }
         >
           Bölge ekle
@@ -241,6 +239,7 @@ export function OrderForm({
   method,
   shipping,
   currency,
+  deliveryFeePending = false,
 }: {
   id: string;
   status: OrderStatus;
@@ -251,6 +250,7 @@ export function OrderForm({
   method: 'pickup' | 'delivery';
   shipping: string;
   currency: string;
+  deliveryFeePending?: boolean;
 }) {
   const { feedback, busy, save } = useSave();
   const [shippingDraft, setShippingDraft] = useState('');
@@ -260,7 +260,7 @@ export function OrderForm({
   const [preview, setPreview] = useState<{ subject: string; html: string; attachments: string[]; emailEnabled: boolean }>();
   const [increasedFeeAgreed, setIncreasedFeeAgreed] = useState(false);
   const fee = shippingDraft.trim().replace(',', '.');
-  const validFee = !fee || /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(fee);
+  const validFee = (!deliveryFeePending && !fee) || /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(fee);
   const increased = Boolean(fee && Number(fee) > Number(shipping));
   const money = (amount: string) => new Intl.NumberFormat('tr', { style: 'currency', currency }).format(Number(amount));
   function resetPreview() {
@@ -325,9 +325,11 @@ export function OrderForm({
         <div className="admin-stack">
           {method === 'delivery' && <label className="admin-field">
             Bu siparişin teslimat ücreti
-            <input inputMode="decimal" value={shippingDraft} placeholder={money(shipping)} disabled={busy || previewBusy}
+            <input inputMode="decimal" value={shippingDraft} placeholder={deliveryFeePending ? 'Belirlenecek' : money(shipping)} disabled={busy || previewBusy}
               onChange={event => { setShippingDraft(event.target.value); resetPreview(); }} />
-            <small>Mevcut ücret: {money(shipping)}. Korumak için boş bırakın, ücretsiz teslimat için 0 yazın.</small>
+            <small>{deliveryFeePending
+              ? 'Onaylamadan önce müşteriyle anlaştığınız ücreti girin. Ücretsiz teslimat için 0 yazın.'
+              : <>Mevcut ücret: {money(shipping)}. Korumak için boş bırakın, ücretsiz teslimat için 0 yazın.</>}</small>
           </label>}
           <div className="admin-actions">
             <Button type="button" variant="secondary" disabled={busy || previewBusy || !validFee} onClick={() => void getApprovalPreview()}>

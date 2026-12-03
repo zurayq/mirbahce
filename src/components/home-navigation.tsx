@@ -12,7 +12,7 @@ import type { Card } from './showroom';
 type Item = { label: string; href: string };
 type Menu = Item & { links: Item[]; pictures: { href: string; image: Asset; label: string }[] };
 
-export function MegaNavigation({ menus, locale, label }: { menus: Menu[]; locale: Locale; label: string }) {
+export function MegaNavigation({ menus, locale, label, contact }: { menus: Menu[]; locale: Locale; label: string; contact: Item }) {
   const [open, setOpen] = useState(-1);
   const hover = useRef(false);
   const nav = useRef<HTMLElement>(null);
@@ -73,6 +73,10 @@ export function MegaNavigation({ menus, locale, label }: { menus: Menu[]; locale
           </div>
         </div>
       ))}
+      <Link className="mb-nav-contact" href={contact.href}
+        onFocus={() => setOpen(-1)} onMouseEnter={() => setOpen(-1)} onClick={() => setOpen(-1)}>
+        {contact.label}
+      </Link>
     </nav>
   );
 }

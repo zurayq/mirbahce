@@ -64,8 +64,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
             <strong>{money(snapshot, line.total)}</strong>
           </div>)}
           <dl className="studio-order-totals"><div><dt>Ara toplam</dt><dd>{money(snapshot, snapshot.subtotal)}</dd></div>
-            <div><dt>Teslimat</dt><dd>{money(snapshot, snapshot.shipping)}</dd></div>
-            <div><dt>Toplam</dt><dd>{money(snapshot, snapshot.total)}</dd></div></dl>
+            <div><dt>Teslimat</dt><dd>{snapshot.deliveryFeePending ? 'Ücret belirlenecek' : money(snapshot, snapshot.shipping)}</dd></div>
+            <div><dt>{snapshot.deliveryFeePending ? 'Teslimat hariç' : 'Toplam'}</dt><dd>{money(snapshot, snapshot.total)}</dd></div></dl>
         </Card>
         <Card><h2>Müşteri ve teslimat</h2><strong>{snapshot.name}</strong>
           {snapshot.company && <p>{snapshot.company}</p>}
@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <Card><h2>Sipariş işlemleri</h2>
         <OrderForm key={selected.status + selected.paid} id={selected.id} status={selected.status}
           paid={Boolean(selected.paid)} notes={selected.notes}
-          method={snapshot.method} shipping={snapshot.shipping} currency={snapshot.currency}
+          method={snapshot.method} shipping={snapshot.shipping} currency={snapshot.currency} deliveryFeePending={snapshot.deliveryFeePending}
           next={transitions[selected.status].filter(item => snapshot.method === 'pickup' ? item !== 'dispatched' : item !== 'ready')}
           retry={jobs.some(job => job.state !== 'sent')} />
         {!!jobs.length && <details className="admin-details"><summary>E-posta durumu</summary>
@@ -108,7 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <Badge tone={order.status === 'pending' ? 'amber' : 'neutral'}>{orderLabel(order.status, 'tr')}</Badge></div>
         <div className="studio-order-thumbnails">{snapshot.lines.slice(0, 3).map(line => <span key={line.id + ':' + line.variant} className="studio-order-photo">
           <Picture image={image(line.image)} locale="tr" sizes="58px" decorative /></span>)}</div>
-        <div><strong>{money(snapshot, snapshot.total)}</strong><small>{totalQuantity(snapshot)} adet · {method(snapshot)}</small>
+        <div><strong>{money(snapshot, snapshot.total)}</strong><small>{totalQuantity(snapshot)} adet · {method(snapshot)}{snapshot.deliveryFeePending ? ' · Teslimat hariç' : ''}</small>
           <small>{snapshot.lines.map(line => line.option).filter(Boolean).join(', ')}</small></div>
         <Button asChild variant="secondary"><Link href={listHref(state) + '&id=' + order.id}>Aç <ArrowRight size={16} /></Link></Button>
       </Card>;

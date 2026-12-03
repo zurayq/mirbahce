@@ -157,7 +157,8 @@ export function Header({ site, cats, cards, locale, ordering }: {
           <Language locale={locale} languages={site.languages} />
         </MobileNav>
         <Logo site={site} locale={locale} />
-        <MegaNavigation menus={desktopMenus} locale={locale} label={loc(copy.menu, locale)} />
+        <MegaNavigation menus={desktopMenus} locale={locale} label={loc(copy.menu, locale)}
+          contact={{ href: base + '/iletisim', label: loc(site.nav.contact, locale) }} />
         <div className="nav-tools">
           <SearchDialog locale={locale} />
           <Language locale={locale} languages={site.languages} />
@@ -170,63 +171,50 @@ export function Header({ site, cats, cards, locale, ordering }: {
 
 function FooterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="mb-footer-group">
-    <div className="mb-footer-expanded"><h2>{title}</h2>{children}</div>
-    <details className="mb-footer-disclosure">
-      <summary>{title}<ChevronDown size={15} /></summary>
-      {children}
-    </details>
+    <h2>{title}</h2>
+    <ul>{children}</ul>
   </div>;
 }
 
 export function Footer({ site, cats, locale }: { site: PublicSite; cats: Category[]; locale: Locale }) {
   const base = '/' + locale;
   const location = readMapCoordinates(site.mapCoordinates);
+  const socialLinks = site.social.filter(item => item.label && item.href.startsWith('https://'));
+  const publishedPages = site.pages.filter(page => page.published);
+  const description = loc(site.footer.description, locale);
   return (
     <footer className="site-footer mb-footer">
       <div className="shell footer-body">
         <div className="mb-footer-brand">
           <Logo site={site} locale={locale} />
-          <p>{loc(site.footer.description, locale)}</p>
-          <Link className="text-link" href={site.footer.href && loc(site.footer.button, locale) ? localizeLink(site.footer.href, locale) : base + '/iletisim'}>
-            {site.footer.href && loc(site.footer.button, locale) ? loc(site.footer.button, locale) : loc(site.nav.contact, locale)}
-            <ArrowRight size={14} className={direction} />
-          </Link>
-          {site.social.filter(item => item.label && item.href.startsWith('https://')).map(item => (
-            <a href={item.href} key={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a>
-          ))}
+          {description && <p>{description}</p>}
+          {socialLinks.length > 0 && <ul className="mb-footer-social">
+            {socialLinks.map(item => (
+              <li key={item.href}><a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a></li>
+            ))}
+          </ul>}
         </div>
         <FooterGroup title={loc(site.nav.products, locale)}>
-          <Link href={base + '/urunler'}>{loc(copy.all, locale)}</Link>
-          {primaryCategories(cats).map(cat => <Link key={cat.id} href={base + '/kategori/' + cat.slug}>{loc(cat.data.name, locale)}</Link>)}
+          <li><Link href={base + '/urunler'}>{loc(copy.all, locale)}</Link></li>
+          {primaryCategories(cats).map(cat => <li key={cat.id}><Link href={base + '/kategori/' + cat.slug}>{loc(cat.data.name, locale)}</Link></li>)}
         </FooterGroup>
-        <FooterGroup title={loc(copy.legal, locale)}>
-          {site.pages.filter(page => page.published).map(page => <Link key={page.slug} href={base + '/kurumsal/' + page.slug}>{loc(page.content.title, locale)}</Link>)}
-          <Link href={base + '/iletisim'}>{loc(site.nav.contact, locale)}</Link>
-        </FooterGroup>
+        {publishedPages.length > 0 && <FooterGroup title={loc(copy.legal, locale)}>
+          {publishedPages.map(page => <li key={page.slug}><Link href={base + '/kurumsal/' + page.slug}>{loc(page.content.title, locale)}</Link></li>)}
+        </FooterGroup>}
         <div className="mb-footer-contact">
-          <h2>{loc(site.nav.contact, locale)}</h2>
+          <h2><Link href={base + '/iletisim'}>{loc(site.nav.contact, locale)}</Link></h2>
           <ContactLinks site={site} locale={locale} />
-          {location && <FooterMap locale={locale} {...location} />}
+          {location && <a className="text-link" href={`https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`} target="_blank" rel="noopener noreferrer">
+            {homeLabels[locale].directions}<ArrowRight size={14} className={direction} />
+          </a>}
         </div>
       </div>
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} {loc(site.footer.title, locale) || site.name}</span>
-        <Language locale={locale} languages={site.languages} />
         <small dir="ltr" lang="en">Made with love by <a href="https://urar.space">URAR Space</a></small>
       </div>
     </footer>
   );
-}
-function FooterMap({ locale, lat, lng }: { locale: Locale; lat: number; lng: number }) {
-  const labels = homeLabels[locale];
-  const box = [Math.max(-180, lng - .005), lat - .003, Math.min(180, lng + .005), lat + .003];
-  return <div className="mb-footer-map">
-    <iframe title={labels.map} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
-      src={`https://www.openstreetmap.org/export/embed.html?bbox=${box.join(',')}&layer=mapnik&marker=${lat},${lng}`} />
-    <a className="text-link" href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer">
-      {labels.directions}<ArrowRight size={14} className={direction} />
-    </a>
-  </div>;
 }
 export function CardGrid({
   cards,
@@ -437,11 +425,6 @@ export function HomeSections({
           </div>
         </section>
       );
-    if (key === 'contact' && loc(site.contact.title, locale))
-      return <section key={key} id={key} className="shell mb-home-contact">
-        <div><h2>{loc(site.nav.contact, locale)}</h2><p>{loc(site.contact.description, locale)}</p></div>
-        <Link className="button button-dark" href={`/${locale}/iletisim`}>{loc(site.nav.contact, locale)} <ArrowRight size={16} className={direction} /></Link>
-      </section>;
     return null;
   });
   const afterFeatured = site.order.findIndex((row) => row.key === 'featured');

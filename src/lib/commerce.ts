@@ -208,14 +208,14 @@ export async function review(
   );
   if (subtotal.lt(settings.minimum))
     throw new HttpError(409, 'Asgari sipariş tutarına ulaşılmadı.');
-  const shipping =
-    selection.method === 'pickup'
-      ? '0.00'
-      : new Decimal(region!.fee).toFixed(2);
+  const deliveryFeePending = selection.method === 'delivery' && region?.fee === null;
+  const shipping = selection.method === 'pickup' || deliveryFeePending
+    ? '0.00' : new Decimal(region!.fee!).toFixed(2);
   const summary: Summary = {
     lines,
     subtotal: subtotal.toFixed(2),
     shipping,
+    ...(deliveryFeePending ? { deliveryFeePending: true } : {}),
     total: subtotal.plus(shipping).toFixed(2),
     currency: store.currency,
     fulfilment:
@@ -330,8 +330,9 @@ export function withApprovalDeliveryFee(snapshot: Snapshot, fee?: string): Snaps
   if (snapshot.method !== 'delivery')
     throw new HttpError(409, 'Mağazadan teslim siparişine teslimat ücreti eklenemez.');
   const shipping = new Decimal(fee).toFixed(2);
-  if (shipping === new Decimal(snapshot.shipping).toFixed(2)) return snapshot;
-  return { ...snapshot, shipping, shippingBeforeApproval: snapshot.shipping,
+  if (!snapshot.deliveryFeePending && shipping === new Decimal(snapshot.shipping).toFixed(2)) return snapshot;
+  return { ...snapshot, shipping, deliveryFeePending: false,
+    ...(snapshot.deliveryFeePending ? {} : { shippingBeforeApproval: snapshot.shipping }),
     total: new Decimal(snapshot.subtotal).plus(shipping).toFixed(2) };
 }
 
@@ -356,6 +357,8 @@ export async function updateOrder(
     if (order.status !== next) {
       const original = json<Snapshot>(order.snapshot);
       const snapshot = withApprovalDeliveryFee(original, approval?.deliveryFee);
+      if (next === 'accepted' && snapshot.deliveryFeePending)
+        throw new HttpError(400, 'Siparişi onaylamadan önce teslimat ücretini belirleyin.');
       if (new Decimal(snapshot.shipping).gt(original.shipping) && !approval?.increasedFeeAgreed)
         throw new HttpError(400, 'Artan teslimat ücretini müşterinin kabul ettiğini doğrulayın.');
       if (

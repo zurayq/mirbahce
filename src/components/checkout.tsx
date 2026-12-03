@@ -181,22 +181,16 @@ export function Checkout({
         </fieldset>
         <fieldset className="checkout-methods">
           <legend>{text('paymentMethod')}</legend>
-          {(['pickup', 'delivery'] as const)
-            .filter((item) => settings[item])
-            .map((item) => (
-              <label className="checkout-method" key={item}>
-                <input
-                  type="radio"
-                  name="method-choice"
-                  checked={method === item}
-                  onChange={() => {
-                    setMethod(item);
-                    setApproved(false);
-                  }}
-                />
-                {text(item)}
-              </label>
-            ))}
+          {(['pickup', 'delivery'] as const).map((item) => (
+            <label className="checkout-method" data-disabled={!settings[item] || undefined} key={item}>
+              <input type="radio" name="method-choice" checked={method === item} disabled={!settings[item]}
+                aria-describedby={!settings[item] ? 'payment-unavailable-' + item : undefined}
+                onChange={() => { setMethod(item); setApproved(false); }} />
+              <span>{text(item)}
+                {!settings[item] && <small id={'payment-unavailable-' + item}>{text('methodUnavailable')}</small>}
+              </span>
+            </label>
+          ))}
         </fieldset>
         {method === 'pickup' ? (
           <p className="checkout-pickup-address"><strong>{text('storeAddress')}:</strong> {settings.pickupAddress}</p>
@@ -248,14 +242,14 @@ export function Checkout({
           <dl className="specifications">
             {(['subtotal', 'shipping', 'total'] as const).map((key) => (
               <div key={key}>
-                <dt>{text(key)}</dt>
-                <dd>
-                  {format(current.summary[key], current.summary.currency)}
-                </dd>
+                <dt>{text(key === 'total' && current.summary.deliveryFeePending ? 'beforeDelivery' : key)}</dt>
+                <dd>{key === 'shipping' && current.summary.deliveryFeePending
+                  ? text('deliveryPending') : format(current.summary[key], current.summary.currency)}</dd>
               </div>
             ))}
           </dl>
         )}
+        {current?.summary.deliveryFeePending && <p>{text('deliveryPendingNote')}</p>}
       </section>
         <div className="checkout-final">
         {current && (
@@ -280,7 +274,7 @@ export function Checkout({
         {error && <div className="checkout-help"><p role="alert" className="form-error">{error}</p></div>}
         <div className="action-row">
           <button type="submit" className="button button-dark" disabled={busy || Boolean(current && (!approved || !privacyAcknowledged))}>
-            {text(current ? 'submit' : 'review')}
+            {text(current ? current.summary.deliveryFeePending ? 'submitPendingDelivery' : 'submit' : 'review')}
           </button>
         </div>
         </div>

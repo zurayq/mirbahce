@@ -1,6 +1,11 @@
 import { languageIndex } from './commerce-model';
 import type { Locale } from './model';
 const messages = {
+  deliveryPending: ['Teslimat ücreti belirlenecek', 'Delivery fee to be confirmed', 'رسوم التوصيل ستُحدد لاحقًا', 'Стоимость доставки будет уточнена'],
+  deliveryPendingNote: ['Mağaza siparişi onaylamadan önce teslimat ücretini sizinle paylaşacak.', 'The shop will agree the delivery fee with you before confirming the order.', 'سيتفق المتجر معك على رسوم التوصيل قبل تأكيد الطلب.', 'Магазин согласует с вами стоимость доставки до подтверждения заказа.'],
+  beforeDelivery: ['Teslimat hariç', 'Before delivery', 'دون رسوم التوصيل', 'Без стоимости доставки'],
+  submitPendingDelivery: ['Sipariş talebini gönder', 'Send order request', 'أرسل طلب الشراء', 'Отправить заявку на заказ'],
+  methodUnavailable: ['Kullanılamıyor', 'Unavailable', 'غير متاح', 'Недоступно'],
   kvkkNotice: ['KVKK Aydınlatma Metni', 'KVKK privacy notice', 'إشعار الخصوصية بموجب قانون حماية البيانات التركي', 'Уведомление о конфиденциальности KVKK'],
   kvkkContact: ['İletişime geçin', 'Contact us', 'تواصل معنا', 'Связаться с нами'],
   kvkkRead: ['KVKK Aydınlatma Metni’ni okudum.', 'I have read the KVKK privacy notice.', 'قرأت إشعار الخصوصية بموجب قانون حماية البيانات التركي.', 'Я прочитал уведомление о конфиденциальности KVKK.'],
