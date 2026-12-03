@@ -271,10 +271,11 @@ try {
   await page
     .getByRole('heading', { name: 'Оформление заказа', exact: true })
     .waitFor();
-  assert.equal(
-    await page.getByLabel('Адрес доставки', { exact: true }).count(),
-    0,
-  );
+  const pickupAddressField = page.getByLabel('Адрес доставки (Необязательно)', { exact: true });
+  await pickupAddressField.waitFor({ state: 'visible' });
+  assert.equal(await pickupAddressField.isVisible(), true);
+  assert.equal(await pickupAddressField.getAttribute('required'), null);
+  assert.equal(await page.locator('.checkout-map').count(), 0);
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

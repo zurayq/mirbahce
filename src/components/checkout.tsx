@@ -27,6 +27,13 @@ export function Checkout({
   const [region, setRegion] = useState('');
   const [address, setAddress] = useState('');
   const [pin,setPin]=useState<DeliveryPin|null>(null);
+  const delivery = method === 'delivery';
+  const addressStatus = {
+    tr: ['İsteğe bağlı', 'Zorunlu'],
+    en: ['Optional', 'Required'],
+    ar: ['اختياري', 'مطلوب'],
+    ru: ['Необязательно', 'Обязательно'],
+  }[locale][delivery ? 1 : 0];
   const [approved, setApproved] = useState(false);
   const [result, setResult] = useState<{
     summary: Summary;
@@ -69,7 +76,7 @@ export function Checkout({
                 id: (requestId.current ||= crypto.randomUUID()),
                 district: form?.get('district') || '',
                 address: form?.get('address') || '',
-                pin: method === 'delivery' ? pin : null,
+                pin: address.trim() ? pin : null,
                 acknowledge: approved,
                 review: current?.review,
               }
@@ -165,13 +172,16 @@ export function Checkout({
               {text('district')}
               <input name="district" required minLength={2} maxLength={120} />
             </label>
-            <label className="input-label">
-              {text('address')}
-              <textarea name="address" autoComplete="street-address" required minLength={8} maxLength={600} value={address} onChange={event=>{setAddress(event.target.value);setPin(null);}} />
-            </label>
-            {address.trim().length > 0 && <CheckoutMap locale={locale} pin={pin} onPick={setPin} address={address} region={region} />}
           </>
         )}
+        <label className="input-label">
+          <span>{text('address')} <small className="checkout-field-status">({addressStatus})</small></span>
+          <textarea name="address" autoComplete="street-address" required={delivery}
+            minLength={delivery ? 8 : undefined} maxLength={600} value={address}
+            onChange={event=>{setAddress(event.target.value);setPin(null);}} />
+        </label>
+        {address.trim() && <CheckoutMap key={method} locale={locale} pin={pin} onPick={setPin}
+          address={address} region={delivery ? region : ''} pickup={!delivery} />}
         <div className="two-fields">
           <label className="input-label">
             {text('name')}

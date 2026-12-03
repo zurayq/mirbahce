@@ -21,7 +21,7 @@ const lookupText = {
   ar:['ابحث عن العنوان على الخريطة','يُرسل البحث العنوان المكتوب إلى مزود الخريطة.','لم نعثر على العنوان. يمكنك اختيار الموقع يدويًا.','جار البحث عن العنوان…'],
   ru:['Найти адрес на карте','Поиск передаёт введённый адрес поставщику карты.','Адрес не найден. Вы можете отметить точку вручную.','Поиск адреса…'],
 } as const;
-export function CheckoutMap({ locale, pin, onPick, address, region }: {locale:Locale; pin:DeliveryPin|null; onPick:(pin:DeliveryPin|null)=>void; address:string; region:string}) {
+export function CheckoutMap({ locale, pin, onPick, address, region, pickup }: {locale:Locale; pin:DeliveryPin|null; onPick:(pin:DeliveryPin|null)=>void; address:string; region:string; pickup:boolean}) {
   const host = useRef<HTMLDivElement>(null);
   const marker = useRef<Marker | null>(null);
   const chooser = useRef<(() => void) | null>(null);
@@ -68,6 +68,10 @@ export function CheckoutMap({ locale, pin, onPick, address, region }: {locale:Lo
   }
   useEffect(()=>()=>activeLookup.current?.abort(),[]);
   const label = words[locale];
+  const mapLabel = pickup ? {
+    tr: 'Konum işareti (isteğe bağlı)', en: 'Location pin (optional)',
+    ar: 'موقع على الخريطة (اختياري)', ru: 'Метка на карте (необязательно)',
+  }[locale] : label[0];
   useEffect(() => {
     let cleanup: (()=>void) | undefined;
     let stopped=false;
@@ -87,7 +91,7 @@ export function CheckoutMap({ locale, pin, onPick, address, region }: {locale:Lo
         const coords:LatLngTuple=[point.lat,point.lng];
         map.setView(coords,Math.max(13,map.getZoom()),{animate:false});
         if (marker.current) {marker.current.setLatLng(coords);return;}
-        marker.current=L.marker(coords,{draggable:true,title:label[0],icon:L.divIcon({className:'checkout-pin',html:'<span></span>',iconSize:[26,26],iconAnchor:[13,24]})}).addTo(map);
+        marker.current=L.marker(coords,{draggable:true,title:mapLabel,icon:L.divIcon({className:'checkout-pin',html:'<span></span>',iconSize:[26,26],iconAnchor:[13,24]})}).addTo(map);
         marker.current.on('dragend',()=>{const p=marker.current!.getLatLng();choose(p.lat,p.lng);});
       };
       const observer=new ResizeObserver(()=>map.invalidateSize({pan:false}));
@@ -96,8 +100,8 @@ export function CheckoutMap({ locale, pin, onPick, address, region }: {locale:Lo
       setReady(true);
     }).catch(()=>{if(!stopped)setFailed(true);});
     return ()=>{stopped=true;cleanup?.();};
-  },[label,onPick]);
-  useEffect(()=>{if(ready)draw.current?.(pin);},[pin,ready]);
+  },[mapLabel,onPick]);
+  useEffect(()=>{if(ready)draw.current?.(pin);},[pin,ready,mapLabel]);
   return <div className="checkout-map-frame">
     {searchEndpoint && address.trim().length>=4 && <div className="checkout-address-search">
       <button type="button" className="text-link" onClick={()=>void lookUp()} disabled={lookup.busy&&lookup.query===query}><Search size={15}/>{lookupWords[0]}</button>
@@ -106,7 +110,7 @@ export function CheckoutMap({ locale, pin, onPick, address, region }: {locale:Lo
         {lookup.places.map((place,i)=><li key={i}><button className="text-link" type="button" onClick={()=>{onPick({lat:place.lat,lng:place.lng});setLookup({query:'',places:[],busy:false});}}>{place.label}</button></li>)}
       </ul> : <p role="status">{lookupWords[2]}</p>)}
     </div>}
-    <div ref={host} className="checkout-map" role="region" aria-label={label[0]} />
+    <div ref={host} className="checkout-map" role="region" aria-label={mapLabel} />
     <div className="checkout-map-controls">
       {ready && !failed && <button type="button" className="text-link" onClick={()=>chooser.current?.()}><MapPin size={15}/>{label[1]}</button>}
       {pin && <button type="button" className="text-link" onClick={()=>onPick(null)}><X size={15}/>{label[2]}</button>}

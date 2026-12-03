@@ -242,12 +242,12 @@ export async function submitOrder(input: OrderInput) {
       name: input.name,
       phone: input.phone,
       company: input.company,
-      ...(input.method === 'delivery' && input.pin ? {pin: input.pin} : {}),
+      ...(input.address.trim() && input.pin ? {pin: input.pin} : {}),
       message: input.message,
       address:
         input.method === 'delivery'
           ? [input.region, input.district, input.address].join(', ')
-          : '',
+          : input.address.trim(),
     };
     await execute(
       'INSERT INTO commerce_orders (id,fingerprint,locale,email,snapshot,notes) VALUES (?,?,?,?,?,?)',

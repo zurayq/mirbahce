@@ -74,7 +74,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           {contact && <a href={whatsApp(contact, 'Mirbahçe siparişiniz hakkında: ' + selected.id)} target="_blank" rel="noopener noreferrer">WhatsApp ile ulaş</a>}
           <h3>{method(snapshot)}</h3>
           <p>{snapshot.method === 'delivery' ? snapshot.address : snapshot.fulfilment}</p>
-          {snapshot.method === 'delivery' && snapshot.pin && <a className="studio-contact" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(snapshot.pin.lat+','+snapshot.pin.lng)}>Teslimat konumunu aç</a>}
+          {snapshot.method === 'pickup' && snapshot.address && <p><strong>İsteğe bağlı müşteri adresi:</strong> {snapshot.address}</p>}
+          {snapshot.pin && <a className="studio-contact" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(snapshot.pin.lat+','+snapshot.pin.lng)}>{snapshot.method === 'delivery' ? 'Teslimat konumunu aç' : 'Konumu haritada aç'}</a>}
           {snapshot.message && <><h3>Sipariş notu</h3><p>{snapshot.message}</p></>}
         </Card>
       </div>

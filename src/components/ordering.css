@@ -127,3 +127,4 @@
 .checkout-address-search :is(ul,p) { width:100%; margin:.1rem 0; }
 .checkout-address-search ul { list-style:none; padding:0; display:grid; gap:.3rem; }
 .checkout-address-search li button { text-align:start; }
+.checkout-field-status { color:var(--muted); font-weight:normal; }
