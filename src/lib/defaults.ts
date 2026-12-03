@@ -77,24 +77,28 @@ export const returnsPolicy: Site['pages'][number] = {
       t(
         [
           'İnternet üzerinden satın aldığınız standart ürünlerde, ürünü teslim aldığınız günden itibaren 14 gün içinde gerekçe göstermeden ve cezai şart ödemeden cayma hakkınızı kullanabilirsiniz. Teslimattan önce de cayma bildirimi yapabilirsiniz.',
+          'Ürünü kullanmadan ve orijinal durumunda, varsa aksesuarlarıyla birlikte iade etmenizi rica ederiz. Ambalajı açmak, ürünü incelemek veya talimatlarına uygun şekilde denemek cayma hakkınızı ortadan kaldırmaz. Yasal haklarınız saklıdır.',
           'İade başlatmak için cayma bildiriminizi süre dolmadan yazılı olarak iletin. Sipariş numaranızı paylaşırsanız siparişinizi daha hızlı bulabiliriz. İade adresi ve taşıma bilgileri için iletişim sayfasındaki kanalları kullanabilirsiniz. Cayma hakkınızı kullanmak için mağaza onayı gerekmez.',
           'Ürünün geri gönderilmesi ve bedel iadesi, Mesafeli Sözleşmeler Yönetmeliği uyarınca yürütülür. Ödediğiniz bedel, varsa ilk teslimat ücreti de dâhil olmak üzere, mevzuatın öngördüğü süre içinde ödeme yönteminize uygun şekilde iade edilir.',
           'Talebiniz veya kişisel ihtiyaçlarınız doğrultusunda özel olarak hazırlanan ürünlerde cayma hakkı istisnası uygulanabilir. Ayıplı, hasarlı veya yanlış gönderilen ürünlere ilişkin yasal haklarınız saklıdır.',
         ].join('\n\n'),
         [
           'For standard products purchased online, you can cancel within 14 days of receiving your product, without giving a reason or paying a penalty. You can also cancel before delivery.',
+          'Please return the product unused and in its original condition, with any included accessories. Opening the packaging, inspecting the product or trying it according to its instructions does not invalidate your right to cancel. Your statutory rights are unaffected.',
           'Send written notice before the deadline. Sharing your order number helps us find your order faster. Use the contact page for the return address and transport details. You do not need store approval to exercise your right to cancel.',
           'Returns and refunds follow Türkiye’s Distance Contracts Regulation. Payments, including any original delivery charge, are refunded within the statutory period using a method appropriate to the original payment.',
           'An exception may apply to products made to your specifications or personal needs. Your statutory rights for defective, damaged or incorrectly supplied products are unaffected.',
         ].join('\n\n'),
         [
           'يمكنك العدول عن شراء المنتجات القياسية عبر الإنترنت خلال 14 يومًا من استلامها، دون إبداء سبب أو دفع غرامة. ويمكنك أيضًا الإبلاغ عن العدول قبل التسليم.',
+          'نرجو إعادة المنتج دون استعماله وفي حالته الأصلية مع ملحقاته إن وجدت. فتح العبوة أو فحص المنتج أو تجربته وفقًا لتعليماته لا يسقط حق العدول. تظل حقوقك القانونية محفوظة.',
           'أرسل إشعارًا كتابيًا قبل انتهاء المهلة. يساعدنا رقم الطلب في العثور عليه بسرعة. يمكنك استخدام صفحة التواصل لمعرفة عنوان الإرجاع وخيارات النقل. لا يلزم الحصول على موافقة المتجر لممارسة حق العدول.',
           'يتم الإرجاع ورد المبالغ وفقًا للائحة العقود عن بُعد في تركيا. تُرد المبالغ المدفوعة، بما فيها رسوم التوصيل الأصلية إن وجدت، خلال المهلة القانونية وبطريقة تناسب وسيلة الدفع الأصلية.',
           'قد ينطبق استثناء على المنتجات المصنّعة خصيصًا وفق مواصفاتك أو احتياجاتك الشخصية. تظل حقوقك القانونية المتعلقة بالمنتجات المعيبة أو التالفة أو المرسلة بالخطأ محفوظة.',
         ].join('\n\n'),
         [
           'От покупки стандартных товаров через интернет можно отказаться в течение 14 дней после получения без объяснения причин и без штрафа. Отказаться можно и до доставки.',
+          'Просим вернуть неиспользованный товар в первоначальном состоянии, вместе с комплектными принадлежностями. Вскрытие упаковки, осмотр или проверка товара по инструкции не лишают вас права на отказ. Ваши законные права сохраняются.',
           'Направьте письменное уведомление до истечения срока. Номер заказа поможет быстрее его найти. Адрес и способ возврата можно уточнить на странице контактов. Согласие магазина для отказа не требуется.',
           'Возврат товара и денежных средств регулируется правилами дистанционной торговли Турции. Уплаченные суммы, включая первоначальную стоимость доставки, если она взималась, возвращаются в установленный законом срок способом, соответствующим исходной оплате.',
           'Для товаров, изготовленных по вашим индивидуальным параметрам или потребностям, может действовать исключение. Законные права при получении бракованного, повреждённого или другого товара сохраняются.',
