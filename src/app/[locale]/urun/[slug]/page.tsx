@@ -108,6 +108,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ar: ['التوصيل والاستلام', 'ادفع عند الاستلام من المتجر.', 'مناطق التوصيل ورسومه'],
     ru: ['Доставка и самовывоз', 'Оплата при получении в магазине.', 'Районы и стоимость доставки'],
   }[locale];
+  const returnsSummary = {
+    tr: 'İnternetten alınan standart ürünlerde teslimattan itibaren 14 gün içinde cayma hakkınız vardır.',
+    en: 'Standard products bought online can be returned within 14 days of delivery.',
+    ar: 'يمكنك العدول عن شراء المنتجات القياسية عبر الإنترنت خلال 14 يومًا من استلامها.',
+    ru: 'От покупки стандартных товаров онлайн можно отказаться в течение 14 дней после получения.',
+  }[locale];
   const variants = data.variants.filter((item) => item.published !== false);
   const options = (variants.length ? variants : [undefined]).map((item) => {
     const inv = stock.find(
@@ -296,7 +302,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 </dl>
               </details>
             )}
-            {returns && <Link className="text-link" href={base + '/kurumsal/' + returns.slug}>{loc(returns.content.title, locale)}</Link>}
+            {returns && (
+              <div>
+                <p>{returnsSummary}</p>
+                <Link className="text-link" href={base + '/kurumsal/' + returns.slug}>
+                  {loc(returns.content.title, locale)}
+                </Link>
+              </div>
+            )}
           </section>
         )}
         placeholder={data.placeholder}

@@ -14,7 +14,7 @@ import {
   type RedirectRule,
 } from './model';
 import { appOrigin } from './security';
-import { siteDefaults } from './defaults';
+import { applyReturnsPolicy, siteDefaults } from './defaults';
 
 type CategoryDb = {
   id: string;
@@ -66,7 +66,8 @@ export const site = cache(async (cx?: PoolConnection) => {
     cx,
   );
   if (!row) throw new Error('Run npm run db:init first');
-  const settings = json<Site>(row.data);
+  const stored = json<Site>(row.data);
+  const settings = { ...stored, pages: applyReturnsPolicy(stored.pages) };
   return !settings.logo?.src || ['/seed/logo.webp', '/seed/mirbahce-logo-v1.webp'].includes(settings.logo.src)
     ? { ...settings, logo: siteDefaults.logo }
     : settings;
