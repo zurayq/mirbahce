@@ -119,22 +119,25 @@ export default async function ProductPage({ params, searchParams }: Props) {
       data.availability, item?.availability,
     );
     const optionPrice = publicPrice(product, settings, active, cats, { variant: item });
+    const photos = (() => {
+      const cover = productCoverPhotos(data);
+      if (!item) return cover;
+      const variant = productPhotos(item.gallery ?? [], undefined, item.lifestyle);
+      if (variant.studio) return variant;
+      if (cover.studio) return productPhotos(
+        cover.all.filter(photo => photo.src !== cover.lifestyle?.src),
+        undefined, variant.lifestyle ?? cover.lifestyle,
+      );
+      return variant.all.length ? variant : cover;
+    })();
     return {
       id: item?.id || '',
       name: item ? loc(item.name, locale) : '',
       hex: item?.hex,
       offerPrice: optionPrice?.final,
       schemaAvailability: availabilityUri(status),
-      gallery: (() => {
-        const cover=productCoverPhotos(data);
-        if (!item) return cover.all;
-        const variant=productPhotos(item.gallery ?? [],undefined,item.lifestyle);
-        if (variant.studio) return variant.all;
-        if (cover.studio) return productPhotos(
-          cover.all.filter(photo=>photo.src!==cover.lifestyle?.src),undefined,variant.lifestyle ?? cover.lifestyle,
-        ).all;
-        return variant.all.length ? variant.all : cover.all;
-      })(),
+      gallery: photos.all,
+      lifestyleSrc: photos.lifestyle?.src,
       sku: item?.sku || data.sku,
       price: optionPrice
         ? formatMoney(optionPrice.final, settings.currency, locale)

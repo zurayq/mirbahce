@@ -129,6 +129,12 @@
 .product-detail .gallery-stage { border-radius:22px; overflow:hidden; }
 .product-detail .gallery-thumbs button { border-radius:10px; overflow:hidden; }
 .product-detail .gallery-thumbs button:disabled { opacity:.4; cursor:not-allowed; }
+.product-detail .gallery-stage[data-lifestyle] > img,
+.product-detail .gallery-thumbs button[data-lifestyle] > img {
+  object-fit: cover;
+  padding: 0;
+  mix-blend-mode: normal;
+}
 
 .checkout-address-search { display:flex; align-items:baseline; gap:.65rem; flex-wrap:wrap; }
 .checkout-address-search small { color:var(--muted); }

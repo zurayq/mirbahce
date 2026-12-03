@@ -7,10 +7,12 @@ import { Picture } from './pictures';
 
 export function Gallery({
   images,
+  lifestyleSrc,
   locale,
   name,
 }: {
   images: Asset[];
+  lifestyleSrc?: string;
   locale: Locale;
   name: string;
 }) {
@@ -23,7 +25,7 @@ export function Gallery({
   const markFailed = (src: string) => setFailed(previous => previous.includes(src) ? previous : [...previous,src]);
   return (
     <div className="gallery">
-      <div className="gallery-stage">
+      <div className="gallery-stage" data-lifestyle={Boolean(image?.src && image.src === lifestyleSrc) || undefined}>
         <Picture
           key={image?.src}
           image={image}
@@ -52,6 +54,7 @@ export function Gallery({
               key={n}
               aria-label={loc(copy.gallery, locale) + ' ' + (n + 1)}
               aria-pressed={n === safeIndex}
+              data-lifestyle={item.src === lifestyleSrc || undefined}
               disabled={failed.includes(item.src)}
               onClick={() => setIndex(n)}
             >

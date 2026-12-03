@@ -17,6 +17,7 @@ export type DisplayOption = {
   name: string;
   hex?: string;
   gallery: Asset[];
+  lifestyleSrc?: string;
   price: string;
   original: string;
   availability: string;
@@ -87,6 +88,7 @@ export function VariantShowcase({
       <Gallery
         key={option.id}
         images={option.gallery}
+        lifestyleSrc={option.lifestyleSrc}
         locale={locale}
         name={item.name}
       />
