@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, BarChart3, Boxes, ChevronDown, ClipboardList, Coins, FolderTree, Globe2, Image, Languages, LayoutDashboard, PanelsTopLeft, Settings, Tags } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Bell, Boxes, ChevronDown, ClipboardList, Coins, FolderTree, Globe2, Image, Languages, LayoutDashboard, PanelsTopLeft, Settings, Tags } from 'lucide-react';
 import { MobileNav } from '@/components/mobile-nav';
 import { LogoutButton } from './access';
 
 const essential = [
   ['', 'Genel Bakış', LayoutDashboard], ['siparisler', 'Siparişler', ClipboardList],
   ['urunler', 'Ürünler', Boxes], ['kategoriler', 'Kategoriler', FolderTree],
-  ['stok', 'Fiyat ve Stok', Coins], ['site', 'Siteyi Düzenle', PanelsTopLeft],
+  ['stok', 'Fiyat ve Stok', Coins], ['stok-bildirimleri', 'Stok Bildirimleri', Bell], ['site', 'Siteyi Düzenle', PanelsTopLeft],
   ['ayarlar', 'Ayarlar', Settings],
 ] as const;
 const more = [

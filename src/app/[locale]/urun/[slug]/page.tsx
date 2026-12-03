@@ -93,7 +93,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     searchParams,
     sales(),
   ]);
-  const privacy = settings.pages.some(page => page.slug === 'gizlilik' && page.published);
+  const notice = checkoutPrivacyNotice(settings, locale);
   const returns = settings.pages.find(page => page.slug === 'teslimat-iade' && page.published);
   const fulfillmentCopy = {
     tr: ['Teslimat ve mağazadan teslim', 'Mağazadan teslim alırken ödeyin.', 'Teslimat bölgeleri ve ücretleri'],
@@ -177,7 +177,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         }
       : null;
   const url = publicUrl(path);
-  const onlineOrder = saleSettings.enabled && Boolean(checkoutPrivacyNotice(settings, locale));
+  const onlineOrder = saleSettings.enabled && Boolean(notice);
   const canShowOffer = settings.seo.index && data.seo.index && onlineOrder &&
     translatedLocales(data.name,settings).includes(locale);
   const structuredOverall = {
@@ -265,7 +265,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </dl>
           </section>
         )}
-        privacy={privacy}
+        noticeHref={notice?.href}
         fulfillment={(saleSettings.enabled || returns) && (
           <section className="product-fulfillment">
             <h2>{fulfillmentCopy[0]}</h2>
@@ -291,7 +291,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         placeholder={data.placeholder}
         wholesale={wholesale}
         onlineOrder={onlineOrder}
-        restockAvailable={(!data.variants.length || variants.length > 0) && options.some(option => option.unavailable) && await restockAvailable()}
+        restockAvailable={Boolean(notice) && (!data.variants.length || variants.length > 0) && options.some(option => option.unavailable) && await restockAvailable()}
       />
       <div className="product-information product-information-clean">
         {loc(data.description, locale) && loc(data.description, locale) !== loc(data.short, locale) && (

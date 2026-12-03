@@ -2,18 +2,38 @@ import { randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { execute, rows, transaction } from './db';
-import { lockCommerce } from './commerce';
+import { checkoutPrivacyNotice, lockCommerce } from './commerce';
 import { id, loc, slug, type Locale } from './model';
-import { categoryTrail, categories, readProduct } from './store';
+import { catalogue, categoryTrail, categories, readProduct, site } from './store';
 import { HttpError, appOrigin } from './security';
 import { dueMail } from './mail-retry';
 import { verifiedAvailability, type Inventory } from './stock';
 
+export function normalizeRestockPhone(input: string) {
+  const compact = input.replace(/[().\s-]/g, '');
+  const normalized = /^05\d{9}$/.test(compact) ? '+90' + compact.slice(1) :
+    /^5\d{9}$/.test(compact) ? '+90' + compact : compact;
+  return /^\+[1-9]\d{7,14}$/.test(normalized) ? normalized : null;
+}
+
 export const restockInput = z.object({
-  product: id, variant: slug.or(z.literal('')), email: z.email().max(254),
+  product: id, variant: slug.or(z.literal('')),
+  email: z.email().max(254).transform(value => value.toLowerCase()).optional(),
+  phone: z.string().trim().max(35).transform((value, ctx) => {
+    const number = normalizeRestockPhone(value);
+    if (number) return number;
+    ctx.addIssue({ code: 'custom', message: 'Geçerli bir telefon numarası girin.' });
+    return z.NEVER;
+  }).optional(),
   locale: z.enum(['tr','en','ar','ru']),
+}).refine(value => Boolean(value.email) !== Boolean(value.phone), {
+  message: 'E-posta veya telefon bilgilerinden yalnızca birini girin.',
 });
 type Input = z.infer<typeof restockInput>;
+type ManualAlert = {
+  id: string; product_id: string; variant: string; channel: 'email' | 'phone';
+  recipient: string; locale: Locale; created_at: string;
+};
 type Alert = { id: string; product_id: string; variant: string; email: string; locale: Locale };
 const titles = {
   tr: 'Ürün yeniden stokta', en: 'Your item is back in stock',
@@ -23,18 +43,28 @@ export function restockConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM &&
     (process.env.MAIL_CRON_SECRET?.length ?? 0) >= 32);
 }
-export async function restockAvailable() {
-  if (!restockConfigured()) return false;
-  try { await rows('SELECT id FROM restock_alerts LIMIT 0'); return true; }
+async function restockTableAvailable(table: 'restock_alerts' | 'restock_manual_alerts') {
+  try { await rows('SELECT id FROM ' + table + ' LIMIT 0'); return true; }
   catch (error) {
     if ((error as { code?: string }).code !== 'ER_NO_SUCH_TABLE') throw error;
     return false;
   }
 }
+export async function restockAvailable() {
+  return restockTableAvailable('restock_manual_alerts');
+}
+export async function pruneManualRestockAlerts() {
+  if (await restockAvailable())
+    await execute('DELETE FROM restock_manual_alerts WHERE expires_at<=UTC_TIMESTAMP(3) LIMIT 500');
+}
 export async function subscribeRestock(input: Input) {
   if (!await restockAvailable()) throw new HttpError(503,'Stok bildirimi şu anda kullanılamıyor.');
   return transaction(async cx => {
     await lockCommerce(cx);
+    const store = await site(cx);
+    if (!store.languages.includes(input.locale) || !checkoutPrivacyNotice(store, input.locale))
+      throw new HttpError(503, 'Stok bildirimi şu anda kullanılamıyor.');
+
     const [row] = await rows<Parameters<typeof readProduct>[0]>(
       'SELECT * FROM products WHERE id=? AND status=\'published\'', [input.product], cx,
     );
@@ -52,16 +82,62 @@ export async function subscribeRestock(input: Input) {
     );
     if (verifiedAvailability(stock, product.data.availability, option?.availability) !== 'out-of-stock')
       throw new HttpError(409,'Ürün şu anda stokta. Sayfayı yenileyin.');
+    const channel = input.email ? 'email' : 'phone';
+    const recipient = input.email ?? input.phone!;
+    if (input.email && restockConfigured()) {
+      await execute(
+        "DELETE FROM restock_alerts WHERE product_id=? AND variant=? AND email=? AND expires_at<=UTC_TIMESTAMP(3)",
+        [input.product, input.variant, recipient], cx,
+      );
+      await execute(
+        "INSERT INTO restock_alerts (id,product_id,variant,email,locale,expires_at) VALUES (?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 90 DAY)) ON DUPLICATE KEY UPDATE id=id",
+        [randomUUID(), input.product, input.variant, recipient, input.locale], cx,
+      );
+      await execute("DELETE FROM restock_manual_alerts WHERE product_id=? AND variant=? AND channel='email' AND recipient=?",
+        [input.product, input.variant, recipient], cx);
+      return 'automatic' as const;
+    }
     await execute(
-      "INSERT INTO restock_alerts (id,product_id,variant,email,locale,expires_at) VALUES (?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 90 DAY)) ON DUPLICATE KEY UPDATE id=id",
-      [randomUUID(), input.product, input.variant, input.email.trim().toLowerCase(), input.locale], cx,
+      'DELETE FROM restock_manual_alerts WHERE product_id=? AND variant=? AND channel=? AND recipient=? AND expires_at<=UTC_TIMESTAMP(3)',
+      [input.product, input.variant, channel, recipient], cx,
     );
+    await execute(
+      "INSERT INTO restock_manual_alerts (id,product_id,variant,channel,recipient,locale,expires_at) VALUES (?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 90 DAY)) ON DUPLICATE KEY UPDATE id=id",
+      [randomUUID(), input.product, input.variant, channel, recipient, input.locale], cx,
+    );
+    return 'manual' as const;
   });
+}
+export async function manualRestockAlerts() {
+  if (!(await restockAvailable())) return [];
+  await pruneManualRestockAlerts();
+  const [alerts, { items }] = await Promise.all([
+    rows<ManualAlert & { quantity: number | null; tracking: number | null }>(
+      "SELECT a.id,a.product_id,a.variant,a.channel,a.recipient,a.locale,a.created_at,i.quantity,i.tracking FROM restock_manual_alerts a LEFT JOIN inventory i ON i.product_id=a.product_id AND i.variant=a.variant WHERE a.expires_at>UTC_TIMESTAMP(3) ORDER BY CASE WHEN i.tracking=1 AND i.quantity>0 THEN 0 ELSE 1 END,a.created_at LIMIT 100",
+    ),
+    catalogue(),
+  ]);
+  const byId = new Map(items.map(item => [item.id, item]));
+  return alerts.flatMap(alert => {
+    const product = byId.get(alert.product_id);
+    if (!product || product.data.placeholder) return [];
+    const variant = product.data.variants.find(item => item.id === alert.variant);
+    if (product.data.variants.length ? !variant || variant.published === false : Boolean(alert.variant)) return [];
+    const ready = Boolean(alert.tracking && (alert.quantity ?? 0) > 0 &&
+      product.data.availability !== 'out-of-stock' && variant?.availability !== 'out-of-stock');
+    const name = [loc(product.data.name, 'tr'), variant && loc(variant.name, 'tr')].filter(Boolean).join(' · ');
+    const translatedName = [loc(product.data.name, alert.locale), variant && loc(variant.name, alert.locale)].filter(Boolean).join(' · ');
+    const url = appOrigin() + '/' + alert.locale + '/urun/' + product.slug +
+      (alert.variant ? '?variant=' + encodeURIComponent(alert.variant) : '');
+    const contact = ready ? alert.recipient : null;
+    const message = [titles[alert.locale], translatedName, url].join('\n');
+    return [{ id: alert.id, channel: alert.channel, name, contact, message }];
+  }).sort((a, b) => Number(Boolean(b.contact)) - Number(Boolean(a.contact)));
 }
 
 const due = dueMail('state','updated_at','attempts');
 export async function deliverRestockAlerts() {
-  if (!await restockAvailable()) return 0;
+  if (!restockConfigured() || !await restockTableAvailable('restock_alerts')) return 0;
   await execute('DELETE FROM restock_alerts WHERE expires_at<=UTC_TIMESTAMP(3) LIMIT 200');
   const jobs = await rows<Alert>(
     "SELECT a.id,a.product_id,a.variant,a.email,a.locale FROM restock_alerts a JOIN products p ON p.id=a.product_id JOIN inventory i ON i.product_id=a.product_id AND i.variant=a.variant WHERE p.status='published' AND i.tracking=1 AND i.quantity>0 AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p.data,'$.availability')),'') <> 'out-of-stock' AND a.expires_at>UTC_TIMESTAMP(3) AND " +

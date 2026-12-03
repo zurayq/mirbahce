@@ -171,3 +171,8 @@
 .comparison thead a { display:grid; gap:.5rem; justify-items:start; }
 .comparison-photo { display:block; position:relative; width:clamp(8rem,16vw,11.25rem); aspect-ratio:1; overflow:hidden; border-radius:12px; background:var(--paper); }
 .comparison-photo img { object-fit:contain; }
+
+.restock-channel { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.65rem 1rem; margin:0; padding:0; border:0; }
+.restock-channel label { display:flex; align-items:center; gap:.45rem; min-height:36px; cursor:pointer; }
+.restock-panel .restock-channel input { width:auto; min-height:0; margin:0; accent-color:var(--green); }
+.product-swatch.unavailable > span { filter:grayscale(.85); }

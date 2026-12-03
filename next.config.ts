@@ -3,6 +3,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
+  ...(process.env.MIRBAHCE_COMMERCE_PREVIEW === "1" ? {
+    distDir: '.next-commerce-preview',
+    typescript: { tsconfigPath: 'tsconfig.commerce-preview.json' },
+  } : {}),
   skipTrailingSlashRedirect: true,
   experimental: { cpus: 2 },
   images: {

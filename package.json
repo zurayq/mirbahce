@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "db:init": "node scripts/init-db.mjs",
     "db:admin": "node scripts/create-admin.mjs",
-    "test:smoke": "node scripts/smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs",
+    "preview:commerce": "node scripts/start-commerce-preview.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.0",

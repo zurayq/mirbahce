@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { rows } from '@/lib/db';
 import { deliverOrderMail, dueOrderMail } from '@/lib/order-mail';
 import { dueQuoteMail, notify } from '@/lib/requests';
-import { deliverRestockAlerts } from '@/lib/restock';
+import { deliverRestockAlerts, pruneManualRestockAlerts } from '@/lib/restock';
 import type { OrderStatus } from '@/lib/commerce-model';
 
 const hash = (value: string) => createHash('sha256').update(value).digest();
@@ -12,7 +12,9 @@ export async function POST(request: Request) {
   if (!key || key.length < 32) return new Response(null, { status: 404 });
   if (!timingSafeEqual(hash(request.headers.get('authorization') || ''), hash('Bearer ' + key)))
     return new Response(null, { status: 401 });
-  if (!process.env.SMTP_HOST || !process.env.SMTP_FROM) return new Response(null, { status: 503 });
+  await pruneManualRestockAlerts();
+  if (!process.env.SMTP_HOST || !process.env.SMTP_FROM)
+    return Response.json({ orders: 0, quotations: 0, restock: 0, failures: 0 });
 
   const [orders, quotes] = await Promise.all([
     rows<{ order_id: string; event: OrderStatus; recipient: string }>(

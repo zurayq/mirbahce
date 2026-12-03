@@ -43,3 +43,11 @@ CREATE TABLE IF NOT EXISTS restock_alerts (
  UNIQUE KEY restock_recipient (product_id,variant,email), INDEX restock_due (state,expires_at,updated_at),
  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS restock_manual_alerts (
+ id CHAR(36) PRIMARY KEY, product_id CHAR(36) NOT NULL, variant VARCHAR(180) NOT NULL,
+ channel ENUM('email','phone') NOT NULL, recipient VARCHAR(254) NOT NULL, locale VARCHAR(5) NOT NULL,
+ created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), expires_at DATETIME(3) NOT NULL,
+ UNIQUE KEY restock_manual_recipient (product_id,variant,channel,recipient), INDEX restock_manual_expiry (expires_at),
+ FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);

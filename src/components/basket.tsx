@@ -360,18 +360,21 @@ export function QuoteForm({
   number,
   privacy,
   contactOnly = false,
+  requestedItem,
 }: {
   locale: Locale;
   number: string;
   privacy: boolean;
   contactOnly?: boolean;
+  requestedItem?: BasketItem;
 }) {
   const items = useBasket();
+  const [requested, setRequested] = useState(requestedItem);
   const [requestId, setRequestId] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const selections = contactOnly ? empty : items;
+  const selections = contactOnly ? empty : requestedItem ? (requested ? [requested] : empty) : items;
   const wa = selections.length
     ? loc(copy.waIntro, locale) +
       '\n\n' +
@@ -416,7 +419,7 @@ export function QuoteForm({
         return;
       }
       const value = (await response.json()) as { id: string };
-      if (!contactOnly) saveBasket([]);
+      if (!contactOnly && !requestedItem) saveBasket([]);
       setSubmitted(value.id);
     } catch {
       setError(loc(copy.fail, locale));
@@ -469,22 +472,20 @@ export function QuoteForm({
                   </div>
                   <Quantity
                     value={item.quantity}
-                    onChange={(quantity) =>
-                      saveBasket(
-                        items.map((row) =>
-                          same(row, item) ? { ...row, quantity } : row,
-                        ),
-                      )
-                    }
+                    onChange={(quantity) => {
+                      if (requestedItem) setRequested({ ...item, quantity });
+                      else saveBasket(items.map(row => same(row, item) ? { ...row, quantity } : row));
+                    }}
                     label={loc(copy.quantity, locale)}
                   />
                   <button
                     type="button"
                     className="icon-button"
                     aria-label={loc(copy.remove, locale)}
-                    onClick={() =>
-                      saveBasket(items.filter((row) => !same(row, item)))
-                    }
+                    onClick={() => {
+                      if (requestedItem) setRequested(undefined);
+                      else saveBasket(items.filter(row => !same(row, item)));
+                    }}
                   >
                     <Trash2 size={17} />
                   </button>

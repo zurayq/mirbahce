@@ -35,7 +35,7 @@ export function VariantShowcase({
   description,
   dimensions,
   fulfillment,
-  privacy,
+  noticeHref,
   placeholder,
   wholesale,
   restockAvailable,
@@ -51,7 +51,7 @@ export function VariantShowcase({
   description: string;
   dimensions?: ReactNode;
   fulfillment?: ReactNode;
-  privacy: boolean;
+  noticeHref?: string;
   placeholder: boolean;
   restockAvailable: boolean;
   onlineOrder: boolean;
@@ -79,18 +79,12 @@ export function VariantShowcase({
   const quick = whatsApp(number, message);
   const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
   const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Order on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
-  const canOrder = !option.unavailable && Boolean(option.price);
+  const canOrder = onlineOrder && !option.unavailable && Boolean(option.price);
   const unavailableHelp = { tr: 'Stok durumunu sorun', en: 'Ask about availability', ar: 'استفسر عن التوفر', ru: 'Узнать о наличии' }[locale];
-  const askPrice = { tr: 'Fiyat ve sipariş bilgisi alın', en: 'Ask about price and ordering', ar: 'استفسر عن السعر والطلب', ru: 'Узнать цену и как заказать' }[locale];
-  const askIntro = (option.unavailable ? {
-    tr: 'Merhaba, bu ürün yeniden ne zaman stokta olur?', en: 'Hi, when will this product be back in stock?',
-    ar: 'مرحبًا، متى سيتوفر هذا المنتج مجددًا؟', ru: 'Здравствуйте! Когда этот товар снова будет в наличии?',
-  } : {
-    tr: 'Merhaba, bu ürünün fiyatını ve nasıl sipariş verebileceğimi öğrenebilir miyim?',
-    en: 'Hi, could you tell me the price and how to order this product?',
-    ar: 'مرحبًا، ما سعر هذا المنتج وكيف يمكنني طلبه؟', ru: 'Здравствуйте! Подскажите цену и как заказать этот товар.',
-  })[locale];
-  const helpPath = number ? whatsApp(number, [askIntro, productLine, url].join('\n')) : '/' + locale + '/iletisim';
+  const webRequest = { tr: 'Siteden talep oluştur', en: 'Send a request on the website', ar: 'أرسل طلبًا عبر الموقع', ru: 'Оставить заявку на сайте' }[locale];
+  const quotePath = '/' + locale + '/teklif?' + new URLSearchParams({
+    product: item.slug, variant: option.id, quantity: String(quantity),
+  });
   return (
     <div className="product-detail">
       <Gallery
@@ -170,7 +164,7 @@ export function VariantShowcase({
         ) : (
           <div className="product-actions">
             <div className="action-row product-purchase-row">
-              {(canOrder && (onlineOrder || number)) && <Quantity
+              {!option.unavailable && <Quantity
                 value={quantity}
                 onChange={(value) => {
                   setQuantity(value);
@@ -178,7 +172,7 @@ export function VariantShowcase({
                 }}
                 label={loc(copy.quantity, locale)}
               />}
-              {onlineOrder && canOrder && <button
+              {canOrder && <button
                 className="button button-dark"
                 onClick={() =>
                   setAdded(
@@ -197,20 +191,19 @@ export function VariantShowcase({
               >
                 {saleText(locale, added ? 'added' : 'add')}
               </button>}
-              {number && canOrder && (
+              {!canOrder && !option.unavailable && <Link className="button button-dark" href={quotePath}>{webRequest}</Link>}
+              {number && !option.unavailable && (
                 <a className="button product-wa-order" href={quick} target="_blank" rel="noopener noreferrer">
                   {waOrder}
                 </a>
               )}
             </div>
-            {option.unavailable && restockAvailable ? (
-              <RestockForm key={option.id} locale={locale} product={item.id} variant={option.id} privacy={privacy} />
-            ) : option.unavailable || !option.price || (!onlineOrder && !number) ? (
-              <Link className="button button-outline" href={helpPath} target={number ? '_blank' : undefined} rel={number ? 'noopener noreferrer' : undefined}>
-                {option.unavailable ? unavailableHelp : askPrice}
-              </Link>
+            {option.unavailable && restockAvailable && noticeHref ? (
+              <RestockForm key={option.id} locale={locale} product={item.id} variant={option.id} noticeHref={noticeHref} />
+            ) : option.unavailable ? (
+              <Link className="button button-outline" href={quotePath}>{unavailableHelp}</Link>
             ) : null}
-            {canOrder && (onlineOrder || number) && <Link className="text-link" href={'/' + locale + '/iletisim'}>{bulkLabel}</Link>}
+            {canOrder && <Link className="text-link" href={quotePath}>{bulkLabel}</Link>}
             {fulfillment}
           </div>
         )}

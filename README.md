@@ -135,3 +135,13 @@ See [COMMERCE-CHECKLIST.md](COMMERCE-CHECKLIST.md) for scope, pending items, and
 - Publish the shop’s approved **KVKK Aydınlatma Metni** in **Siteyi Düzenle** using the existing `kvkk` page. Until a non-draft notice is published, direct checkout and the Google Shopping feed remain disabled. Checkout records the notice version and the time the shopper acknowledged reading it, separately from acceptance of the sales terms. Retain the corresponding published notice versions for your records.
 - Confirm production prices, stock, delivery regions, generated notices, and [KVKK collection disclosures](https://www.kvkk.gov.tr/Icerik/2033/Aydinlatma-Yukumlulugu-) before handoff. Draft legal copy is not legal sign-off.
 - For previews only: `node scripts/seed-preview.mjs --disposable` requires an empty loopback QA database named `mirbahce_qa` or `mirbahce_preview` and indexing disabled. It seeds ₺10 per product and variant and one test package per product, assigned to its first published option. Known package sizes determine the piece count; otherwise a test package is one piece. Run `scripts/overnight-regression.mjs` only with a disposable QA admin, loopback SMTP sink, and Chromium.
+
+### Try website ordering on your computer
+
+Run `npm run preview:commerce` from the project folder. It uses your local MySQL connection from `.env.local`, but creates or reuses only the separate `mirbahce_preview_commerce` database. If the local MySQL account cannot create a database, create that named test database and give the same local account access before retrying. Your usual database stays unchanged.
+
+Open the printed preview URL, normally `http://127.0.0.1:3010`. The test catalogue has ₺10 prices, one package per product, both payment methods, and a clearly marked test privacy notice. Admin is at `/admin`; the command prints the separate demo login. This preview is not indexed and does not send real email.
+
+For on-site requests without a published price, the product link opens the website quote form with the selected color and quantity prefilled. Direct checkout orders appear in **Siparişler**; quotes appear in **Teklifler**. Delivery regions and the fee for each region can be edited in **Ayarlar → Satış Ayarları**.
+
+Run `npm run db:init` to add the manual restock queue. **Stok Bildirimleri** shows phone requests and email requests when automatic email is not configured. The team can open a draft once the exact variant returns to stock and mark it handled after they send it. There is no automatic SMS provider. Scheduled authenticated maintenance removes expired manual requests after 90 days.
