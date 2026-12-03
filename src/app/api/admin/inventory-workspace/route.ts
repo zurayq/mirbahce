@@ -93,7 +93,7 @@ export async function POST(request: Request) {
             if (stock.tracking && stock.after === null) throw new HttpError(400, 'Stok takibi için adet girin.');
             if (quantity !== null && stock.after === null) {
               const [open] = await rows(
-                "SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.variant=? AND h.cause='accepted' AND o.status IN ('accepted','preparing','ready','dispatched') LIMIT 1",
+                "SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.variant=? AND h.cause IN ('accepted','reserved') AND o.status IN ('pending','accepted','preparing','ready','dispatched') LIMIT 1",
                 [productId, change.variant], cx);
               if (open) throw new HttpError(409, 'Açık sipariş varken stok adedi temizlenemez.');
             }

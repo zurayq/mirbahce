@@ -498,10 +498,10 @@ export async function mutate(action: string, raw: unknown, adminId: string) {
       case 'product-delete': {
         const { id: productId } = z.object({ id }).parse(raw);
         const [used] = await rows(
-          'SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.cause=? AND o.status IN (?,?,?,?) LIMIT 1',
+          'SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.cause IN (\'accepted\',\'reserved\') AND o.status IN (?,?,?,?,?) LIMIT 1',
           [
             productId,
-            'accepted',
+            'pending',
             'accepted',
             'preparing',
             'ready',

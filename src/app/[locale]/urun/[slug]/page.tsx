@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { restockAvailable } from "@/lib/restock";
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CardGrid, SectionTitle } from '@/components/showroom';
@@ -70,6 +72,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const data = product.data;
   const category = cats.find((cat) => cat.id === product.categoryId);
   const ancestry = categoryTrail(cats, category);
+  const tentSection = ancestry.some((cat) => /(?:^|-)cadir(?:lar|-|$)|(?:^|-)tent(?:s|-|$)/i.test(cat.slug));
+  const customTents = { tr: 'Çadırları dilediğiniz tasarım ve renkte üretebiliriz.', en: 'We can make tents in any design and color you choose.', ar: 'يمكننا تصنيع الخيام بأي تصميم ولون تختاره.', ru: 'Изготовим шатры любого дизайна и цвета.' }[locale];
+  const specs = data.specs.filter((spec) => !/source\s*(photo|image|file)|catalogue?\s+source|katalog\s+kaynağı|kaynak\s*(fotoğraf|görsel|dosya)|исходн|источник каталога|الصورة الأصلية|مصدر الكتالوج/i.test(Object.values(spec.label).join(' ')));
   const base = '/' + locale;
   const path = base + '/urun/' + product.slug;
   const name = loc(data.name, locale);
@@ -96,13 +101,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
       hex: item?.hex,
       gallery: (() => {
         const studio = item?.gallery?.filter((image) => image.src);
+        const lifestyle = item ? item.lifestyle : data.lifestyle;
         const photos = studio?.length
-          ? studio
+          ? studio.filter((image) => image.src !== lifestyle?.src)
           : [data.studio, ...data.gallery].filter(
               (image): image is NonNullable<typeof data.studio> =>
                 Boolean(image?.src),
             );
-        const lifestyle = item ? item.lifestyle : data.lifestyle;
         return [
           ...new Map(
             [...photos, ...(lifestyle?.src ? [lifestyle] : [])].map((photo) => [
@@ -196,13 +201,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
             sku: data.sku || undefined,
             url,
             category: category ? loc(category.data.name, locale) : undefined,
-            additionalProperty: data.specs.map((item) => ({
+            additionalProperty: specs.map((item) => ({
               '@type': 'PropertyValue',
               name: loc(item.label, locale),
               value: loc(item.value, locale),
             })),
             offers:
-              price && offerAvailability
+              settings.seo.index && saleSettings.enabled && price && offerAvailability
                 ? {
                     '@type': 'Offer',
                     url,
@@ -224,71 +229,42 @@ export default async function ProductPage({ params, searchParams }: Props) {
             ? query.variant!
             : options[0].id
         }
-        phone={settings.phone}
         number={settings.whatsapp}
         floatingWhatsapp={settings.floatingWhatsappEnabled !== false}
         category={category ? loc(category.data.name, locale) : ''}
-        description={loc(data.short, locale)}
+        description={[loc(data.short, locale), tentSection ? customTents : ''].filter(Boolean).join(' ')}
         placeholder={data.placeholder}
         wholesale={wholesale}
+        onlineOrder={saleSettings.enabled}
+        restockAvailable={(!data.variants.length || variants.length > 0) && options.some(option => option.unavailable) && await restockAvailable()}
       />
-      {
-        <div className="product-information">
-          {loc(data.description, locale) && (
-            <details>
-              <summary>{loc(copy.description, locale)}</summary>
-              <p className="prose-copy">{loc(data.description, locale)}</p>
-            </details>
-          )}
-          {data.specs.length > 0 && (
-            <details>
-              <summary>{loc(copy.specs, locale)}</summary>
-              <dl className="specifications">
-                {data.specs.map((item, index) => (
-                  <div key={index}>
-                    <dt>{loc(item.label, locale)}</dt>
-                    <dd>{loc(item.value, locale)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          )}
-          <details>
-            <summary>
-              {
-                {
-                  tr: 'Teslimat',
-                  en: 'Delivery',
-                  ar: 'التوصيل',
-                  ru: 'Доставка',
-                }[locale]
-              }
-            </summary>
-            {saleSettings.enabled &&
-            (saleSettings.pickup || saleSettings.delivery) ? (
-              <div className="prose-copy">
-                {saleSettings.pickup && (
-                  <p>
-                    {saleText(locale, 'pickup')} · {saleSettings.pickupAddress}
-                  </p>
-                )}
-                {saleSettings.delivery && (
-                  <p>
-                    {saleText(locale, 'delivery')} ·{' '}
-                    {saleSettings.regions
-                      .map((region) => region.name)
-                      .join(', ')}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <a className="text-link" href={base + '/iletisim'}>
-                {loc(copy.contact, locale)}
-              </a>
-            )}
-          </details>
-        </div>
-      }
+      <div className="product-information product-information-clean">
+        {loc(data.description, locale) && loc(data.description, locale) !== loc(data.short, locale) && (
+          <section>
+            <h2>{loc(copy.description, locale)}</h2>
+            <p className="prose-copy">{loc(data.description, locale)}</p>
+          </section>
+        )}
+        {specs.length > 0 && (
+          <section>
+            <h2>{loc(copy.specs, locale)}</h2>
+            <dl className="specifications">
+              {specs.map((spec, index) => (
+                <div key={index}><dt>{loc(spec.label, locale)}</dt><dd>{loc(spec.value, locale)}</dd></div>
+              ))}
+            </dl>
+          </section>
+        )}
+        <section>
+          <h2>{{ tr: 'Teslimat', en: 'Delivery', ar: 'التوصيل', ru: 'Доставка' }[locale]}</h2>
+          {saleSettings.enabled && (saleSettings.pickup || saleSettings.delivery) ? (
+            <div className="prose-copy">
+              {saleSettings.pickup && <p>{saleText(locale, 'pickup')} · {saleSettings.pickupAddress}</p>}
+              {saleSettings.delivery && <p>{saleText(locale, 'delivery')} · {saleSettings.regions.map((region) => region.name).join(', ')}</p>}
+            </div>
+          ) : <Link className="text-link" href={base + '/iletisim'}>{loc(copy.contact, locale)}</Link>}
+        </section>
+      </div>
       {related.length > 0 && (
         <section className="content-section related">
           <SectionTitle value={section(copy.related)} locale={locale} />

@@ -117,7 +117,9 @@ export function BasketIcon({
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawer = useDialogMotion(drawerRef, true);
   const title = saleText(locale, 'bag');
-  const directOrder = ordering && items.length > 0 && items.every(item => item.priceLabel);
+  const directOrder = ordering && items.some(item => item.priceLabel);
+  const hasUnpriced = items.some(item => !item.priceLabel);
+  const remaining = {tr:'Fiyatı olmayan ürünler çantada kalır.',en:'Items without a price will stay in your bag.',ar:'ستبقى المنتجات التي لا تعرض سعرًا في حقيبتك.',ru:'Товары без цены останутся в корзине.'}[locale];
   return (
     <>
       <button
@@ -199,7 +201,8 @@ export function BasketIcon({
           </a> : <Link className="button button-dark" href={'/' + locale + '/urunler'} onClick={() => drawer.close(true)}>
             {saleText(locale, 'continue')}
           </Link>}
-          {directOrder && <a className="text-link" href={'/' + locale + '/teklif'} data-storefront-event="quote-start">{loc(copy.requestTitle, locale)}</a>}
+          {directOrder && hasUnpriced && <p className="bag-order-note">{remaining}</p>}
+          {directOrder && hasUnpriced && <a className="text-link" href={'/' + locale + '/teklif'} data-storefront-event="quote-start">{loc(copy.requestTitle, locale)}</a>}
         </div>
       </dialog>
     </>

@@ -16,7 +16,7 @@ The built-in ImageGen tool generated the following photographs for the approved 
 
 Each prompt excluded text, branding and interface elements.
 
-A Turkish-first catalogue, quotation, and offline commerce application by URAR Space. Visitors browse the catalogue and send quotation requests via the website, WhatsApp, or telephone. The administration panel is at `/admin`.
+A Turkish-first storefront for offline payment by URAR Space. Customers can browse the catalogue, check out when the shop has enabled ordering, or ask about bulk quantities separately. The administration panel is at `/admin`.
 
 ## Local setup
 
@@ -123,3 +123,12 @@ Direct orders start disabled. Configure actual pickup or cash-on-delivery arrang
 Run `node scripts/commerce-smoke.mjs` with the same test administrator and Chrome variables used by the catalogue smoke test. The test requires a disposable local database because it temporarily changes sale settings and creates sample product and order records before restoring the settings and deleting the fixtures.
 
 See [COMMERCE-CHECKLIST.md](COMMERCE-CHECKLIST.md) for scope, pending items, and launch dependencies.
+
+## Checkout and restock launch checklist
+
+- Run `npm run db:init` on the intended database before enabling restock. Back up existing data first. This adds the restock table without publishing demonstration prices or adding inventory.
+- Checkout reserves tracked inventory immediately. Accepting the order does not reserve it again. Declining or cancelling the order returns stock exactly once. Legacy unreserved orders still reserve on acceptance.
+- Configure SMTP, enable order confirmation in Sales settings, and set the shop recipient. Restock also needs `MAIL_CRON_SECRET` and the authenticated mail maintenance schedule. Restock addresses are deleted after delivery or expired by maintenance after 90 days.
+- Checkout shows an optional pin map after address entry. The typed address is not submitted to the tile provider. Confirm the production tile provider (`NEXT_PUBLIC_DELIVERY_TILE_URL`), [tile usage guidelines](https://operations.osmfoundation.org/policies/tiles/) and privacy notice before launch.
+- Confirm production prices, stock, delivery regions, generated notices, and [KVKK collection disclosures](https://www.kvkk.gov.tr/Icerik/2033/Aydinlatma-Yukumlulugu-) before handoff. Draft legal copy is not legal sign-off.
+- For previews only: `node scripts/seed-preview.mjs --disposable` requires an empty loopback QA database named `mirbahce_qa` or `mirbahce_preview` and indexing disabled. It seeds demonstration prices and one orderable unit per product. Run `scripts/overnight-regression.mjs` only with a disposable QA admin, loopback SMTP sink, and Chromium.

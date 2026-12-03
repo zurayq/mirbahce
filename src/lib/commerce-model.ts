@@ -59,6 +59,7 @@ export const orderInput = checkoutSelection.extend({
   ...quoteSchema.omit({ locale: true, items: true }).shape,
   district: text(120),
   address: text(600),
+  pin: z.object({lat:z.number().min(-85).max(85),lng:z.number().min(-180).max(180)}).nullable().optional(),
   acknowledge: z.literal(true),
   review: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -134,4 +135,5 @@ export type Snapshot = Summary & {
   company: string;
   message: string;
   address: string;
+  pin?: {lat:number;lng:number};
 };

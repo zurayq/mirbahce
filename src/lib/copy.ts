@@ -194,7 +194,7 @@ export const copy = {
   stock: {
     'in-stock': t('Stokta', 'In stock', 'متوفر', 'В наличии'),
     'out-of-stock': t(
-      'Stokta yok',
+      'Tükendi',
       'Out of stock',
       'غير متوفر',
       'Нет в наличии',

@@ -34,3 +34,12 @@ CREATE TABLE IF NOT EXISTS commerce_mail (
  updated_at DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
  PRIMARY KEY(order_id,event,recipient), FOREIGN KEY(order_id) REFERENCES commerce_orders(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS restock_alerts (
+ id CHAR(36) PRIMARY KEY, product_id CHAR(36) NOT NULL, variant VARCHAR(180) NOT NULL,
+ email VARCHAR(254) NOT NULL, locale VARCHAR(5) NOT NULL, state VARCHAR(15) NOT NULL DEFAULT 'pending',
+ attempts INT UNSIGNED NOT NULL DEFAULT 0,
+ expires_at DATETIME(3) NOT NULL, updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ UNIQUE KEY restock_recipient (product_id,variant,email), INDEX restock_due (state,expires_at,updated_at),
+ FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);

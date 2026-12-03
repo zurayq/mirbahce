@@ -27,7 +27,12 @@ export function toCard(
   stock: Inventory[] = [],
 ): Card {
   const price = publicPrice(product, settings, active, cats);
+  const variants = product.data.variants.filter(item => item.published !== false);
+  const soldOut = (variants.length ? variants : [undefined]).every(variant =>
+    verifiedAvailability(stock.find(row => row.product_id === product.id && row.variant === (variant?.id || '')),
+      product.data.availability, variant?.availability) === 'out-of-stock');
   return {
+    soldOut,
     id: product.id,
     slug: product.slug,
     categoryId: product.categoryId,

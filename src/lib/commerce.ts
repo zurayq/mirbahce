@@ -242,6 +242,7 @@ export async function submitOrder(input: OrderInput) {
       name: input.name,
       phone: input.phone,
       company: input.company,
+      ...(input.method === 'delivery' && input.pin ? {pin: input.pin} : {}),
       message: input.message,
       address:
         input.method === 'delivery'
@@ -260,6 +261,26 @@ export async function submitOrder(input: OrderInput) {
       ],
       cx,
     );
+    // Reserve tracked stock at checkout under the same transaction as the order.
+    for (const line of snapshot.lines) {
+      if (!line.tracked) continue;
+      const result = await execute(
+        'UPDATE inventory SET quantity=quantity-? WHERE product_id=? AND variant=? AND tracking=1 AND quantity>=?',
+        [line.quantity, line.id, line.variant, line.quantity],
+        cx,
+      );
+      if (!result.affectedRows)
+        throw new HttpError(409, 'Seçilen miktar için yeterli stok yok.');
+      const [inv] = await rows<Inventory>(
+        'SELECT * FROM inventory WHERE product_id=? AND variant=?',
+        [line.id, line.variant], cx,
+      );
+      if (inv?.quantity == null) throw new Error('Tracked stock disappeared');
+      await execute(
+        "INSERT INTO inventory_history (product_id,variant,old_quantity,new_quantity,cause,order_id,admin_id) VALUES (?,?,?,?,'reserved',?,'')",
+        [line.id, line.variant, inv.quantity + line.quantity, inv.quantity, input.id], cx,
+      );
+    }
     await execute(
       "INSERT INTO commerce_order_events (order_id,status) VALUES (?,'pending')",
       [input.id],
@@ -310,12 +331,18 @@ export async function updateOrder(
         (next === 'dispatched' && snapshot.method !== 'delivery')
       )
         throw new HttpError(409, 'Bu sipariş durumu geçerli değil.');
-      const restore = next === 'cancelled' && order.status !== 'pending';
+      const restore = next === 'cancelled' || next === 'rejected';
       if (next === 'accepted' || restore) {
         const lines = [...snapshot.lines].sort((a, b) =>
           (a.id + a.variant).localeCompare(b.id + b.variant),
         );
         for (const line of lines) {
+          const [reservation] = await rows<{cause: string}>(
+            "SELECT cause FROM inventory_history WHERE order_id=? AND product_id=? AND variant=? AND cause IN ('reserved','accepted') LIMIT 1",
+            [id, line.id, line.variant], cx,
+          );
+          // New orders are already reserved; accepting only deducts legacy orders.
+          if (restore ? !reservation : reservation?.cause === 'reserved') continue;
           const [inv] = await rows<Inventory>(
             'SELECT * FROM inventory WHERE product_id=? AND variant=? FOR UPDATE',
             [line.id, line.variant],
@@ -347,14 +374,7 @@ export async function updateOrder(
             );
           if (!restore && !mayOrderQuantity(inv, line.quantity, data?.availability, option?.availability))
             throw new HttpError(409, 'Ürün siparişe kapalı veya stok yetersiz.');
-          if (restore) {
-            const [entry] = await rows(
-              'SELECT id FROM inventory_history WHERE order_id=? AND product_id=? AND variant=? AND cause=?',
-              [id, line.id, line.variant, 'accepted'],
-              cx,
-            );
-            if (!entry) continue;
-          } else if (!inv?.tracking) continue;
+          if (!restore && !inv?.tracking) continue;
           if (inv?.quantity == null)
             throw new HttpError(
               409,

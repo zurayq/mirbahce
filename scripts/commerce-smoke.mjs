@@ -207,57 +207,31 @@ try {
     ),
     first,
   );
-  await body(
-    await guest.post('/api/checkout', { data: { ...order, id: ids[1] } }),
-    201,
-  );
-  assert.equal(await quantity(), 5);
-  const update = (id, status) =>
-    put({ kind: 'order', id, status, paid: false, notes: '' });
-  await body(await stock(5, false, 5), 200);
-  for (const [parent, child] of [['out-of-stock', 'in-stock'], ['in-stock', 'out-of-stock']]) {
-    await writeAvailability(parent, child);
-    const blocked = await update(ids[0], 'accepted');
-    assert.equal(blocked.status(), 409, await blocked.text());
-    const [[current]] = await conn.query('SELECT status FROM commerce_orders WHERE id=?', [ids[0]]);
-    assert.equal(current.status, 'pending');
-    assert.equal(await quantity(), 5);
-  }
-  await writeAvailability('in-stock');
-  await body(await stock(5, true, 5), 200);
-  const approvals = await Promise.all(ids.map((id) => update(id, 'accepted')));
-  assert.deepEqual(
-    approvals.map((response) => response.status()).sort(),
-    [200, 409],
-  );
-  const winner =
-    ids[approvals.findIndex((response) => response.status() === 200)];
-  assert.equal(await quantity(), 2);
-  await body(await update(winner, 'accepted'), 200);
-  assert.equal(await quantity(), 2);
+  await body(await guest.post('/api/checkout', { data: { ...order, id: ids[1] } }), 409);
+  assert.equal(await quantity(), 2, 'Checkout immediately reserves the order stock');
+  const update = (id, status) => put({ kind: 'order', id, status, paid: false, notes: '' });
+  const winner = ids[0];
   await body(await stock(null, false, 2), 409);
-  await body(await stock(2, false, 2), 200);
-  await Promise.all([
-    update(winner, 'cancelled'),
-    update(winner, 'cancelled'),
-  ]).then((results) =>
-    results.forEach((result) => assert.equal(result.status(), 200)),
-  );
-  assert.equal(await quantity(), 5);
+  await body(await update(winner, 'accepted'), 200);
+  await body(await update(winner, 'accepted'), 200);
+  assert.equal(await quantity(), 2, 'Accepting a reserved order does not decrement stock again');
+  await Promise.all([update(winner, 'cancelled'), update(winner, 'cancelled')]).then(responses =>
+    responses.forEach(response => assert.equal(response.status(), 200)));
+  assert.equal(await quantity(), 5, 'Cancellation restores stock once');
   if (process.env.MIRBAHCE_TEST_ORDER_MAIL === 'true') {
     let delivered = 0;
-    for (let attempt = 0; attempt < 24 && delivered !== 6; attempt++) {
+    for (let attempt = 0; attempt < 24 && delivered !== 4; attempt++) {
       const [[row]] = await conn.query(
         "SELECT COUNT(*) AS total FROM commerce_mail WHERE order_id IN (?,?) AND state='sent'",
         ids,
       );
       delivered = Number(row.total);
-      if (delivered !== 6)
+      if (delivered !== 4)
         await new Promise((resolve) => setTimeout(resolve, 250));
     }
     assert.equal(
       delivered,
-      6,
+      4,
       'Customer and admin messages are sent once per event',
     );
   }
@@ -270,13 +244,6 @@ try {
     '/admin/google',
   ]) {
     assert.equal((await api.get(path)).status(), 200, path);
-  }
-  if (process.env.MIRBAHCE_TEST_ORDER_MAIL !== 'true') {
-    const other = ids.find((id) => id !== winner);
-    await body(await update(other, 'accepted'), 200);
-    assert.equal(await quantity(), 5);
-    await body(await update(other, 'cancelled'), 200);
-    assert.equal(await quantity(), 5);
   }
   const rejected = await guest.get(
     first.path.replace(/[a-f0-9]{64}$/, '0'.repeat(64)),

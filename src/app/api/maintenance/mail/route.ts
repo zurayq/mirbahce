@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { rows } from '@/lib/db';
 import { deliverOrderMail, dueOrderMail } from '@/lib/order-mail';
 import { dueQuoteMail, notify } from '@/lib/requests';
+import { deliverRestockAlerts } from '@/lib/restock';
 import type { OrderStatus } from '@/lib/commerce-model';
 
 const hash = (value: string) => createHash('sha256').update(value).digest();
@@ -22,8 +23,10 @@ export async function POST(request: Request) {
   const results = await Promise.allSettled([
     ...orders.map(job => deliverOrderMail(job.order_id, job)),
     ...quotes.map(job => notify(job.id, true)),
+    deliverRestockAlerts(),
   ]);
   const failures = results.filter(result => result.status === 'rejected').length;
   if (failures) console.error('Mail maintenance failures', failures);
-  return Response.json({ orders: orders.length, quotations: quotes.length, failures }, { status: failures ? 500 : 200 });
+  const restock = results.at(-1);
+  return Response.json({ orders: orders.length, quotations: quotes.length, restock: restock?.status === 'fulfilled' ? restock.value : undefined, failures }, { status: failures ? 500 : 200 });
 }

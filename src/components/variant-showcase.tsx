@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { documentCopy } from '@/lib/document-copy';
-import { Check, MessageCircle, Phone, Share2 } from 'lucide-react';
+import { Check, MessageCircle } from 'lucide-react';
 import { Gallery } from './gallery';
+import { RestockForm } from './restock-form';
 import { addBasket, Quantity, type BasketItem } from './basket';
 import { copy } from '@/lib/copy';
 import { loc, type Asset, type Locale } from '@/lib/model';
@@ -30,24 +31,26 @@ export function VariantShowcase({
   item,
   options,
   initial,
-  phone,
   number,
   floatingWhatsapp,
   category,
   description,
   placeholder,
   wholesale,
+  restockAvailable,
+  onlineOrder,
 }: {
   locale: Locale;
   item: Omit<BasketItem, 'variant' | 'variantName' | 'quantity'>;
   options: DisplayOption[];
   initial: string;
-  phone: string;
   number: string;
   floatingWhatsapp: boolean;
   category: string;
   description: string;
   placeholder: boolean;
+  restockAvailable: boolean;
+  onlineOrder: boolean;
   wholesale: {
     minimum: number;
     increment: number;
@@ -57,18 +60,6 @@ export function VariantShowcase({
   const [selected, setSelected] = useState(initial);
   const [quantity, setQuantity] = useState(wholesale?.minimum || 1);
   const [added, setAdded] = useState(false);
-  const [shared, setShared] = useState(false);
-  const controls = useRef<HTMLDivElement>(null);
-  const [controlsNearBottom, setControlsNearBottom] = useState(true);
-  useEffect(() => {
-    if (!controls.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setControlsNearBottom(entry.isIntersecting),
-      { rootMargin: '40px 0px 64px' },
-    );
-    observer.observe(controls.current);
-    return () => observer.disconnect();
-  }, []);
   const option = options.find((row) => row.id === selected) || options[0];
   const url = option.id
     ? item.url + '?variant=' + encodeURIComponent(option.id)
@@ -77,7 +68,9 @@ export function VariantShowcase({
   const intro = loc(copy.waIntro, locale);
   const message = [intro, quantity + ' × ' + productLine, url].join('\n');
   const quick = whatsApp(number, message);
-  const tel = 'tel:' + phone.replace(/[^+\d]/g, '');
+  const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
+  const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Checkout on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
+  const canOrder = !option.unavailable && Boolean(option.price);
   return (
     <div className="product-detail">
       <Gallery
@@ -156,18 +149,18 @@ export function VariantShowcase({
           <p>{loc(copy.placeholder, locale)}</p>
         ) : (
           <div className="product-actions">
-            <div className="action-row" ref={controls}>
-              <Quantity
+            <div className="action-row product-purchase-row">
+              {(canOrder && (onlineOrder || number)) && <Quantity
                 value={quantity}
                 onChange={(value) => {
                   setQuantity(value);
                   setAdded(false);
                 }}
                 label={loc(copy.quantity, locale)}
-              />
-              <button
+              />}
+              {onlineOrder && <button
                 className="button button-dark"
-                disabled={option.unavailable}
+                disabled={!canOrder}
                 onClick={() =>
                   setAdded(
                     addBasket({
@@ -185,45 +178,15 @@ export function VariantShowcase({
               >
                 {added && <Check size={16} />}{' '}
                 {saleText(locale, added ? 'added' : 'add')}
-              </button>
-            </div>
-            <div className="direct-links">
-              {phone && (
-                <a href={tel}>
-                  <Phone size={17} />
-                  {saleText(locale, 'call')}
+              </button>}
+              {number && canOrder && (
+                <a className="button product-wa-order" href={quick} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={17} aria-hidden="true" />{waOrder}
                 </a>
               )}
-              {number && (
-                <a href={quick} target="_blank" rel="noreferrer">
-                  <MessageCircle size={17} />
-                  WhatsApp
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  void (
-                    navigator.share
-                      ? navigator.share({ title: item.name, url })
-                      : navigator.clipboard
-                          .writeText(url)
-                          .then(() => setShared(true))
-                  ).catch(() => undefined)
-                }
-              >
-                <Share2 size={15} /> {saleText(locale, 'share')}
-                {shared
-                  ? ' · ' +
-                    {
-                      tr: 'Kopyalandı',
-                      en: 'Copied',
-                      ar: 'تم النسخ',
-                      ru: 'Скопировано',
-                    }[locale]
-                  : ''}
-              </button>
             </div>
+            {option.unavailable && restockAvailable && <RestockForm key={option.id} locale={locale} product={item.id} variant={option.id} />}
+            {!option.unavailable && <Link className="text-link" href={'/' + locale + '/iletisim'}>{bulkLabel}</Link>}
           </div>
         )}
       </div>
@@ -231,16 +194,6 @@ export function VariantShowcase({
         <Link href={new URL(item.url).pathname + '/qr' + (option.id ? '?variant=' + encodeURIComponent(option.id) : '')}>{documentCopy[locale].qr}</Link>
         <Link href={'/' + locale + '/karsilastir?p=' + encodeURIComponent(item.slug)}>{documentCopy[locale].compare}</Link>
       </div>
-      {(phone || number) && !controlsNearBottom && (
-        <div className="mobile-commerce-contact">
-          {phone && <a href={tel}>{saleText(locale, 'call')}</a>}
-          {number && (
-            <a href={quick} target="_blank" rel="noreferrer">
-              WhatsApp
-            </a>
-          )}
-        </div>
-      )}
       {number && floatingWhatsapp && (
         <FloatingWhatsApp number={number} message={[intro, productLine, url].join('\n')} />
       )}

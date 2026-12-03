@@ -16,7 +16,11 @@ export function Gallery({
 }) {
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
-  const image = images[index];
+  const [failed, setFailed] = useState<string[]>([]);
+  const current = images[index];
+  const safeIndex = current && !failed.includes(current.src) ? index : images.findIndex(item => !failed.includes(item.src));
+  const image = images[safeIndex];
+  const markFailed = (src: string) => setFailed(previous => previous.includes(src) ? previous : [...previous,src]);
   return (
     <div className="gallery">
       <div className="gallery-stage">
@@ -27,6 +31,7 @@ export function Gallery({
           sizes="(max-width: 920px) 100vw, 54vw"
           priority
           fallback={image ? name : undefined}
+          onError={image ? ()=>markFailed(image.src) : undefined}
         />
         {image?.src && (
           <button
@@ -46,10 +51,11 @@ export function Gallery({
               type="button"
               key={n}
               aria-label={loc(copy.gallery, locale) + ' ' + (n + 1)}
-              aria-pressed={n === index}
+              aria-pressed={n === safeIndex}
+              disabled={failed.includes(item.src)}
               onClick={() => setIndex(n)}
             >
-              <Picture image={item} locale={locale} sizes="92px" decorative />
+              <Picture image={item} locale={locale} sizes="92px" decorative onError={()=>markFailed(item.src)} />
             </button>
           ))}
         </div>
@@ -87,20 +93,20 @@ export function Gallery({
                 aria-label={loc(copy.previous, locale)}
                 onClick={() =>
                   setIndex(
-                    (value) => (value - 1 + images.length) % images.length,
+                    () => (safeIndex - 1 + images.length) % images.length,
                   )
                 }
               >
                 <ArrowLeft className="directional" />
               </button>
               <span>
-                {index + 1} / {images.length}
+                {safeIndex + 1} / {images.length}
               </span>
               <button
                 type="button"
                 className="icon-button"
                 aria-label={loc(copy.next, locale)}
-                onClick={() => setIndex((value) => (value + 1) % images.length)}
+                onClick={() => setIndex((safeIndex + 1) % images.length)}
               >
                 <ArrowRight className="directional" />
               </button>

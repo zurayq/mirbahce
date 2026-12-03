@@ -57,8 +57,9 @@ export function CardMedia({
     ? path + '?variant=' + encodeURIComponent(selected.id)
     : path;
   const visible = colours.slice(0, 4);
+  const soldOut = selected?.unavailable ?? card.soldOut;
   return (
-    <article className="product-card">
+    <article className="product-card" data-sold-out={soldOut || undefined}>
       <ProductImages
         key={secondary?.src || 'studio'}
         name={name}
@@ -72,6 +73,7 @@ export function CardMedia({
         <h3>
           <Link href={destination}>{name}</Link>
         </h3>
+        {soldOut && <small className="sold-out-badge">{loc(copy.stock['out-of-stock'], locale)}</small>}
         {price && (
           <p className="price">
             {original && <del>{original}</del>} <strong>{price}</strong>
@@ -80,7 +82,7 @@ export function CardMedia({
         {card.placeholder ? (
           <small>{loc(copy.placeholder, locale)}</small>
         ) : (
-          !card.variants && (
+          !card.variants && !soldOut && Boolean(price) && (
             <QuickQuote
               item={{
                 id: card.id,

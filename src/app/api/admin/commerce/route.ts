@@ -87,11 +87,11 @@ export async function POST(request: Request) {
             throw new HttpError(409, 'Stok değişti. Sayfayı yenileyin.');
           if (input.quantity === null && prev?.quantity != null) {
             const [open] = await rows(
-              'SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.variant=? AND h.cause=? AND o.status IN (?,?,?,?) LIMIT 1',
+              'SELECT h.id FROM inventory_history h JOIN commerce_orders o ON o.id=h.order_id WHERE h.product_id=? AND h.variant=? AND h.cause IN (\'accepted\',\'reserved\') AND o.status IN (?,?,?,?,?) LIMIT 1',
               [
                 input.id,
                 input.variant,
-                'accepted',
+                'pending',
                 'accepted',
                 'preparing',
                 'ready',

@@ -2,11 +2,14 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useBasket, saveBasket } from './basket';
 import type { Locale } from '@/lib/model';
 import type { SaleSettings, Summary } from '@/lib/commerce-model';
 import { saleText } from '@/lib/checkout-copy';
 import { OrderItems } from './order-items';
+import type { DeliveryPin } from './checkout-map';
+const CheckoutMap=dynamic(()=>import('./checkout-map').then(module=>module.CheckoutMap),{ssr:false});
 
 export function Checkout({
   locale,
@@ -15,12 +18,15 @@ export function Checkout({
   locale: Locale;
   settings: SaleSettings;
 }) {
-  const items = useBasket();
+  const basket = useBasket();
+  const items = basket.filter(item=>Boolean(item.priceLabel));
   const text = (key: Parameters<typeof saleText>[1]) => saleText(locale, key);
   const [method, setMethod] = useState<'pickup' | 'delivery'>(
     settings.pickup ? 'pickup' : 'delivery',
   );
   const [region, setRegion] = useState('');
+  const [address, setAddress] = useState('');
+  const [pin,setPin]=useState<DeliveryPin|null>(null);
   const [approved, setApproved] = useState(false);
   const [result, setResult] = useState<{
     summary: Summary;
@@ -63,6 +69,7 @@ export function Checkout({
                 id: (requestId.current ||= crypto.randomUUID()),
                 district: form?.get('district') || '',
                 address: form?.get('address') || '',
+                pin: method === 'delivery' ? pin : null,
                 acknowledge: approved,
                 review: current?.review,
               }
@@ -83,7 +90,7 @@ export function Checkout({
         return;
       }
       if (submit) {
-        saveBasket([]);
+        saveBasket(basket.filter(item=>!item.priceLabel));
         window.location.assign(data.path);
       } else {
         setResult({ ...data, selection: signature });
@@ -160,8 +167,9 @@ export function Checkout({
             </label>
             <label className="input-label">
               {text('address')}
-              <textarea name="address" required minLength={8} maxLength={600} />
+              <textarea name="address" autoComplete="street-address" required minLength={8} maxLength={600} value={address} onChange={event=>{setAddress(event.target.value);setPin(null);}} />
             </label>
+            {address.trim().length > 0 && <CheckoutMap locale={locale} pin={pin} onPick={setPin} />}
           </>
         )}
         <div className="two-fields">
@@ -214,12 +222,8 @@ export function Checkout({
             </label>
           </>
         )}
-        {error && (
-          <div className="checkout-help"><p role="alert" className="form-error">{error}</p>
-            <Link href={'/' + locale + '/teklif'}>{{
-              tr: 'Teklif iste', en: 'Request a quote', ar: 'اطلب عرض سعر', ru: 'Запросить предложение',
-            }[locale]}</Link></div>
-        )}
+        <p className="checkout-privacy"><Link href={'/'+locale+'/kurumsal/gizlilik'}>{{tr:'Gizlilik bilgileri',en:'Privacy information',ar:'معلومات الخصوصية',ru:'Информация о конфиденциальности'}[locale]}</Link></p>
+        {error && <div className="checkout-help"><p role="alert" className="form-error">{error}</p></div>}
         <div className="action-row">
           <button
             className="button button-outline"
