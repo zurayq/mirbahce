@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Copy, ExternalLink, Plus, Save, Trash2 } from 'lucide-react';
 import type { Category, Locale, Media, Product } from '@/lib/model';
 import { cleanSlug } from '@/lib/model';
+import { isDimensionSpec, publicSpecifications } from '@/lib/public-product';
 import { asset, newCategory, newProduct, t } from '@/lib/defaults';
 import { api, useAction } from './action';
 import {
@@ -212,6 +213,7 @@ export function ProductEditor({
       </Card>
       <Card className="studio-product-section" data-panel="price">
         <h2>Fiyat ve stok</h2>
+        {draft.price === null && <p className="admin-field-note">Ortak fiyat henüz belli değilse boş bırakabilirsiniz.</p>}
         {initial && <Button asChild variant="secondary"><Link href={'/admin/stok?q=' + encodeURIComponent(data.sku || data.name.tr)}>Varyant fiyatları ve stok</Link></Button>}
         <div className="admin-two">
           <Field
@@ -319,6 +321,9 @@ export function ProductEditor({
       </Card>
       <Card className="studio-product-section" data-panel="specs">
         <h2>Teknik özellikler</h2>
+        {!publicSpecifications(data, 'tr').some(isDimensionSpec) && (
+          <p className="admin-field-note">Ölçüler henüz doğrulanmadıysa boş bırakabilirsiniz.</p>
+        )}
         {data.specs.map((spec, index) => (
           <div key={index} className="ordered-row">
             <div className="admin-two">

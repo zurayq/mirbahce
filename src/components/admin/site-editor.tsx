@@ -381,6 +381,10 @@ export function SiteEditor({
                       value={target.published}
                       onChange={(published) => updatePage({ published })}
                     />
+                    {['kvkk', 'teslimat-iade', 'satis-kosullari', 'on-bilgilendirme'].includes(target.slug) &&
+                      (!target.published || !target.content.description.tr?.trim() || /^taslak(?:\s|[·:.-]|$)/iu.test(target.content.description.tr.trim())) && (
+                        <p className="admin-field-note">Onaylı metin hazır olduğunda ekleyip yayınlayın.</p>
+                      )}
                     <SectionFields
                       value={target.content}
                       onChange={(content) => updatePage({ content })}

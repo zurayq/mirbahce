@@ -70,6 +70,7 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
             {label}
           </label>
         ))}
+        {!draft.pickupAddress.trim() && <p className="admin-field-note">Mağazadan teslim için doğrulanmış adresi ekleyin.</p>}
         <label className="admin-field">
           Doğrulanmış mağaza adresi
           <input
@@ -87,6 +88,7 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
             }
           />
         </label>
+        {!draft.policies.trim() && <p className="admin-field-note">Onaylı koşullar hazır olduğunda bu alana ekleyin.</p>}
         <label className="admin-field">
           Satış ve teslimat koşulları
           <textarea
@@ -96,6 +98,9 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
           />
         </label>
         <h2>Teslimat bölgeleri</h2>
+        {(!draft.regions.length || draft.regions.some(region => !region.name.trim() || !region.fee.trim())) && (
+          <p className="admin-field-note">Yalnızca doğrulanmış bölgeleri ve ücretleri ekleyin. Teslimat ücretsizse 0 girin.</p>
+        )}
         {draft.regions.map((region, index) => (
           <div className="admin-two" key={index}>
             <label className="admin-field">
@@ -145,7 +150,7 @@ export function SalesForm({ settings }: { settings: SaleSettings }) {
         <Button
           variant="secondary"
           onClick={() =>
-            set('regions', [...draft.regions, { name: '', fee: '0' }])
+            set('regions', [...draft.regions, { name: '', fee: '' }])
           }
         >
           Bölge ekle

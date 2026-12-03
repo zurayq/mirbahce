@@ -57,6 +57,7 @@ function TileCard({ current, saved, checked, onCheck, update, revert, increment,
       </div>
       <div className="inventory-control">
         <strong>Satış fiyatı</strong>
+        {price === null && <p className="admin-field-note">Fiyat belli değilse boş bırakın.</p>}
         <Stepper label="Fiyat" suffix={currency === 'TRY' ? '₺' : currency} inputMode="decimal" value={current.price ?? ''}
           onValue={value => { if (/^\d{0,10}(?:[.,]\d{0,2})?$/.test(value)) update({ price: value || null }); }}
           onStep={direction => {
@@ -66,12 +67,13 @@ function TileCard({ current, saved, checked, onCheck, update, revert, increment,
           }} />
         <small>{current.variant && current.price === null && current.base !== null
           ? 'Ürün fiyatını kullanıyor · ' + current.base
-          : current.price === null ? 'Fiyat girilmedi' : current.variant ? 'Varyanta özel fiyat' : 'Ürün fiyatı'}</small>
+          : current.price === null ? null : current.variant ? 'Varyanta özel fiyat' : 'Ürün fiyatı'}</small>
         {current.variant && current.price !== null && <button className="workspace-text" onClick={() => update({ price: null })}>Ürün fiyatını kullan</button>}
         {normalizePrice(saved.price ?? '') !== normalizePrice(current.price ?? '') && <small className="workspace-delta">Önceki fiyat {saved.price ?? saved.base ?? '—'} → {current.price ?? current.base ?? '—'}</small>}
       </div>
       <div className="inventory-control">
         <strong>Stok miktarı</strong>
+        {stock === null && <p className="admin-field-note">Adet bilinmiyorsa boş bırakın. Tükendiyse 0 girin.</p>}
         <div className="inventory-units" aria-label="Stok birimi">
           <button aria-pressed={unit === 'piece'} onClick={() => setUnit('piece')}>Adet</button>
           <button aria-pressed={unit === 'pack'} disabled={!pack} onClick={() => setUnit('pack')}>Paket</button>

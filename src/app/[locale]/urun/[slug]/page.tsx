@@ -35,21 +35,8 @@ import {
   publicSite,
   publicUrl,
 } from '@/lib/store';
-import { publicSpecifications } from '@/lib/public-product';
+import { isDimensionSpec, publicSpecifications } from '@/lib/public-product';
 import { toCard } from '@/lib/showroom';
-// Keep the stored values and their published order; grouped sizes are not
-// assumed to follow a universal width/depth/height convention.
-const dimensionLabels = new Set([
-  'dimensions', 'product dimensions', 'table dimensions', 'top dimensions', 'size',
-  'height', 'seat height', 'width', 'depth', 'length', 'diameter',
-  'boyut', 'boyutlar', 'ölçü', 'ölçüler', 'ürün ölçüsü', 'ürün ölçüleri', 'masa ölçüleri',
-  'tabla ölçüleri', 'yükseklik', 'oturma yüksekliği', 'genişlik', 'en', 'derinlik',
-  'uzunluk', 'boy', 'çap',
-  'الأبعاد', 'أبعاد المنتج', 'أبعاد الطاولة', 'أبعاد السطح', 'الارتفاع', 'العرض',
-  'العمق', 'الطول', 'القطر',
-  'размеры', 'размеры товара', 'размеры стола', 'размеры столешницы',
-  'высота', 'ширина', 'глубина', 'длина', 'диаметр',
-]);
 const dimensionsHeading = {
   tr: 'Ürün ölçüleri', en: 'Product dimensions', ar: 'أبعاد المنتج', ru: 'Размеры товара',
 };
@@ -95,9 +82,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const tentSection = ancestry.some((cat) => /(?:^|-)cadir(?:lar|-|$)|(?:^|-)tent(?:s|-|$)/i.test(cat.slug));
   const customTents = { tr: 'Çadırları dilediğiniz tasarım ve renkte üretebiliriz.', en: 'We can make tents in any design and color you choose.', ar: 'يمكننا تصنيع الخيام بأي تصميم ولون تختاره.', ru: 'Изготовим шатры любого дизайна и цвета.' }[locale];
   const specs = publicSpecifications(data, locale);
-  const dimensions = specs.filter((spec) => Object.entries(spec.label).some(
-    ([language, label]) => dimensionLabels.has(label.normalize('NFKC').trim().toLocaleLowerCase(language)),
-  ));
+  const dimensions = specs.filter(isDimensionSpec);
   const otherSpecs = specs.filter((spec) => !dimensions.includes(spec));
   const base = '/' + locale;
   const path = base + '/urun/' + product.slug;
