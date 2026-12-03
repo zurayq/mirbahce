@@ -105,6 +105,9 @@ try {
   pass('Product variants have canonical group markup and distinct URLs',
     group?.hasVariant?.length>=2 && new Set(group.hasVariant.map(item=>item.url)).size===group.hasVariant.length && group.url===origin+'/en/urun/zara-chair');
   pass('Demo prices are not emitted as structured offers',group.hasVariant.every(item=>!item.offers));
+  await seoPage.goto(origin+'/en/urun/florya-chair-spc-f028',{waitUntil:'networkidle'});
+  const floryaSpecs=await seoPage.locator('.product-information-clean').innerText();
+  pass('Catalogue filename is never exposed as a public specification',!floryaSpecs.match(/\.pdf|\bSource\b/i) && floryaSpecs.includes('Dimensions'));
   await seoPage.close();
   const [[sale]]=await db.query('SELECT data FROM commerce_settings WHERE id=1');
   const saleConfig=typeof sale.data==='string'?JSON.parse(sale.data):sale.data;

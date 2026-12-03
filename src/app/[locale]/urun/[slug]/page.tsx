@@ -75,7 +75,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const ancestry = categoryTrail(cats, category);
   const tentSection = ancestry.some((cat) => /(?:^|-)cadir(?:lar|-|$)|(?:^|-)tent(?:s|-|$)/i.test(cat.slug));
   const customTents = { tr: 'Çadırları dilediğiniz tasarım ve renkte üretebiliriz.', en: 'We can make tents in any design and color you choose.', ar: 'يمكننا تصنيع الخيام بأي تصميم ولون تختاره.', ru: 'Изготовим шатры любого дизайна и цвета.' }[locale];
-  const specs = data.specs.filter((spec) => !/source\s*(photo|image|file)|catalogue?\s+source|katalog\s+kaynağı|kaynak\s*(fotoğraf|görsel|dosya)|исходн|источник каталога|الصورة الأصلية|مصدر الكتالوج/i.test(Object.values(spec.label).join(' ')));
+  const sourceLabel = /^(source|kaynak|источник|المصدر)(?:\s*[:：])?$|source\s*(photo|image|file)|catalogue?\s+source|katalog\s+kaynağı|kaynak\s*(fotoğraf|görsel|dosya)|исходн|источник каталога|الصورة الأصلية|مصدر الكتالوج/i;
+  const sourceFile = /\.(pdf|jpe?g|png|webp)(?:$|[,\s])/i;
+  const specs = data.specs.filter((spec) =>
+    !Object.values(spec.label).some(label=>sourceLabel.test(label.trim())) &&
+    !Object.values(spec.value).some(value=>sourceFile.test(value.trim())));
   const base = '/' + locale;
   const path = base + '/urun/' + product.slug;
   const name = loc(data.name, locale);
