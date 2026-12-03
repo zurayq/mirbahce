@@ -1,10 +1,11 @@
 import type { Asset } from './model';
 
+export function isLegacyPhotoPath(src: string) {
+  return /^\/seed\/(?:[\da-f]{20}\.webp|about\.webp)(?:$|\?)/i.test(src) ||
+    /^https?:\/\/(?:www\.)?mirbahce\.com\.tr\/wp-content\/uploads\//i.test(src);
+}
 function isCataloguePhoto(asset: Asset | null | undefined): asset is Asset {
-  if (!asset?.src) return false;
-  // Retain curated catalogue and owner-uploaded assets, not old WooCommerce imports.
-  return !(/^\/seed\/[\da-f]{20}\.webp(?:$|\?)/i.test(asset.src) ||
-    /^https?:\/\/(?:www\.)?mirbahce\.com\.tr\/wp-content\/uploads\//i.test(asset.src));
+  return Boolean(asset?.src && !isLegacyPhotoPath(asset.src));
 }
 export function productPhotos(gallery: readonly (Asset | undefined)[], studio?: Asset, lifestyle?: Asset) {
   const reversedStill=isCataloguePhoto(lifestyle) && /\/studio\.[a-z]+(?:$|\?)/i.test(lifestyle.src) ? lifestyle : undefined;

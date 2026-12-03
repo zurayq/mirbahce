@@ -1,3 +1,4 @@
+import { productPhotos } from './product-photos';
 import Decimal from 'decimal.js';
 import {
   catalogue,
@@ -73,14 +74,8 @@ export async function googleFeed() {
       const availability = hasTrackedStock(inventory)
         ? verifiedAvailability(inventory, data.availability, variant?.availability).replaceAll('-', '_')
         : '';
-      const images = (
-        variant?.gallery?.some((image) => image.src)
-          ? variant.gallery
-          : [
-              ...(data.studio?.src ? [data.studio] : []),
-              ...data.gallery.filter((image) => image.src !== data.studio?.src),
-            ]
-      ).filter((image) => image.src);
+      const variantImages = variant ? productPhotos(variant.gallery ?? [], undefined, variant.lifestyle).all : [];
+      const images = variantImages.length ? variantImages : productPhotos(data.gallery,data.studio,data.lifestyle).all;
       const google = data.google;
       const gtin = variant ? variant.gtin || '' : google?.gtin || '';
       const mpn = variant ? variant.mpn || '' : google?.mpn || '';

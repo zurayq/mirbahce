@@ -1,3 +1,4 @@
+import { isLegacyPhotoPath } from './product-photos';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -11,7 +12,7 @@ export async function localeParam(params: Promise<{ locale: string }>) {
     notFound();
   return locale;
 }
-export const imageUrl = (src?: string) => (src ? publicUrl(src) : undefined);
+export const imageUrl = (src?: string) => (src && !isLegacyPhotoPath(src) ? publicUrl(src) : undefined);
 export function pageMetadata(
   site: PublicSite,
   locale: Locale,
@@ -42,7 +43,7 @@ export function pageMetadata(
           ['x-default', publicUrl('/' + (eligible.includes('tr') ? 'tr' : eligible[0]) + path)],
         ])
       : undefined;
-  const cover = imageUrl(seo?.image || photo || site.seo.image);
+  const cover = imageUrl(seo?.image) || imageUrl(photo) || imageUrl(site.seo.image);
   return {
     title: path && !name.includes(site.name) ? name + ' | ' + site.name : name,
     description: summary || undefined,

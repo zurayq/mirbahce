@@ -1,3 +1,4 @@
+import { isLegacyPhotoPath } from '@/lib/product-photos';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { copy } from '@/lib/copy';
@@ -23,7 +24,7 @@ export function Picture({
   onLoad?: () => void;
   onError?: () => void;
 }) {
-  if (!image?.src || !imagePath.safeParse(image.src).success)
+  if (!image?.src || isLegacyPhotoPath(image.src) || !imagePath.safeParse(image.src).success)
     return (
       <div className="no-picture">
         <span>{fallback || loc(copy.noPhoto, locale)}</span>

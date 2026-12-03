@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { productPhotos } from '../src/lib/product-photos.ts';
+import { isLegacyPhotoPath, productPhotos } from '../src/lib/product-photos.ts';
 
 const alt={tr:'',en:'',ar:''};
 const studio={src:'/assets/catalogue-staging/test/default/studio.webp',alt};
@@ -14,3 +14,7 @@ assert.deepEqual(productPhotos([],undefined,lifestyle).all,[lifestyle]);
 console.log('PASS studio before lifestyle, including swapped fields');
 console.log('PASS old imported images are excluded, editor photos retained');
 console.log('PASS duplicate photos are removed and lifestyle-only galleries remain usable');
+
+assert.ok(isLegacyPhotoPath('/seed/about.webp'));
+assert.ok(isLegacyPhotoPath('https://mirbahce.com.tr/wp-content/uploads/old.webp'));
+assert.ok(!isLegacyPhotoPath('/assets/catalogue-staging/test/default/studio.webp'));

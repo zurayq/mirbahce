@@ -1,3 +1,4 @@
+import { isLegacyPhotoPath, productPhotos } from '@/lib/product-photos';
 import { isLocale, loc } from '@/lib/model';
 import { catalogue, publicSite } from '@/lib/store';
 export async function GET(request: Request) {
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
       .map((item) => ({
         name: loc(item.data.name, lang),
         slug: item.slug,
-        image: item.data.studio?.src ? item.data.studio : item.data.gallery[0],
+        image: productPhotos(item.data.gallery,item.data.studio,item.data.lifestyle).all[0],
       })),
     categories: cats
       .filter((item) =>
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
       .map((item) => ({
         name: loc(item.data.name, lang),
         slug: item.slug,
-        image: item.data.image,
+        image: isLegacyPhotoPath(item.data.image.src) ? undefined : item.data.image,
       })),
   });
 }

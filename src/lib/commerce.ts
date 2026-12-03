@@ -1,3 +1,4 @@
+import { productPhotos } from './product-photos';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import Decimal from 'decimal.js';
 import type { PoolConnection } from 'mysql2/promise';
@@ -94,7 +95,7 @@ export async function review(
   )
     throw new HttpError(400, 'Geçerli bir teslimat yöntemi seçin.');
   if (!selection.items.length)
-    throw new HttpError(400, 'Alışveriş çantanız boş.');
+    throw new HttpError(400, 'Sepetiniz boş.');
   const ids = [...new Set(selection.items.map((item) => item.id))].sort();
   const placeholders = ids.map(() => '?').join(',');
   const products = (
@@ -129,7 +130,7 @@ export async function review(
         cats.find((cat) => cat.id === product.categoryId),
       ).some((cat) => !cat.published)
     )
-      throw new HttpError(409, 'Çantanızdaki bir ürün artık kullanılamıyor.');
+      throw new HttpError(409, 'Sepetinizdeki bir ürün artık siparişe açık değil.');
     seen.add(key);
     const variant = product.data.variants.find(
       (option) => option.id === item.variant,
@@ -178,9 +179,8 @@ export async function review(
       option: variant ? loc(variant.name, selection.locale) : '',
       sku: variant?.sku || product.data.sku,
       image:
-        variant?.gallery?.find((image) => image.src)?.src ||
-        product.data.studio?.src ||
-        product.data.gallery[0]?.src ||
+        productPhotos(variant?.gallery ?? [],undefined,variant?.lifestyle).all[0]?.src ||
+        productPhotos(product.data.gallery,product.data.studio,product.data.lifestyle).all[0]?.src ||
         '',
       list: price.base,
       unit,
