@@ -16,8 +16,9 @@ if (!['127.0.0.1','localhost'].includes(host) || !process.env.DB_USER) {
 const port = Number(process.env.MIRBAHCE_PREVIEW_PORT || 3010);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Choose a local preview port from 1024 to 65535.');
 const origin = 'http://127.0.0.1:' + port;
-const dbName = 'mirbahce_preview_commerce';
-const folder = resolve(root, '.runtime/commerce-preview');
+const snapshot = process.argv.includes('--from-snapshot');
+const dbName = snapshot ? 'mirbahce_preview_snapshot' : 'mirbahce_preview_commerce';
+const folder = resolve(root, snapshot ? '.runtime/snapshot-preview' : '.runtime/commerce-preview');
 await mkdir(folder, { recursive: true });
 const secretFile = resolve(folder, 'secret');
 let secret;
@@ -47,13 +48,13 @@ const run = async (script, args = [], extras = {}) => {
 };
 const cx = await mysql.createConnection(connectionOptions);
 try {
-  await cx.query('CREATE DATABASE IF NOT EXISTS mirbahce_preview_commerce CHARACTER SET utf8mb4');
+  await cx.query('CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4', [dbName]);
 } catch (error) {
   if (!['ER_DBACCESS_DENIED_ERROR','ER_ACCESS_DENIED_ERROR','ER_SPECIFIC_ACCESS_DENIED_ERROR'].includes(error.code)) throw error;
   try {
-    await cx.query('USE mirbahce_preview_commerce');
+    await cx.query('USE ??', [dbName]);
   } catch {
-    throw new Error('Create an empty local database named mirbahce_preview_commerce and grant your local MySQL user access to it, then run this command again.');
+    throw new Error('Create an empty local database named ' + dbName + ' and grant your local MySQL user access to it, then run this command again.');
   }
 } finally {
   await cx.end();
@@ -64,7 +65,8 @@ try {
   const [[products]] = await db.query('SELECT COUNT(*) AS total FROM products');
   const existing = Number(products.total) > 0;
   const repair = existing && process.argv.includes('--repair-checkout');
-  await run('scripts/seed-preview.mjs', ['--disposable', ...(existing ? ['--refresh-defaults'] : []), ...(repair ? ['--repair-checkout'] : [])]);
+  if (snapshot && !existing) await run('scripts/demo-snapshot.mjs', ['restore', '--disposable']);
+  else await run('scripts/seed-preview.mjs', ['--disposable', ...(existing ? ['--refresh-defaults'] : []), ...(repair ? ['--repair-checkout'] : [])]);
   const [[admins]] = await db.query('SELECT COUNT(*) AS total FROM admins');
   const adminEmail = 'preview@example.invalid';
   // This credential is generated only for the separate preview database.
