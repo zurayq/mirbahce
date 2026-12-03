@@ -1,9 +1,9 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { adminPage } from '@/lib/security';
 import { rows } from '@/lib/db';
 import { LogoutButton } from '@/components/admin/access';
-import { DesktopStudioNav, MobileStudioNav } from '@/components/admin/studio-nav';
+import { DesktopStudioNav, MobileStudioNav, StudioBreadcrumb } from '@/components/admin/studio-nav';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const account = await adminPage();
@@ -20,7 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="admin-main">
         <header className="admin-top">
           <MobileStudioNav pending={pending} />
-          <small>{account.email}</small>
+          <StudioBreadcrumb />
+          <small className="studio-account" title={account.email}>{account.email}</small>
           <Link href="/tr" target="_blank" rel="noopener" className="studio-public-link">Siteyi görüntüle <ArrowUpRight size={16} /></Link>
         </header>
         <main className="admin-content" id="studio-content">{children}</main>

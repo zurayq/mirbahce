@@ -252,7 +252,7 @@ export function InventoryWorkspace({ tiles, categories, history, stockHistory, c
     if (success) { setDrafts({}); setPreview(''); setConfirming(false); }
   }
   return <section className="admin-stack workspace">
-    <div className="admin-heading"><div><h1>Fiyat ve Stok Yönetimi</h1><p>{new Set(tiles.map(tile => tile.id)).size} ürün · {tiles.length} satış kaydı</p></div>
+    <div className="admin-heading"><div><h1>Fiyat ve Stok</h1><p>{new Set(tiles.map(tile => tile.id)).size} ürün · {tiles.length} satış kaydı</p></div>
       <Button asChild variant="secondary"><Link href="/admin/kampanyalar/yeni"
         onClick={() => sessionStorage.setItem('mirbahce-discount-selection', [...selected].join(','))}><Tag size={16} /> İndirim oluştur</Link></Button>
     </div>
@@ -263,6 +263,7 @@ export function InventoryWorkspace({ tiles, categories, history, stockHistory, c
         <select aria-label="Fiyat durumu" value={priceFilter} onChange={event => { setPriceFilter(event.target.value); setPage(0); }}><option value="">Tüm fiyatlar</option><option value="set">Fiyatı girilenler</option><option value="empty">Fiyatı boş olanlar</option></select>
         <select aria-label="Stok durumu" value={stockFilter} onChange={event => { setStockFilter(event.target.value); setPage(0); }}><option value="">Tüm stoklar</option><option value="configured">Adet girilenler</option><option value="unknown">Yapılandırılmadı</option><option value="in">Stokta</option><option value="low">Az stokta</option><option value="out">Stokta yok</option></select>
       </div>
+      <details className="inventory-options studio-bulk-tools"><summary>Toplu düzenleme ve CSV</summary>
       <div className="admin-actions">
         <Button variant="secondary" size="small" onClick={() => select(visible)}>Bu sayfayı seç</Button>
         <Button variant="secondary" size="small" onClick={() => select(filtered)}>Filtrelenenleri seç</Button>
@@ -306,6 +307,7 @@ export function InventoryWorkspace({ tiles, categories, history, stockHistory, c
           }}>Değişikliği ekle</Button>
         </div>
       </details>}
+      </details>
     </Card>
     <fieldset disabled={action.busy} className="inventory-grid" id="inventory-records" aria-label="Ürünler ve varyantlar">
       {visible.map(tile => <TileCard key={tile.key} saved={tile} current={{

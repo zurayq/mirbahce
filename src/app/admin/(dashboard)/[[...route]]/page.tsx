@@ -16,7 +16,6 @@ import {
   PanelsTopLeft,
   Plus,
   Search,
-  Tags,
 } from 'lucide-react';
 import { adminPage } from '@/lib/security';
 import {
@@ -28,7 +27,7 @@ import {
   site,
   calendarNow,
 } from '@/lib/store';
-import { priceBatches, requests, stats } from '@/lib/admin-ops';
+import { priceBatches, requests } from '@/lib/admin-ops';
 import { statuses, requestStatus } from '@/lib/model';
 import { dateTr, productStatuses } from '@/lib/admin-labels';
 import {
@@ -173,23 +172,18 @@ function Pagination({
   );
 }
 async function Dashboard() {
-  const [count, recent, [commerce], recentOrders, popular] = await Promise.all([
-    stats(),
+  const [recent, [commerce], recentOrders, popular] = await Promise.all([
     requests(),
     rows<{
       published: number;
-      variants: number;
       low: number;
       fresh: number;
       pending: number;
-      quotations: number;
     }>(
       "SELECT (SELECT COUNT(*) FROM products WHERE status='published') AS published," +
-        "(SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(data,'$.variants'))),0) FROM products WHERE status='published') AS variants," +
         "(SELECT COUNT(DISTINCT i.product_id) FROM inventory i JOIN products p ON p.id=i.product_id WHERE p.status='published' AND i.tracking=1 AND i.quantity>0 AND i.quantity<=i.threshold) AS low," +
         "(SELECT COUNT(*) FROM commerce_orders WHERE status='pending' AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 7 DAY)) AS fresh," +
-        "(SELECT COUNT(*) FROM commerce_orders WHERE status='pending') AS pending," +
-        "(SELECT COUNT(*) FROM requests WHERE status IN ('new','contacted','quoted')) AS quotations",
+        "(SELECT COUNT(*) FROM commerce_orders WHERE status='pending') AS pending",
     ),
     rows<{ id: string; status: OrderStatus; customer: string; created_at: string }>(
       "SELECT id,status,created_at,JSON_UNQUOTE(JSON_EXTRACT(snapshot,'$.name')) AS customer FROM commerce_orders ORDER BY created_at DESC LIMIT 5"),
@@ -199,17 +193,11 @@ async function Dashboard() {
   const metrics = [
     ['Yeni siparişler', commerce.fresh, 'siparisler?state=new', ClipboardList],
     ['Onay bekleyen siparişler', commerce.pending, 'siparisler?state=pending', ClipboardList],
-    ['Aktif teklif talepleri', commerce.quotations, 'talepler', ClipboardList],
     ['Az stoklu ürünler', commerce.low, 'stok?status=low', Package],
     ['Yayındaki ürünler', commerce.published, 'urunler', Boxes],
-    ['Ürün varyantları', commerce.variants, 'urunler', Boxes],
-    ['Aktif kampanyalar', count.campaigns, 'kampanyalar', Tags],
   ] as const;
   const quick = [
-    ['Yeni ürün ekle', '/admin/urunler/yeni', Plus],
-    ['Fiyatları güncelle', '/admin/stok', Coins],
-    ['Stok miktarlarını güncelle', '/admin/stok#inventory-records', Package],
-    ['Kampanya oluştur', '/admin/kampanyalar/yeni', Tags],
+    ['Fiyat ve stok düzenle', '/admin/stok', Coins],
     ['Yeni siparişleri gör', '/admin/siparisler?state=new', ClipboardList],
     ['Siteyi düzenle', '/admin/site', PanelsTopLeft],
   ] as const;
@@ -217,7 +205,8 @@ async function Dashboard() {
     <section className="admin-stack studio-overview">
       <Heading
         title="Genel Bakış"
-        description="Siparişleri, teklifleri ve kataloğunuzun güncel durumunu takip edin."
+        description="Bugünkü siparişler ve kataloğunuz tek yerde."
+        create={['/admin/urunler/yeni', 'Ürün ekle']}
       />
       <div className="admin-metrics" aria-label="İşletme özeti">
         {metrics.map(([label, value, path, Icon], index) => (

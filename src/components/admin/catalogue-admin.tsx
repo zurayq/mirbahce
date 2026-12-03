@@ -81,8 +81,8 @@ export function ProductEditor({
   }
   return (
     <div className="admin-stack studio-product" data-section={section}>
-      <div className="admin-actions">
-        <LocaleTabs value={locale} onChange={setLocale} />
+      <div className="admin-actions studio-product-toolbar">
+        {section !== 'translations' && <LocaleTabs value={locale} onChange={setLocale} />}
         {initial?.status === 'published' && (
           <Button variant="secondary" asChild>
             <Link href={'/tr/urun/' + initial.slug} target="_blank">
@@ -109,8 +109,8 @@ export function ProductEditor({
       <Feedback message={action.message} error={action.error} />
       <div className="studio-tabs" aria-label="Ürün formu bölümleri">
         {[
-          ['general', 'Genel Bilgiler'], ['photos', 'Fotoğraflar'], ['variants', 'Renk ve Varyantlar'],
-          ['specs', 'Teknik Özellikler'], ['price', 'Fiyat ve Stok'], ['translations', 'Çeviriler'], ['seo', 'SEO'],
+          ['general', 'Ürün'], ['photos', 'Fotoğraflar'], ['variants', 'Renkler'],
+          ['price', 'Fiyat ve Stok'], ['specs', 'Özellikler'], ['translations', 'Çeviriler'], ['seo', 'SEO'],
         ].map(([key, label]) => <button key={key} type="button" aria-pressed={section === key} onClick={() => setSection(key)}>{label}</button>)}
       </div>
       {section === 'translations' && <Card><h2>Ürün çevirileri</h2><p>Bir dil seçerek ürün adını ve metinlerini düzenleyin. Fotoğraf, varyant ve teknik özellik alanları da seçili dili kullanır.</p>
