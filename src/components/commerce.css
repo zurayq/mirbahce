@@ -7,10 +7,6 @@
   gap: 10px;
   margin-block: 8px;
 }
-.checkout-layout fieldset {
-  border: 1px solid var(--line);
-  padding: 12px;
-}
 .checkout-layout legend,
 .product-swatches legend {
   font-weight: 800;

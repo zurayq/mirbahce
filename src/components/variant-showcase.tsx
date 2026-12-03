@@ -65,11 +65,16 @@ export function VariantShowcase({
     ? item.url + '?variant=' + encodeURIComponent(option.id)
     : item.url;
   const productLine = item.name + (option.name ? ' / ' + option.name : '');
-  const intro = loc(copy.waIntro, locale);
+  const intro = {
+    tr: 'Merhaba, bu ürünü sipariş etmek istiyorum.',
+    en: 'Hi, I’d like to order this product.',
+    ar: 'مرحبًا، أود طلب هذا المنتج.',
+    ru: 'Здравствуйте! Хочу заказать этот товар.',
+  }[locale];
   const message = [intro, quantity + ' × ' + productLine, url].join('\n');
   const quick = whatsApp(number, message);
   const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
-  const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Checkout on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
+  const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Order on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
   const canOrder = !option.unavailable && Boolean(option.price);
   return (
     <div className="product-detail">
@@ -87,7 +92,7 @@ export function VariantShowcase({
         {options.some((row) => row.id) && (
           <fieldset className="product-swatches">
             <legend>
-              {loc(copy.variant, locale)} · {option.name}
+              {options.every(row=>row.hex) ? saleText(locale,'colour') : loc(copy.variant, locale)}: {option.name}
             </legend>
             {options.map((row) => (
               <button
@@ -195,7 +200,7 @@ export function VariantShowcase({
         <Link href={'/' + locale + '/karsilastir?p=' + encodeURIComponent(item.slug)}>{documentCopy[locale].compare}</Link>
       </div>
       {number && floatingWhatsapp && (
-        <FloatingWhatsApp number={number} message={[intro, productLine, url].join('\n')} />
+        <FloatingWhatsApp number={number} message={[loc(copy.waGeneral, locale), productLine, url].join('\n')} />
       )}
     </div>
   );

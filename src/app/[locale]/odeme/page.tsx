@@ -18,8 +18,8 @@ export default async function Page({
       {settings.enabled ? (
         <Checkout locale={locale} settings={settings} />
       ) : (
-        <Link className="button button-dark" href={'/' + locale + '/teklif'}>
-          {saleText(locale, 'bag')}
+        <Link className="button button-dark" href={'/' + locale + '/urunler'}>
+          {saleText(locale, 'continue')}
         </Link>
       )}
     </main>

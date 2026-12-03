@@ -37,12 +37,12 @@ try {
   const tent='/en/urun/blue-pop-up-gazebo?variant=blue';
   pass('Blue gazebo product returns 200',(await phone.goto(origin+tent,{waitUntil:'networkidle'})).ok());
   pass('Localized product canonical is stable across a variant selection',await phone.locator('link[rel=canonical]').getAttribute('href')===origin+'/en/urun/blue-pop-up-gazebo');
-  pass('One floating WhatsApp plus a separate order CTA',await phone.locator('.floating-whatsapp-link').count()===1&&await phone.getByRole('link',{name:'Checkout on WhatsApp'}).count()===1);
+  pass('One floating WhatsApp plus a separate order CTA',await phone.locator('.floating-whatsapp-link').count()===1&&await phone.getByRole('link',{name:'Order on WhatsApp'}).count()===1);
   pass('Tent customization text is visible',(await phone.locator('.product-lede').innerText()).includes('any design and color'));
   pass('Product source engineering fields removed',!(await phone.locator('.product-information-clean').innerText()).match(/source photograph|catalogue source|\.pdf/i));
-  const wa=phone.getByRole('link',{name:'Checkout on WhatsApp'});
+  const wa=phone.getByRole('link',{name:'Order on WhatsApp'});
   const draft=new URL(await wa.getAttribute('href')).searchParams.get('text');
-  pass('WhatsApp draft includes name, color and selected quantity',draft?.includes('1 ×')&&draft?.includes('Pop-up Gazebo')&&/blue/i.test(draft));
+  pass('WhatsApp draft includes name, color and selected quantity',draft?.includes('I’d like to order')&&draft?.includes('1 ×')&&draft?.includes('Pop-up Gazebo')&&/blue/i.test(draft));
   const gallery=await phone.locator('.product-detail img').evaluateAll(images=>images.map(img=>decodeURIComponent(img.getAttribute('src')??'')));
   const studio=gallery.findIndex(p=>p.includes('/blue/studio.webp'));const lifestyle=gallery.findIndex(p=>p.includes('/blue/lifestyle.webp'));
   pass('Blue studio image comes before lifestyle',studio>=0&&lifestyle>studio);
@@ -52,6 +52,8 @@ try {
   await phone.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=','base64')}));
   await phone.goto(origin+'/en/odeme',{waitUntil:'networkidle'});
   await phone.screenshot({path:dir+'/mirbahce-checkout-mobile.png'});
+  pass('Contact details come before payment controls',await phone.locator('input[name=name]').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('input[name="method-choice"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  pass('Only the review action appears before reviewing',await phone.getByRole('button',{name:'Review order'}).isVisible()&&await phone.getByRole('button',{name:'Place order'}).count()===0);
   const addressField=phone.locator('textarea[name=address]');
   pass('Pickup shows an explicitly optional address',await phone.getByLabel('Street address (Optional)',{exact:true}).isVisible() && await addressField.getAttribute('required')===null);
   pass('Pickup map is hidden when address is blank',await phone.locator('.checkout-map').count()===0);
@@ -61,7 +63,7 @@ try {
   await addressField.clear();
   await phone.locator('.checkout-map').waitFor({state:'detached'});
   pass('Clearing the pickup address hides the map',await phone.locator('.checkout-map').count()===0);
-  await phone.getByText('Cash on delivery',{exact:true}).click();
+  await phone.getByText('Pay on delivery',{exact:true}).click();
   pass('Delivery shows a required address',await phone.getByLabel('Street address (Required)',{exact:true}).isVisible() && await addressField.getAttribute('required')!==null);
   pass('Delivery map stays hidden before typing',await phone.locator('.checkout-map').count()===0);
   await phone.locator('select[name=region]').count().then(async n=>{if(n)await phone.locator('select[name=region]').selectOption('Ankara');});
@@ -143,7 +145,7 @@ try {
   const [[unique]]=await db.execute('SELECT COUNT(*) AS n FROM restock_alerts WHERE product_id=? AND variant=?',[id,variant]);
   pass('Repeat restock signup creates exactly one alert',Number(unique.n)===1);
   await phone.goto(origin+tent,{waitUntil:'networkidle'});
-  pass('Sold-out product stays visible with an alert but cannot order',await phone.getByText('Notify me when it’s back',{exact:true}).isVisible()&&await phone.getByRole('button',{name:/add to bag/i}).isDisabled()&&await phone.getByRole('link',{name:'Checkout on WhatsApp'}).count()===0);
+  pass('Sold-out product stays visible with an alert but cannot order',await phone.getByText('Notify me when it’s back',{exact:true}).isVisible()&&await phone.getByRole('button',{name:/add to bag/i}).isDisabled()&&await phone.getByRole('link',{name:'Order on WhatsApp'}).count()===0);
   const orderUpdate=(status)=>admin.post('/api/admin/commerce',{data:{kind:'order',id:input.id,status,paid:false,notes:''}});
   await data(await orderUpdate('accepted'),200);
   pass('Admin acceptance does not double-decrement stock',await qty(id,variant)===0);
@@ -177,7 +179,7 @@ try {
   await buyer.locator('input[name=name]').fill('Browser Tester');
   await buyer.locator('input[name=phone]').fill('5555555555');
   await buyer.locator('input[name=email]').fill('browser@example.invalid');
-  await buyer.getByRole('button',{name:'Review totals'}).click();
+  await buyer.getByRole('button',{name:'Review order'}).click();
   await buyer.getByRole('checkbox').check();
   await Promise.all([buyer.waitForURL('**/en/siparis/**'),buyer.getByRole('button',{name:'Place order'}).click()]);
   pass('Browser buyer completes checkout and reaches confirmation',buyer.url().includes('/en/siparis/'));

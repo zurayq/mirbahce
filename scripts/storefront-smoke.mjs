@@ -139,18 +139,18 @@ try {
   await desktop.getByRole('button', { name: /Colour 5/ }).click();
   assert.equal(
     await desktop
-      .getByRole('button', { name: 'Çantaya ekle', exact: true })
+      .getByRole('button', { name: 'Sepete ekle', exact: true })
       .isDisabled(),
     true,
   );
   await desktop.getByRole('button', { name: /Colour 2/ }).click();
   await desktop
-    .getByRole('button', { name: 'Çantaya ekle', exact: true })
+    .getByRole('button', { name: 'Sepete ekle', exact: true })
     .click();
   await desktop
-    .getByRole('button', { name: 'Alışveriş çantası', exact: true })
+    .getByRole('button', { name: 'Sepet', exact: true })
     .click();
-  const drawer = desktop.getByRole('dialog', { name: 'Alışveriş çantası' });
+  const drawer = desktop.getByRole('dialog', { name: 'Sepet' });
   await drawer.getByText(/Colour 2/).waitFor();
   await desktop.keyboard.press('Escape');
   await drawer.waitFor({ state: 'hidden' });

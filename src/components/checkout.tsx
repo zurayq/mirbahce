@@ -122,67 +122,17 @@ export function Checkout({
   return (
     <div className="quote-layout checkout-layout">
       <form
-        className="quote-form"
+        className="quote-form checkout-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (current && approved)
-            void send(true, new FormData(event.currentTarget));
+          if (!current) void send(false);
+          else if (approved) void send(true, new FormData(event.currentTarget));
         }}
       >
-        <fieldset className="checkout-methods">
-          <legend>{text('payment')}</legend>
-          {(['pickup', 'delivery'] as const)
-            .filter((item) => settings[item])
-            .map((item) => (
-              <label className="checkout-method" key={item}>
-                <input
-                  type="radio"
-                  name="method-choice"
-                  checked={method === item}
-                  onChange={() => {
-                    setMethod(item);
-                    setApproved(false);
-                  }}
-                />
-                {text(item)}
-              </label>
-            ))}
-        </fieldset>
-        {method === 'pickup' ? (
-          <p className="checkout-pickup-address">{settings.pickupAddress}</p>
-        ) : (
-          <>
-            <label className="input-label">
-              {text('region')}
-              <select
-                required
-                value={region}
-                onChange={(event) => {
-                  setRegion(event.target.value);
-                  setApproved(false);
-                }}
-              >
-                <option value="">—</option>
-                {settings.regions.map((item) => (
-                  <option key={item.name}>{item.name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="input-label">
-              {text('district')}
-              <input name="district" required minLength={2} maxLength={120} />
-            </label>
-          </>
-        )}
-        <label className="input-label">
-          <span>{text('address')} <small className="checkout-field-status">({addressStatus})</small></span>
-          <textarea name="address" autoComplete="street-address" required={delivery}
-            minLength={delivery ? 8 : undefined} maxLength={600} value={address}
-            onChange={event=>{setAddress(event.target.value);setPin(null);}} />
-        </label>
-        {address.trim() && <CheckoutMap key={method} locale={locale} pin={pin} onPick={setPin}
-          address={address} region={delivery ? region : ''} pickup={!delivery} />}
-        <div className="two-fields">
+        <div className="checkout-details">
+        <fieldset className="checkout-contact">
+          <legend>{text('contactDetails')}</legend>
+          <div className="two-fields">
           <label className="input-label">
             {text('name')}
             <input
@@ -213,46 +163,70 @@ export function Checkout({
               maxLength={254}
             />
           </label>
-        </div>
+          </div>
+        </fieldset>
+        <fieldset className="checkout-methods">
+          <legend>{text('paymentMethod')}</legend>
+          {(['pickup', 'delivery'] as const)
+            .filter((item) => settings[item])
+            .map((item) => (
+              <label className="checkout-method" key={item}>
+                <input
+                  type="radio"
+                  name="method-choice"
+                  checked={method === item}
+                  onChange={() => {
+                    setMethod(item);
+                    setApproved(false);
+                  }}
+                />
+                {text(item)}
+              </label>
+            ))}
+        </fieldset>
+        {method === 'pickup' ? (
+          <p className="checkout-pickup-address"><strong>{text('storeAddress')}:</strong> {settings.pickupAddress}</p>
+        ) : (
+          <>
+            <label className="input-label">
+              {text('region')}
+              <select
+                required
+                value={region}
+                onChange={(event) => {
+                  setRegion(event.target.value);
+                  setPin(null);
+                  setApproved(false);
+                }}
+              >
+                <option value="">{text('selectRegion')}</option>
+                {settings.regions.map((item) => (
+                  <option key={item.name}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="input-label">
+              {text('district')}
+              <input name="district" required minLength={2} maxLength={120} />
+            </label>
+          </>
+        )}
+        <label className="input-label">
+          <span>{text('address')} <small className="checkout-field-status">({addressStatus})</small></span>
+          <textarea name="address" autoComplete="street-address" required={delivery}
+            minLength={delivery ? 8 : undefined} maxLength={600} value={address}
+            onChange={event=>{setAddress(event.target.value);setPin(null);}} />
+        </label>
+        {address.trim() && <CheckoutMap key={method} locale={locale} pin={pin} onPick={setPin}
+          address={address} region={delivery ? region : ''} pickup={!delivery} />}
         <label className="input-label">
           {text('notes')}
           <textarea name="message" maxLength={3500} />
         </label>
-        {current && (
-          <>
-            <p className="prose-copy">{current.summary.policies}</p>
-            <label className="checkout-method">
-              <input
-                type="checkbox"
-                checked={approved}
-                onChange={(event) => setApproved(event.target.checked)}
-                required
-              />
-              {text('agree')}
-            </label>
-          </>
-        )}
         <p className="checkout-privacy"><Link href={'/'+locale+'/kurumsal/gizlilik'}>{{tr:'Gizlilik bilgileri',en:'Privacy information',ar:'معلومات الخصوصية',ru:'Информация о конфиденциальности'}[locale]}</Link></p>
-        {error && <div className="checkout-help"><p role="alert" className="form-error">{error}</p></div>}
-        <div className="action-row">
-          <button
-            className="button button-outline"
-            type="button"
-            disabled={busy || (method === 'delivery' && !region)}
-            onClick={() => void send(false)}
-          >
-            {text('review')}
-          </button>
-          <button
-            className="button button-dark"
-            disabled={busy || !current || !approved}
-          >
-            {text('submit')}
-          </button>
         </div>
-      </form>
       <section className="quote-summary" aria-live="polite">
-        <h2>{text('bag')}</h2>
+        <h2>{text('orderSummary')}</h2>
         <OrderItems locale={locale} items={current
           ? current.summary.lines.map(item => ({ ...item, colour: item.option, price: format(item.total, current.summary.currency),
             original: item.unit !== item.list ? format(String(Number(item.list) * item.quantity), current.summary.currency) : undefined }))
@@ -270,6 +244,30 @@ export function Checkout({
           </dl>
         )}
       </section>
+        <div className="checkout-final">
+        {current && (
+          <>
+            <p className="prose-copy">{current.summary.policies}</p>
+            <label className="checkout-method">
+              <input
+                type="checkbox"
+                checked={approved}
+                onChange={(event) => setApproved(event.target.checked)}
+                required
+              />
+              {text('agree')}
+            </label>
+          </>
+        )}
+        {error && <div className="checkout-help"><p role="alert" className="form-error">{error}</p></div>}
+        <div className="action-row">
+          <button type="submit" className="button button-dark" disabled={busy || Boolean(current && !approved)}>
+            {text(current ? 'submit' : 'review')}
+          </button>
+        </div>
+        </div>
+      </form>
+
     </div>
   );
 }

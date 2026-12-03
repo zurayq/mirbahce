@@ -128,3 +128,16 @@
 .checkout-address-search ul { list-style:none; padding:0; display:grid; gap:.3rem; }
 .checkout-address-search li button { text-align:start; }
 .checkout-field-status { color:var(--muted); font-weight:normal; }
+
+.checkout-layout { display:block; }
+.checkout-layout > .checkout-form { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(295px,1fr); grid-template-areas:'details summary' 'final summary'; align-items:start; column-gap:clamp(16px,4vw,46px); }
+.checkout-details { grid-area:details; display:grid; gap:1rem; min-width:0; }
+.checkout-final { grid-area:final; display:grid; gap:.75rem; min-width:0; }
+.checkout-form .quote-summary { grid-area:summary; }
+.checkout-contact { border:0; margin:0; padding:0; min-width:0; }
+.checkout-contact legend, .checkout-methods legend { padding-inline:0; }
+.checkout-contact legend { margin-block-end:.75rem; font-weight:750; }
+@media(max-width:800px) {
+ .checkout-layout > .checkout-form { grid-template-columns:minmax(0,1fr); grid-template-areas:'details' 'summary' 'final'; }
+ .checkout-final .action-row .button { width:100%; }
+}

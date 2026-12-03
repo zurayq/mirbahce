@@ -365,12 +365,12 @@ try {
   });
   await page.reload();
   assert.match(await page.locator('.detail-price').innerText(), /90,00/);
-  await page.getByRole('button', { name: 'Çantaya ekle' }).click();
+  await page.getByRole('button', { name: 'Sepete ekle' }).click();
   await page
-    .getByRole('button', { name: 'Alışveriş çantası', exact: true })
+    .getByRole('button', { name: 'Sepet', exact: true })
     .click();
   await page
-    .getByRole('dialog', { name: 'Alışveriş çantası' })
+    .getByRole('dialog', { name: 'Sepet' })
     .getByRole('link', { name: 'Teklif talebi', exact: true })
     .click();
   await heading('Teklif talebi');

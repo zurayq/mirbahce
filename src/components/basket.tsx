@@ -117,7 +117,7 @@ export function BasketIcon({
   const title = saleText(locale, 'bag');
   const directOrder = ordering && items.some(item => item.priceLabel);
   const hasUnpriced = items.some(item => !item.priceLabel);
-  const remaining = {tr:'Fiyatı olmayan ürünler çantada kalır.',en:'Items without a price will stay in your bag.',ar:'ستبقى المنتجات التي لا تعرض سعرًا في حقيبتك.',ru:'Товары без цены останутся в корзине.'}[locale];
+  const remaining = {tr:'Fiyatı olmayan ürünler sepetinizde kalır.',en:'Items without a price will stay in your bag.',ar:'ستبقى المنتجات التي لا تعرض سعرًا في حقيبتك.',ru:'Товары без цены останутся в корзине.'}[locale];
   return (
     <>
       <button

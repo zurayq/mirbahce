@@ -271,7 +271,7 @@ try {
   await page
     .getByRole('heading', { name: 'Оформление заказа', exact: true })
     .waitFor();
-  const pickupAddressField = page.getByLabel('Адрес доставки (Необязательно)', { exact: true });
+  const pickupAddressField = page.getByLabel('Адрес (Необязательно)', { exact: true });
   await pickupAddressField.waitFor({ state: 'visible' });
   assert.equal(await pickupAddressField.isVisible(), true);
   assert.equal(await pickupAddressField.getAttribute('required'), null);
