@@ -2,6 +2,8 @@
 
 ## Approved reference imagery
 
+Use ImageGen for new bespoke interface icons. Do not use emoji or CSS drawings as icons. The product dimensions pictogram is stored at `public/assets/icons/product-dimensions.webp`.
+
 The built-in ImageGen tool generated the following photographs for the approved Mirbahçe layout. Use the site editor to replace the hero and featured collection images, and the category editor to replace the category photographs.
 
 | Asset | Image generation brief |

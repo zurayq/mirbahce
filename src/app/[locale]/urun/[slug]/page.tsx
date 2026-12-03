@@ -1,5 +1,6 @@
 import { productPhotos } from "@/lib/product-photos";
 import Link from "next/link";
+import Image from "next/image";
 import { restockAvailable } from "@/lib/restock";
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -35,6 +36,23 @@ import {
   publicUrl,
 } from '@/lib/store';
 import { toCard } from '@/lib/showroom';
+// Keep the stored values and their published order; grouped sizes are not
+// assumed to follow a universal width/depth/height convention.
+const dimensionLabels = new Set([
+  'dimensions', 'product dimensions', 'table dimensions', 'top dimensions', 'size',
+  'height', 'seat height', 'width', 'depth', 'length', 'diameter',
+  'boyut', 'boyutlar', 'ölçü', 'ölçüler', 'ürün ölçüsü', 'ürün ölçüleri', 'masa ölçüleri',
+  'tabla ölçüleri', 'yükseklik', 'oturma yüksekliği', 'genişlik', 'en', 'derinlik',
+  'uzunluk', 'boy', 'çap',
+  'الأبعاد', 'أبعاد المنتج', 'أبعاد الطاولة', 'أبعاد السطح', 'الارتفاع', 'العرض',
+  'العمق', 'الطول', 'القطر',
+  'размеры', 'размеры товара', 'размеры стола', 'размеры столешницы',
+  'высота', 'ширина', 'глубина', 'длина', 'диаметр',
+]);
+const dimensionsHeading = {
+  tr: 'Ürün ölçüleri', en: 'Product dimensions', ar: 'أبعاد المنتج', ru: 'Размеры товара',
+};
+
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ variant?: string }>;
@@ -80,6 +98,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const specs = data.specs.filter((spec) =>
     !Object.values(spec.label).some(label=>sourceLabel.test(label.trim())) &&
     !Object.values(spec.value).some(value=>sourceFile.test(value.trim())));
+  const visibleSpecs = specs.filter((spec) => loc(spec.label, locale)?.trim() && loc(spec.value, locale)?.trim());
+  const dimensions = visibleSpecs.filter((spec) => Object.entries(spec.label).some(
+    ([language, label]) => dimensionLabels.has(label.normalize('NFKC').trim().toLocaleLowerCase(language)),
+  ));
+  const otherSpecs = visibleSpecs.filter((spec) => !dimensions.includes(spec));
   const base = '/' + locale;
   const path = base + '/urun/' + product.slug;
   const name = loc(data.name, locale);
@@ -236,6 +259,22 @@ export default async function ProductPage({ params, searchParams }: Props) {
         floatingWhatsapp={settings.floatingWhatsappEnabled !== false}
         category={category ? loc(category.data.name, locale) : ''}
         description={[loc(data.short, locale), tentSection ? customTents : ''].filter(Boolean).join(' ')}
+        dimensions={dimensions.length > 0 && (
+          <section className="product-dimensions" aria-labelledby="product-dimensions-heading">
+            <h2 id="product-dimensions-heading">
+              <Image src="/assets/icons/product-dimensions.webp" alt="" width={24} height={24} unoptimized />
+              {dimensionsHeading[locale]}
+            </h2>
+            <dl>
+              {dimensions.map((spec, index) => (
+                <div key={index}>
+                  <dt>{loc(spec.label, locale)}</dt>
+                  <dd><bdi>{loc(spec.value, locale)}</bdi></dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
         placeholder={data.placeholder}
         wholesale={wholesale}
         onlineOrder={saleSettings.enabled}
@@ -248,11 +287,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <p className="prose-copy">{loc(data.description, locale)}</p>
           </section>
         )}
-        {specs.length > 0 && (
+        {otherSpecs.length > 0 && (
           <section>
             <h2>{loc(copy.specs, locale)}</h2>
             <dl className="specifications">
-              {specs.map((spec, index) => (
+              {otherSpecs.map((spec, index) => (
                 <div key={index}><dt>{loc(spec.label, locale)}</dt><dd>{loc(spec.value, locale)}</dd></div>
               ))}
             </dl>

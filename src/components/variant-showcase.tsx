@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { documentCopy } from '@/lib/document-copy';
 import { Check, MessageCircle } from 'lucide-react';
@@ -35,6 +35,7 @@ export function VariantShowcase({
   floatingWhatsapp,
   category,
   description,
+  dimensions,
   placeholder,
   wholesale,
   restockAvailable,
@@ -48,6 +49,7 @@ export function VariantShowcase({
   floatingWhatsapp: boolean;
   category: string;
   description: string;
+  dimensions?: ReactNode;
   placeholder: boolean;
   restockAvailable: boolean;
   onlineOrder: boolean;
@@ -89,6 +91,7 @@ export function VariantShowcase({
         <h1>{item.name}</h1>
         {option.sku && <p className="sku">{option.sku}</p>}
         {description && <p className="product-lede">{description}</p>}
+        {dimensions}
         {options.some((row) => row.id) && (
           <fieldset className="product-swatches">
             <legend>
