@@ -67,7 +67,7 @@ export const site = cache(async (cx?: PoolConnection) => {
   );
   if (!row) throw new Error('Run npm run db:init first');
   const settings = json<Site>(row.data);
-  return !settings.logo?.src || settings.logo.src === '/seed/logo.webp'
+  return !settings.logo?.src || ['/seed/logo.webp', '/seed/mirbahce-logo-v1.webp'].includes(settings.logo.src)
     ? { ...settings, logo: siteDefaults.logo }
     : settings;
 });

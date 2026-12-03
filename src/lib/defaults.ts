@@ -70,7 +70,7 @@ export const referenceCollection: Section = {
 
 export const siteDefaults: Site = {
   name: 'Mirbahçe',
-  logo: asset('/seed/mirbahce-logo-v1.webp', 'Mirbahçe'),
+  logo: asset('/seed/mirbahce-logo-v2.webp', 'Mirbahçe'),
   phone: '+90 539 798 42 20',
   whatsapp: '905397984220',
   email: '',

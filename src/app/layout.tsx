@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   title: 'Mirbahçe',
   icons: {
     icon: [
-      { url: '/seed/mirbahce-mark-32-v1.png', type: 'image/png', sizes: '32x32' },
-      { url: '/seed/mirbahce-mark-192-v1.png', type: 'image/png', sizes: '192x192' },
+      { url: '/seed/mirbahce-mark-32-v2.png', type: 'image/png', sizes: '32x32' },
+      { url: '/seed/mirbahce-mark-192-v2.png', type: 'image/png', sizes: '192x192' },
     ],
-    apple: [{ url: '/seed/mirbahce-mark-192-v1.png', sizes: '192x192' }],
+    apple: [{ url: '/seed/mirbahce-mark-180-v2.png', sizes: '180x180' }],
   },
 };
 export default async function RootLayout({
