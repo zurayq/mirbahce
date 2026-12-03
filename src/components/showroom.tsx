@@ -123,7 +123,7 @@ export function Header({ site, cats, cards, locale, ordering }: {
     const configured = cat.data.navImage?.src && !cat.data.navImage.src.startsWith('/seed/') ? {
       href: base + '/kategori/' + cat.slug, image: cat.data.navImage, label: loc(cat.data.name, locale),
     } : undefined;
-    // These two menus show complete silhouettes, with no catalogue changes.
+    // Keep the two full-size cutouts in Plastic Products.
     const plasticPhotos = [
       plasticBin ? toMenuPhoto(plasticBin, true) : undefined,
       {
@@ -135,9 +135,7 @@ export function Header({ site, cats, cards, locale, ordering }: {
     ];
     const photographs = (cat.slug === 'plastik-urunler'
       ? plasticPhotos
-      : cat.slug === 'cop-konteynerleri'
-        ? wasteCards.map(card => toMenuPhoto(card, true))
-        : [configured, ...products.map(card => toMenuPhoto(card))]
+      : [configured, ...products.map(card => toMenuPhoto(card))]
     ).filter(photo => photo !== undefined).slice(0, 2);
     const descendants = populated.filter(child => {
       let current = child;
@@ -350,9 +348,19 @@ export function HomeSections({
   data: HomeData;
 }) {
   const populated = populatedCategories(data.cats, data.cards);
-  const shortcuts = site.shortcutCategoryIds?.length
-    ? [...new Set(site.shortcutCategoryIds)].flatMap(id => populated.filter(cat => cat.id === id))
-    : [...new Set([...site.categoryIds.flatMap(id => populated.filter(cat => cat.id === id)), ...primaryCategories(populated), ...populated.filter(cat => cat.parentId)])];
+  const bySlug = new Map(populated.map(cat => [cat.slug, cat]));
+  const furniture = ['sandalye', 'setler', 'sezlong', 'masa'].flatMap(slug => {
+    const category = bySlug.get(slug);
+    return category ? [category] : [];
+  });
+  const roots = primaryCategories(populated).filter(cat => cat.slug !== 'bahce-mobilyalari' || !furniture.length);
+  const waste = bySlug.get('cop-konteynerleri');
+  const eligible = [...new Set([...furniture, ...roots, ...(waste ? [waste] : [])])];
+  const configuredIds = site.shortcutCategoryIds?.length ? site.shortcutCategoryIds : site.categoryIds;
+  const shortcuts = [...new Set([
+    ...configuredIds.flatMap(id => eligible.filter(cat => cat.id === id)),
+    ...eligible,
+  ])];
   const cards = featuredCards(data.cards, site.featuredIds, populated);
   const promotions = data.active.filter(item => item.data.showBanner !== false);
   const aboutPhoto = site.about.image.src && site.about.image.src !== '/seed/about.webp' && !site.about.image.src.startsWith('https://mirbahce.com.tr/wp-content/')
@@ -374,7 +382,7 @@ export function HomeSections({
                 const illustration = shortcutIllustration(cat) ?? product?.gallery[0];
                 return <Link key={cat.id} href={`/${locale}/kategori/${cat.slug}`}>
                   {illustration && <span className="mb-shortcut-image"><Picture image={illustration} locale={locale} sizes="110px" decorative /></span>}
-                  <span>{loc(cat.data.name, locale)}</span>
+                  <span>{cat.slug === 'setler' ? homeLabels[locale].gardenSets : loc(cat.data.name, locale)}</span>
                 </Link>;
               })}
             </div>

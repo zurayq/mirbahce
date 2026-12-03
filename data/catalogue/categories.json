@@ -94,53 +94,6 @@
     }
   },
   {
-    "slug": "cop-konteynerleri",
-    "parent": null,
-    "position": 2,
-    "published": true,
-    "data": {
-      "name": {
-        "tr": "Atık Konteynerleri",
-        "en": "Waste containers",
-        "ar": "حاويات النفايات",
-        "ru": "Контейнеры для отходов"
-      },
-      "description": {
-        "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
-        "en": "Browse wheeled containers and pedal bins.",
-        "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة.",
-        "ru": "Контейнеры на колёсах и мусорные контейнеры с педалью."
-      },
-      "image": {
-        "src": "/assets/categories/green-lid-bin.webp",
-        "alt": {
-          "tr": "Çöp Konteynerleri",
-          "en": "Waste containers",
-          "ar": "حاويات النفايات",
-          "ru": "Контейнеры для отходов"
-        }
-      },
-      "seo": {
-        "title": {
-          "tr": "",
-          "en": "",
-          "ar": "",
-          "ru": "Контейнеры для отходов"
-        },
-        "description": {
-          "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
-          "en": "Browse wheeled containers and pedal bins.",
-          "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة.",
-          "ru": "Контейнеры на колёсах и мусорные контейнеры с педалью."
-        },
-        "image": "",
-        "index": true,
-        "canonical": ""
-      },
-      "placeholder": false
-    }
-  },
-  {
     "slug": "pergolalar",
     "parent": null,
     "position": 2,
@@ -282,6 +235,53 @@
     }
   },
   {
+    "slug": "cop-konteynerleri",
+    "parent": "plastik-urunler",
+    "position": 2,
+    "published": true,
+    "data": {
+      "name": {
+        "tr": "Atık Konteynerleri",
+        "en": "Waste containers",
+        "ar": "حاويات النفايات",
+        "ru": "Контейнеры для отходов"
+      },
+      "description": {
+        "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
+        "en": "Browse wheeled containers and pedal bins.",
+        "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة.",
+        "ru": "Контейнеры на колёсах и мусорные контейнеры с педалью."
+      },
+      "image": {
+        "src": "/assets/categories/green-lid-bin.webp",
+        "alt": {
+          "tr": "Çöp Konteynerleri",
+          "en": "Waste containers",
+          "ar": "حاويات النفايات",
+          "ru": "Контейнеры для отходов"
+        }
+      },
+      "seo": {
+        "title": {
+          "tr": "",
+          "en": "",
+          "ar": "",
+          "ru": "Контейнеры для отходов"
+        },
+        "description": {
+          "tr": "Tekerlekli konteynerleri ve pedallı çöp kovalarını inceleyin.",
+          "en": "Browse wheeled containers and pedal bins.",
+          "ar": "تصفح الحاويات ذات العجلات وسلال النفايات بدواسة.",
+          "ru": "Контейнеры на колёсах и мусорные контейнеры с педалью."
+        },
+        "image": "",
+        "index": true,
+        "canonical": ""
+      },
+      "placeholder": false
+    }
+  },
+  {
     "slug": "masa",
     "parent": "bahce-mobilyalari",
     "position": 5,
@@ -313,51 +313,6 @@
           "en": "",
           "ar": "",
           "ru": "Столы"
-        },
-        "description": {
-          "tr": "",
-          "en": "",
-          "ar": ""
-        },
-        "image": "",
-        "index": true,
-        "canonical": ""
-      },
-      "placeholder": false
-    }
-  },
-  {
-    "slug": "pedalli-cop-kovalari",
-    "parent": "cop-konteynerleri",
-    "position": 6,
-    "published": true,
-    "data": {
-      "name": {
-        "tr": "Pedallı Çöp Kovaları",
-        "en": "Pedal bins",
-        "ar": "سلال بدواسة",
-        "ru": "Контейнеры с педалью"
-      },
-      "description": {
-        "tr": "",
-        "en": "",
-        "ar": ""
-      },
-      "image": {
-        "src": "",
-        "alt": {
-          "tr": "Pedallı Çöp Kovaları",
-          "en": "Pedal bins",
-          "ar": "سلال بدواسة",
-          "ru": "Контейнеры с педалью"
-        }
-      },
-      "seo": {
-        "title": {
-          "tr": "",
-          "en": "",
-          "ar": "",
-          "ru": "Контейнеры с педалью"
         },
         "description": {
           "tr": "",
@@ -583,51 +538,6 @@
           "en": "",
           "ar": "",
           "ru": "Табуреты"
-        },
-        "description": {
-          "tr": "",
-          "en": "",
-          "ar": ""
-        },
-        "image": "",
-        "index": true,
-        "canonical": ""
-      },
-      "placeholder": false
-    }
-  },
-  {
-    "slug": "tekerlekli-konteynerler",
-    "parent": "cop-konteynerleri",
-    "position": 12,
-    "published": true,
-    "data": {
-      "name": {
-        "tr": "Tekerlekli Konteynerler",
-        "en": "Wheeled containers",
-        "ar": "حاويات بعجلات",
-        "ru": "Контейнеры на колёсах"
-      },
-      "description": {
-        "tr": "",
-        "en": "",
-        "ar": ""
-      },
-      "image": {
-        "src": "",
-        "alt": {
-          "tr": "Tekerlekli Konteynerler",
-          "en": "Wheeled containers",
-          "ar": "حاويات بعجلات",
-          "ru": "Контейнеры на колёсах"
-        }
-      },
-      "seo": {
-        "title": {
-          "tr": "",
-          "en": "",
-          "ar": "",
-          "ru": "Контейнеры на колёсах"
         },
         "description": {
           "tr": "",

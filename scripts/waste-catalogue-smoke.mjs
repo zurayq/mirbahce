@@ -8,7 +8,7 @@ const rows = catalogue.filter(row => /^ck-(4283|500|1100)-/.test(row.slug));
 assert.equal(rows.length, 3);
 for (const row of rows) {
   assert.equal(row.status, 'published');
-  assert.ok(['pedalli-cop-kovalari', 'tekerlekli-konteynerler'].includes(row.category));
+  assert.equal(row.category, 'cop-konteynerleri');
   const still = row.data.gallery[0].src;
   const scene = row.data.lifestyle.src;
   for (const [path, alpha] of [[still, true], [scene, false]]) {

@@ -113,3 +113,49 @@ export async function cleanKnownFixtures(connection) {
     `Known QA products removed: ${removed}. Preserved due to order or enquiry history: ${skipped}.`,
   );
 }
+
+// Keep the category URL and product IDs stable when upgrading an existing catalogue.
+export async function consolidateWasteCategories(connection) {
+  const legacy = ['pedalli-cop-kovalari', 'tekerlekli-konteynerler'];
+  const [categories] = await connection.execute(
+    'SELECT id,slug,parent_id FROM categories WHERE slug IN (?,?,?,?) FOR UPDATE',
+    ['plastik-urunler', 'cop-konteynerleri', ...legacy],
+  );
+  const plastics = categories.find(row => row.slug === 'plastik-urunler');
+  const waste = categories.find(row => row.slug === 'cop-konteynerleri');
+  if (!plastics || !waste) return;
+
+  // Do not create a loop on an installation with a customized hierarchy.
+  if (plastics.parent_id === waste.id) {
+    await connection.execute('UPDATE categories SET parent_id=NULL WHERE id=?', [plastics.id]);
+  }
+  if (waste.parent_id !== plastics.id) {
+    await connection.execute('UPDATE categories SET parent_id=? WHERE id=?', [plastics.id, waste.id]);
+  }
+
+  const retired = categories.filter(row => legacy.includes(row.slug));
+  const [promotions] = retired.length
+    ? await connection.query('SELECT id,data FROM campaigns WHERE enabled=1 FOR UPDATE')
+    : [[]];
+  for (const row of retired) {
+    const [products] = await connection.execute('SELECT id FROM products WHERE category_id=?', [row.id]);
+    // An existing offer for one bin type must not suddenly apply to all bins.
+    for (const promotion of promotions) {
+      const data = typeof promotion.data === 'string' ? JSON.parse(promotion.data) : promotion.data;
+      if (!products.length || !data.categoryIds?.includes(row.id)) continue;
+      data.productIds = [...new Set([...(data.productIds ?? []), ...products.map(product => product.id)])];
+      promotion.data = data;
+      await connection.execute('UPDATE campaigns SET data=? WHERE id=?', [JSON.stringify(data), promotion.id]);
+    }
+    await connection.execute('UPDATE products SET category_id=? WHERE category_id=?', [waste.id, row.id]);
+    await connection.execute('UPDATE categories SET parent_id=? WHERE parent_id=? AND id NOT IN (?,?)',
+      [waste.id, row.id, waste.id, plastics.id]);
+    await connection.execute('UPDATE categories SET published=0 WHERE id=? AND published=1', [row.id]);
+  }
+  for (const locale of ['tr', 'en', 'ar', 'ru']) {
+    for (const slug of legacy) {
+      await connection.execute('INSERT IGNORE INTO redirects (source,target,permanent) VALUES (?,?,1)',
+        ['/' + locale + '/kategori/' + slug, '/' + locale + '/kategori/' + waste.slug]);
+    }
+  }
+}

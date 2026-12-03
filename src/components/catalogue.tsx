@@ -139,13 +139,6 @@ export async function Catalogue({
       path: base + '/kategori/' + cat.slug,
     })),
   ];
-  const wasteCategory = item?.slug === 'plastik-urunler'
-    ? cats.find(cat => cat.slug === 'cop-konteynerleri')
-    : undefined;
-  const wasteIds = wasteCategory && descendants(cats, wasteCategory.id);
-  const showWaste = wasteIds && items.some(product =>
-    !product.data.placeholder && product.categoryId && wasteIds.has(product.categoryId),
-  );
   const options = item
     ? cats.filter((cat) => cat.parentId === item.id)
     : cats.filter((cat) => !cat.parentId);
@@ -187,9 +180,6 @@ export async function Catalogue({
           <div className="document-links">
             <Link href={base + '/katalog'}>{documentCopy[locale].catalogue}</Link>
             <Link href={base + '/karsilastir'}>{documentCopy[locale].compare}</Link>
-            {showWaste && wasteCategory && <Link href={base + '/kategori/' + wasteCategory.slug}>
-              {loc(wasteCategory.data.name, locale)}
-            </Link>}
           </div>
         </div>
         {categoryCover && (

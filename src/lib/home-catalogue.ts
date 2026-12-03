@@ -3,13 +3,13 @@ import type { Asset, Category, Locale } from './model';
 import { isLegacyPhotoPath } from './product-photos';
 
 export const homeLabels = {
-  tr: { viewCategory: 'Tüm ürünleri gör', shortcuts: 'Ürün kategorileri', featured: 'Öne Çıkan Ürünler', explore: 'Tümünü keşfet', previous: 'Önceki ürünler', next: 'Sonraki ürünler', directions: 'Yol tarifi al', map: 'Konum haritası' },
-  en: { viewCategory: 'View all products', shortcuts: 'Shop by category', featured: 'Featured Products', explore: 'Explore all', previous: 'Previous products', next: 'Next products', directions: 'Get directions', map: 'Location map' },
-  ar: { viewCategory: 'عرض جميع المنتجات', shortcuts: 'تسوق حسب الفئة', featured: 'المنتجات المميزة', explore: 'اكتشف الكل', previous: 'المنتجات السابقة', next: 'المنتجات التالية', directions: 'الاتجاهات', map: 'خريطة الموقع' },
-  ru: { viewCategory: 'Смотреть все товары', shortcuts: 'Категории товаров', featured: 'Избранные товары', explore: 'Смотреть все', previous: 'Предыдущие товары', next: 'Следующие товары', directions: 'Проложить маршрут', map: 'Карта расположения' },
+  tr: { gardenSets: 'Bahçe Takımları', viewCategory: 'Tüm ürünleri gör', shortcuts: 'Ürün kategorileri', featured: 'Öne Çıkan Ürünler', explore: 'Tümünü keşfet', previous: 'Önceki ürünler', next: 'Sonraki ürünler', directions: 'Yol tarifi al', map: 'Konum haritası' },
+  en: { gardenSets: 'Garden sets', viewCategory: 'View all products', shortcuts: 'Shop by category', featured: 'Featured Products', explore: 'Explore all', previous: 'Previous products', next: 'Next products', directions: 'Get directions', map: 'Location map' },
+  ar: { gardenSets: 'أطقم الحدائق', viewCategory: 'عرض جميع المنتجات', shortcuts: 'تسوق حسب الفئة', featured: 'المنتجات المميزة', explore: 'اكتشف الكل', previous: 'المنتجات السابقة', next: 'المنتجات التالية', directions: 'الاتجاهات', map: 'خريطة الموقع' },
+  ru: { gardenSets: 'Садовые комплекты', viewCategory: 'Смотреть все товары', shortcuts: 'Категории товаров', featured: 'Избранные товары', explore: 'Смотреть все', previous: 'Предыдущие товары', next: 'Следующие товары', directions: 'Проложить маршрут', map: 'Карта расположения' },
 } satisfies Record<Locale, Record<string, string>>;
 
-const order = ['bahce-mobilyalari', 'cadirlar', 'pergolalar', 'plastik-paletler', 'cop-konteynerleri', 'plastik-urunler'];
+const order = ['bahce-mobilyalari', 'cadirlar', 'pergolalar', 'plastik-paletler', 'plastik-urunler'];
 const illustrated = new Set(['bahce-mobilyalari', 'cadirlar', 'plastik-paletler', 'plastik-urunler', 'sandalye', 'masa', 'setler', 'sezlong', 'tabure']);
 
 export function shortcutIllustration(category: Category): Asset | undefined {

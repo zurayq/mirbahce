@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import {
   makeStockNullable,
   installCategoryPhotography,
+  consolidateWasteCategories,
   cleanKnownFixtures,
 } from './catalogue-migrations.mjs';
 nextEnv.loadEnvConfig(process.cwd(), true);
@@ -207,6 +208,7 @@ try {
     await cleanKnownFixtures(connection);
   const [audit] = await connection.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('catalogue-repository-audit-locales-2026')");
   if (audit.affectedRows) await applyCatalogueRelease(connection);
+  await consolidateWasteCategories(connection);
   await connection.commit();
   console.log(
     seed
