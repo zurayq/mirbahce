@@ -39,7 +39,7 @@ export function pageMetadata(
     index && eligible.length > 1
       ? Object.fromEntries([
           ...eligible.map((lang) => [lang, publicUrl('/' + lang + path)]),
-          ['x-default', publicUrl('/tr' + path)],
+          ['x-default', publicUrl('/' + (eligible.includes('tr') ? 'tr' : eligible[0]) + path)],
         ])
       : undefined;
   const cover = imageUrl(seo?.image || photo || site.seo.image);
@@ -129,10 +129,10 @@ export function categoryDescription(
   return (
     loc(description, locale) ||
     {
-      tr: name + ' kataloğunu inceleyin ve Mirbahçe’den teklif isteyin.',
+      tr: name + ' seçeneklerini, ürün özelliklerini ve renkleri Mirbahçe’de inceleyin.',
       ru: 'Каталог Mirbahçe: ' + name,
-      en: 'Browse ' + name + ' and request a quote from Mirbahçe.',
-      ar: 'تصفح ' + name + ' واطلب عرض سعر من ميربهتشه.',
+      en: 'Explore ' + name + ', product details and color options at Mirbahçe.',
+      ar: 'تصفح ' + name + ' وتعرّف على مواصفات المنتجات والألوان في ميربهتشه.',
     }[locale]
   );
 }

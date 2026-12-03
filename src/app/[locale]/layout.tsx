@@ -1,3 +1,4 @@
+import { productPhotos } from "@/lib/product-photos";
 import { notFound } from 'next/navigation';
 import { MobileContact } from '@/components/mobile-contact';
 import { StorefrontWhatsApp } from '@/components/floating-whatsapp';
@@ -26,11 +27,11 @@ export default async function PublicLayout({
     catalogue(),
     sales(),
   ]);
-  const cards = items.map(({ slug, categoryId, data }) => ({
-    slug, categoryId, placeholder: data.placeholder, name: data.name,
-    gallery: data.studio?.src ? [data.studio] : data.gallery.slice(0, 1),
-    lifestyle: data.lifestyle,
-  }));
+  const cards = items.map(({ slug, categoryId, data }) => {
+    const cover=productPhotos(data.gallery,data.studio,data.lifestyle);
+    return {slug,categoryId,placeholder:data.placeholder,name:data.name,
+      gallery:cover.all.slice(0,1),lifestyle:cover.studio?cover.lifestyle:undefined};
+  });
   const navigationCats = populatedCategories(cats, cards);
   if (!settings.languages.includes(locale)) notFound();
   return (

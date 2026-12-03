@@ -1,3 +1,4 @@
+import { productPhotos } from "@/lib/product-photos";
 import Link from "next/link";
 import { restockAvailable } from "@/lib/restock";
 import type { Metadata } from 'next';
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     loc(data.short, locale) || loc(data.description, locale),
     data.seo,
     translatedLocales(data.name, settings),
-    data.studio?.src || data.gallery[0]?.src,
+    productPhotos(data.gallery,data.studio,data.lifestyle).all[0]?.src,
   );
   if (data.placeholder) result.robots = { index: false, follow: true };
   return result;
@@ -99,23 +100,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
       id: item?.id || '',
       name: item ? loc(item.name, locale) : '',
       hex: item?.hex,
+      offerPrice: optionPrice?.final,
+      schemaAvailability: availabilityUri(status),
       gallery: (() => {
-        const studio = item?.gallery?.filter((image) => image.src);
-        const lifestyle = item ? item.lifestyle : data.lifestyle;
-        const photos = studio?.length
-          ? studio.filter((image) => image.src !== lifestyle?.src)
-          : [data.studio, ...data.gallery].filter(
-              (image): image is NonNullable<typeof data.studio> =>
-                Boolean(image?.src),
-            );
-        return [
-          ...new Map(
-            [...photos, ...(lifestyle?.src ? [lifestyle] : [])].map((photo) => [
-              photo.src,
-              photo,
-            ]),
-          ).values(),
-        ];
+        const cover=productPhotos(data.gallery,data.studio,data.lifestyle);
+        if (!item) return cover.all;
+        const variant=productPhotos(item.gallery ?? [],undefined,item.lifestyle);
+        if (variant.studio) return variant.all;
+        if (cover.studio) return productPhotos(
+          cover.all.filter(photo=>photo.src!==cover.lifestyle?.src),undefined,variant.lifestyle ?? cover.lifestyle,
+        ).all;
+        return variant.all.length ? variant.all : cover.all;
       })(),
       sku: item?.sku || data.sku,
       price: optionPrice
@@ -166,6 +161,43 @@ export default async function ProductPage({ params, searchParams }: Props) {
         }
       : null;
   const url = publicUrl(path);
+  const canShowOffer = settings.seo.index && data.seo.index && saleSettings.enabled &&
+    translatedLocales(data.name,settings).includes(locale);
+  const structuredOverall = {
+    '@context': 'https://schema.org',
+    name, url,
+    description: loc(data.short, locale) || loc(data.description, locale).slice(0,1000),
+    image: productPhotos(data.gallery,data.studio,data.lifestyle).all.map(asset=>imageUrl(asset.src)),
+    category: category ? loc(category.data.name, locale) : undefined,
+    additionalProperty: specs.map(spec=>({
+      '@type':'PropertyValue', name:loc(spec.label,locale), value:loc(spec.value,locale),
+    })),
+  };
+  const publishedColors = options.filter(option=>option.id && option.name && option.hex);
+  const variantsForSearch = publishedColors.map(option=>{
+    const target = url+'?variant='+encodeURIComponent(option.id);
+    return {
+      '@type':'Product',
+      name: name+' · '+option.name,
+      url: target, color: option.name,
+      sku: option.sku && option.sku !== data.sku ? option.sku : undefined,
+      image: option.gallery.slice(0,2).map(asset=>imageUrl(asset.src)),
+      offers: canShowOffer && option.offerPrice && option.schemaAvailability
+        ? {'@type':'Offer',url:target,price:option.offerPrice,priceCurrency:settings.currency,availability:option.schemaAvailability}
+        : undefined,
+    };
+  });
+  const structured:Record<string,unknown> = variantsForSearch.length > 1 ? {
+    ...structuredOverall,
+    '@type':'ProductGroup', productGroupID:product.id,
+    variesBy:['https://schema.org/color'], hasVariant:variantsForSearch,
+  } : {
+    ...structuredOverall,
+    '@type':'Product', sku:data.sku || undefined,
+    offers: canShowOffer && price && offerAvailability
+      ? {'@type':'Offer',url,price:price.final,priceCurrency:settings.currency,availability:availabilityUri(offerAvailability)}
+      : variantsForSearch.length === 1 ? variantsForSearch[0].offers : undefined,
+  };
   const related = items
     .filter(
       (item) =>
@@ -185,40 +217,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           { label: name, path },
         ]}
       />
-      {!data.placeholder && (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name,
-            description:
-              loc(data.short, locale) ||
-              loc(data.description, locale).slice(0, 1000),
-            image: [data.studio, ...data.gallery]
-              .flatMap((item) => (item?.src ? [item] : []))
-              .map((item) => imageUrl(item.src))
-              .filter(Boolean),
-            sku: data.sku || undefined,
-            url,
-            category: category ? loc(category.data.name, locale) : undefined,
-            additionalProperty: specs.map((item) => ({
-              '@type': 'PropertyValue',
-              name: loc(item.label, locale),
-              value: loc(item.value, locale),
-            })),
-            offers:
-              settings.seo.index && saleSettings.enabled && price && offerAvailability
-                ? {
-                    '@type': 'Offer',
-                    url,
-                    price: price.final,
-                    priceCurrency: settings.currency,
-                    availability: availabilityUri(offerAvailability),
-                  }
-                : undefined,
-          }}
-        />
-      )}
+      {!data.placeholder && <JsonLd data={structured} />}
       <VariantShowcase
         key={product.id + ':' + (query.variant ?? '')}
         locale={locale}

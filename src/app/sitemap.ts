@@ -20,7 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         languages.length > 1
           ? {
               languages: Object.fromEntries(
-                languages.map((lang) => [lang, publicUrl('/' + lang + path)]),
+                [...languages.map((lang) => [lang, publicUrl('/' + lang + path)]),
+                  ['x-default', publicUrl('/' + (languages.includes('tr') ? 'tr' : languages[0]) + path)]],
               ),
             }
           : undefined,

@@ -105,11 +105,9 @@ export function addBasket(item: BasketItem) {
 }
 export function BasketIcon({
   locale,
-  label,
   ordering = false,
 }: {
   locale: Locale;
-  label: string;
   ordering?: boolean;
 }) {
   const items = useBasket();
@@ -126,7 +124,7 @@ export function BasketIcon({
         type="button"
         className="icon-button basket-link"
         aria-label={title}
-        title={label}
+        title={title}
         onClick={() => drawer.open()}
       >
         <ShoppingBag size={20} strokeWidth={1.6} />
@@ -337,7 +335,7 @@ export function ProductActions({
     </div>
   );
 }
-export function QuickQuote({
+export function QuickAddToBag({
   item,
   locale,
 }: {
@@ -348,8 +346,8 @@ export function QuickQuote({
   return (
     <button
       type="button"
-      title={loc(copy.quote, locale)}
-      aria-label={loc(added ? copy.added : copy.quote, locale)}
+      title={saleText(locale, 'add')}
+      aria-label={saleText(locale, added ? 'added' : 'add')}
       className="quick-quote"
       onClick={() => setAdded(addBasket(item))}
     >

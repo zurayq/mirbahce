@@ -160,7 +160,7 @@ export function Header({ site, cats, cards, locale, ordering }: {
         <div className="nav-tools">
           <SearchDialog locale={locale} />
           <Language locale={locale} languages={site.languages} />
-          <BasketIcon locale={locale} label={loc(site.nav.quote, locale)} ordering={ordering} />
+          <BasketIcon locale={locale} ordering={ordering} />
         </div>
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { productPhotos } from "./product-photos";
 import {
   catalogue,
   campaigns,
@@ -27,6 +28,7 @@ export function toCard(
   stock: Inventory[] = [],
 ): Card {
   const price = publicPrice(product, settings, active, cats);
+  const cover = productPhotos(product.data.gallery,product.data.studio,product.data.lifestyle);
   const variants = product.data.variants.filter(item => item.published !== false);
   const soldOut = (variants.length ? variants : [undefined]).every(variant =>
     verifiedAvailability(stock.find(row => row.product_id === product.id && row.variant === (variant?.id || '')),
@@ -38,16 +40,15 @@ export function toCard(
     categoryId: product.categoryId,
     featured: product.featured,
     name: product.data.name,
-    gallery: product.data.studio?.src
-      ? [product.data.studio]
-      : product.data.gallery.slice(0, 1),
-    lifestyle: product.data.lifestyle?.src ? product.data.lifestyle : undefined,
+    gallery: cover.all.slice(0,1),
+    lifestyle: cover.studio ? cover.lifestyle : undefined,
     colours: product.data.variants.flatMap((item) => {
       if (item.published === false || !item.hex) return [];
       const inventory = stock.find(
         (row) => row.product_id === product.id && row.variant === item.id,
       );
       const selectedPrice = publicPrice(product, settings, active, cats, { variant: item });
+      const photo=productPhotos(item.gallery??[],undefined,item.lifestyle);
       return [
         {
           price: selectedPrice
@@ -60,8 +61,8 @@ export function toCard(
           id: item.id,
           hex: item.hex,
           name: loc(item.name, locale),
-          studio: item.gallery?.find((image) => image.src),
-          lifestyle: item.lifestyle?.src ? item.lifestyle : undefined,
+          studio: photo.studio,
+          lifestyle: photo.lifestyle,
           unavailable:
             verifiedAvailability(
               inventory,

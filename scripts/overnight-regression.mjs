@@ -58,7 +58,16 @@ try {
   await phone.locator('select[name=region]').count().then(async n=>{if(n)await phone.locator('select[name=region]').selectOption('Ankara');});
   await phone.locator('textarea[name=address]').fill('Preview street 10');
   await phone.getByRole('region',{name:'Delivery pin (optional)'}).waitFor();
-  await phone.getByRole('button',{name:'Use map center'}).click();
+  if (env.NEXT_PUBLIC_DELIVERY_SEARCH_URL) {
+    await phone.route(env.NEXT_PUBLIC_DELIVERY_SEARCH_URL+'**',route=>route.fulfill({json:{features:[
+      {geometry:{coordinates:[32.8597,39.9334]},properties:{name:'Preview Address Result',city:'Ankara'}},
+    ]}}));
+    await phone.getByRole('button',{name:'Find address on map'}).click();
+    await phone.getByRole('button',{name:'Preview Address Result, Ankara'}).click();
+    pass('Opt-in address lookup can set a matching pin',await phone.getByRole('button',{name:'Remove pin'}).isVisible());
+  } else {
+    await phone.getByRole('button',{name:'Use map center'}).click();
+  }
   pass('Delivery map can set and display a pin',await phone.getByRole('button',{name:'Remove pin'}).isVisible());
   await phone.screenshot({path:dir+'/mirbahce-checkout-pin-test.png'});
   await data(await admin.post('/api/admin/login',{data:{email:env.MIRBAHCE_TEST_EMAIL,password:env.MIRBAHCE_TEST_PASSWORD}}),200);
@@ -88,6 +97,15 @@ try {
   pass('Inventory search and advanced bulk tools stay separate',await adminPage.getByRole('textbox',{name:'Ürün, kod veya renk ara'}).isVisible()&&await adminPage.locator('.studio-bulk-tools:not([open])').count()===1);
   await adminPage.screenshot({path:dir+'/mirbahce-stock-mobile.png'});
   pass('Staging robots excludes indexing',(await (await guest.get('/robots.txt')).text()).includes('Disallow: /'));
+  const seoPage=await browser.newPage();
+  await seoPage.goto(origin+'/en/urun/zara-chair',{waitUntil:'domcontentloaded'});
+  await seoPage.waitForFunction(()=>Array.from(document.querySelectorAll('script[type="application/ld+json"]')).some(el=>el.textContent?.includes('ProductGroup')));
+  const ld=(await seoPage.locator('script[type="application/ld+json"]').allTextContents()).map(JSON.parse);
+  const group=ld.find(row=>row['@type']==='ProductGroup');
+  pass('Product variants have canonical group markup and distinct URLs',
+    group?.hasVariant?.length>=2 && new Set(group.hasVariant.map(item=>item.url)).size===group.hasVariant.length && group.url===origin+'/en/urun/zara-chair');
+  pass('Demo prices are not emitted as structured offers',group.hasVariant.every(item=>!item.offers));
+  await seoPage.close();
   const [[sale]]=await db.query('SELECT data FROM commerce_settings WHERE id=1');
   const saleConfig=typeof sale.data==='string'?JSON.parse(sale.data):sale.data;
   await data(await admin.post('/api/admin/commerce',{data:{kind:'settings',value:{...saleConfig,emails:true}}}),200);
@@ -131,6 +149,33 @@ try {
     if(confirmed!==2)await new Promise(r=>setTimeout(r,250));
   }
   pass('Customer and shop received order confirmations in the test SMTP sink',confirmed===2);
+  const buyer=await browser.newPage({viewport:{width:430,height:920},isMobile:true,hasTouch:true});
+  await buyer.goto(origin+tent,{waitUntil:'networkidle'});
+  await buyer.getByRole('button',{name:/add to bag/i}).click();
+  await buyer.evaluate(()=>{
+    const basket=JSON.parse(localStorage.getItem('mirbahce:quote:v1')||'[]');
+    if(basket.length!==1)throw new Error('QA basket must contain one real preview product');
+    basket.push({...basket[0],id:'preview-quote-only',slug:'preview-quote-only',name:'Quote only QA entry',priceLabel:'',originalPriceLabel:''});
+    localStorage.setItem('mirbahce:quote:v1',JSON.stringify(basket));
+  });
+  await buyer.reload({waitUntil:'networkidle'});
+  await buyer.getByRole('button',{name:'Shopping bag'}).click();
+  await buyer.getByRole('link',{name:'Checkout',exact:true}).click();
+  pass('A quote-only item does not block priced checkout',!(await buyer.locator('.order-items').innerText()).includes('Quote only QA entry'));
+  await buyer.locator('input[name=name]').fill('Browser Tester');
+  await buyer.locator('input[name=phone]').fill('5555555555');
+  await buyer.locator('input[name=email]').fill('browser@example.invalid');
+  await buyer.getByRole('button',{name:'Review totals'}).click();
+  await buyer.getByRole('checkbox').check();
+  await Promise.all([buyer.waitForURL('**/en/siparis/**'),buyer.getByRole('button',{name:'Place order'}).click()]);
+  pass('Browser buyer completes checkout and reaches confirmation',buyer.url().includes('/en/siparis/'));
+  pass('Completing checkout leaves quote-only basket items intact',await buyer.evaluate(()=>{
+    const basket=JSON.parse(localStorage.getItem('mirbahce:quote:v1')||'[]');
+    return basket.length===1 && basket[0].id==='preview-quote-only';
+  }));
+  const browserOrder=new URL(buyer.url()).pathname.split('/')[3];
+  await data(await admin.post('/api/admin/commerce',{data:{kind:'order',id:browserOrder,status:'cancelled',paid:false,notes:''}}),200);
+  await buyer.close();
   console.log('OVERNIGHT REGRESSION PASSED');
 } finally {
   await browser?.close();

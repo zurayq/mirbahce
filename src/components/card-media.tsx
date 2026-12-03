@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Picture } from './pictures';
-import { QuickQuote } from './basket';
+import { QuickAddToBag } from './basket';
 import type { Card } from './showroom';
 import { copy } from '@/lib/copy';
 import { loc, type Asset, type Locale } from '@/lib/model';
@@ -83,7 +83,7 @@ export function CardMedia({
           <small>{loc(copy.placeholder, locale)}</small>
         ) : (
           !card.variants && !soldOut && Boolean(price) && (
-            <QuickQuote
+            <QuickAddToBag
               item={{
                 id: card.id,
                 slug: card.slug,
