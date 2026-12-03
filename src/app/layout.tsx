@@ -11,7 +11,13 @@ import '@/components/floating-whatsapp.css';
 import '@/components/ordering.css';
 export const metadata: Metadata = {
   title: 'Mirbahçe',
-  icons: { icon: '/seed/logo.webp' },
+  icons: {
+    icon: [
+      { url: '/seed/mirbahce-mark-32-v1.png', type: 'image/png', sizes: '32x32' },
+      { url: '/seed/mirbahce-mark-192-v1.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [{ url: '/seed/mirbahce-mark-192-v1.png', sizes: '192x192' }],
+  },
 };
 export default async function RootLayout({
   children,

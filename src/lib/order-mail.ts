@@ -189,7 +189,7 @@ export async function buildOrderMessage({
   const end = locale === 'ar' ? 'left' : 'right';
   const font = 'font-family:Arial,Helvetica,sans-serif;';
   const logoMarkup = logoSrc
-    ? '<img src="' + logoSrc + '" width="198" height="40" alt="Mirbahçe" style="display:block;border:0;width:198px;max-width:100%;height:auto;">'
+    ? '<img src="' + logoSrc + '" width="230" height="48" alt="Mirbahçe" style="display:block;border:0;width:230px;max-width:100%;height:auto;">'
     : '<strong style="letter-spacing:2px;color:#223d32;">MIRBAHÇE</strong>';
   const lineRows = lines.map(line => '<tr><td style="padding:15px 0;border-bottom:1px solid #e9ece8;text-align:' + start +
     ';word-break:break-word;"><strong style="color:#17332a;font-size:15px;line-height:22px;">' + escape(line.name) +

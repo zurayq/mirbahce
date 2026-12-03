@@ -14,6 +14,7 @@ import {
   type RedirectRule,
 } from './model';
 import { appOrigin } from './security';
+import { siteDefaults } from './defaults';
 
 type CategoryDb = {
   id: string;
@@ -65,7 +66,10 @@ export const site = cache(async (cx?: PoolConnection) => {
     cx,
   );
   if (!row) throw new Error('Run npm run db:init first');
-  return json<Site>(row.data);
+  const settings = json<Site>(row.data);
+  return !settings.logo?.src || settings.logo.src === '/seed/logo.webp'
+    ? { ...settings, logo: siteDefaults.logo }
+    : settings;
 });
 export const publicSite = cache(async (): Promise<PublicSite> => {
   const settings = { ...(await site()) };

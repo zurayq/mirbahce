@@ -95,7 +95,7 @@ function Logo({ site, locale }: { site: PublicSite; locale: Locale }) {
     <Link className="brand" href={'/' + locale} aria-label={site.name}>
       {site.logo.src && site.logo.src !== '/seed/logo.webp' ? (
         <span className="brand-image">
-          <Picture image={site.logo} locale={locale} sizes="164px" decorative />
+          <Picture image={site.logo} locale={locale} sizes="(max-width:780px) 180px, 215px" decorative />
         </span>
       ) : (
         <span className="brand-wordmark">{site.name}</span>
