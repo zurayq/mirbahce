@@ -169,7 +169,7 @@ export function Checkout({
               {text('address')}
               <textarea name="address" autoComplete="street-address" required minLength={8} maxLength={600} value={address} onChange={event=>{setAddress(event.target.value);setPin(null);}} />
             </label>
-            {address.trim().length > 0 && <CheckoutMap locale={locale} pin={pin} onPick={setPin} />}
+            {address.trim().length > 0 && <CheckoutMap locale={locale} pin={pin} onPick={setPin} address={address} region={region} />}
           </>
         )}
         <div className="two-fields">

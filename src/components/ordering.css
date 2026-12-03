@@ -121,3 +121,9 @@
 .product-detail .gallery-stage { border-radius:22px; overflow:hidden; }
 .product-detail .gallery-thumbs button { border-radius:10px; overflow:hidden; }
 .product-detail .gallery-thumbs button:disabled { opacity:.4; cursor:not-allowed; }
+
+.checkout-address-search { display:flex; align-items:baseline; gap:.65rem; flex-wrap:wrap; }
+.checkout-address-search small { color:var(--muted); }
+.checkout-address-search :is(ul,p) { width:100%; margin:.1rem 0; }
+.checkout-address-search ul { list-style:none; padding:0; display:grid; gap:.3rem; }
+.checkout-address-search li button { text-align:start; }
