@@ -317,7 +317,7 @@ try {
   await page.goto('/tr/urun/' + slug + '?variant=green');
   await page
     .locator('.product-info .availability')
-    .getByText('Stokta yok', { exact: true })
+    .getByText('Tükendi', { exact: true })
     .waitFor();
   await body(await stock(null, false, 0), 200);
   const pickup = { ...selection, method: 'pickup', region: '', items: [{ id: product, variant: 'green', quantity: 1 }] };
@@ -338,7 +338,7 @@ try {
     '',
   );
   console.log(
-    'Commerce smoke passed: manual unavailability with tracking off, decimal wholesale, delivery and pickup, stale totals, idempotent submit, competing approvals, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
+    'Commerce smoke passed: manual unavailability with tracking off, decimal wholesale, delivery and pickup, stale totals, idempotent submit, checkout stock reservation, cancellation/restock, secure tracking, bag/checkout, four responsive locales.',
   );
 } finally {
   await browser?.close();
