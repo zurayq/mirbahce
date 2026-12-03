@@ -28,6 +28,9 @@
 .mb-mega-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .mb-mega-pictures > a { display: block; position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--ivory); }
 .mb-mega-pictures img { object-fit: cover; }
+.mb-mega-pictures > a[data-cutout] { aspect-ratio: auto; height: clamp(242px, 22vw, 324px); background: transparent; }
+.mb-mega-pictures > a[data-cutout] img { object-fit: contain; }
+.mb-mega-pictures > a[data-cutout]:only-child { grid-column: 1 / -1; }
 .mb-mobile-group { border-block-end: 1px solid var(--line); }
 .mb-mobile-group summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; cursor: pointer; list-style: none; gap: 8px; }
 .mb-mobile-group a { display: block; padding: 11px 0; margin-inline-start: 16px; font-size: .97rem; }

@@ -10,7 +10,7 @@ import { type Asset, type Locale } from '@/lib/model';
 import type { Card } from './showroom';
 
 type Item = { label: string; href: string };
-type Menu = Item & { links: Item[]; pictures: { href: string; image: Asset; label: string }[] };
+type Menu = Item & { links: Item[]; pictures: { href: string; image: Asset; label: string; cutout?: boolean }[] };
 
 export function MegaNavigation({ menus, locale, label, contact }: { menus: Menu[]; locale: Locale; label: string; contact: Item }) {
   const [open, setOpen] = useState(-1);
@@ -63,8 +63,8 @@ export function MegaNavigation({ menus, locale, label, contact }: { menus: Menu[
                 <Link className="text-link" href={menu.href} onClick={() => setOpen(-1)}>{homeLabels[locale].viewCategory}<ArrowRight size={16} className="directional" /></Link>
               </div>
               <div className="mb-mega-pictures">
-                {menu.pictures.map(({ href, image, label }) => (
-                  <Link key={href} href={href} aria-label={label} onClick={() => setOpen(-1)}>
+                {menu.pictures.map(({ href, image, label, cutout }) => (
+                  <Link key={href} href={href} aria-label={label} data-cutout={cutout || undefined} onClick={() => setOpen(-1)}>
                     <Picture image={image} locale={locale} decorative sizes="(min-width: 1500px) 420px, 29vw" />
                   </Link>
                 ))}

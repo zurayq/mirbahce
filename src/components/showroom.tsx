@@ -110,22 +110,35 @@ export function Header({ site, cats, cards, locale, ordering }: {
   const populated = populatedCategories(cats, cards);
   const wasteCollection = populated.find(cat => cat.slug === 'cop-konteynerleri');
   const wasteCards = wasteCollection ? categoryCards(wasteCollection, populated, cards)
-    .filter(card => card.lifestyle?.src || card.gallery[0]?.src) : [];
+    .filter(card => card.gallery[0]?.src) : [];
   const plasticBin = wasteCards.find(card => card.slug === 'ck-500-240-litre-tekerlekli-cop-konteyneri') ?? wasteCards[0];
-  const toMenuPhoto = (card: NavigationCard) => ({
+  const toMenuPhoto = (card: NavigationCard, cutout = false) => ({
     href: base + '/urun/' + card.slug,
     label: loc(card.name, locale),
-    image: card.lifestyle?.src ? card.lifestyle : card.gallery[0],
+    image: !cutout && card.lifestyle?.src ? card.lifestyle : card.gallery[0],
+    cutout,
   });
   const menus = primaryCategories(populated).map(cat => {
     const products = categoryCards(cat, populated, cards).filter(card => card.lifestyle?.src || card.gallery[0]?.src);
     const configured = cat.data.navImage?.src && !cat.data.navImage.src.startsWith('/seed/') ? {
       href: base + '/kategori/' + cat.slug, image: cat.data.navImage, label: loc(cat.data.name, locale),
     } : undefined;
-    // Keep the catalogue tile, category name and product assignments intact.
-    const leadPhoto = configured ?? (cat.slug === 'plastik-urunler' && plasticBin ? toMenuPhoto(plasticBin) : undefined);
-    const photographs = [leadPhoto, ...products.map(toMenuPhoto)]
-      .filter(photo => photo !== undefined).slice(0, 2);
+    // These two menus show complete silhouettes, with no catalogue changes.
+    const plasticPhotos = [
+      plasticBin ? toMenuPhoto(plasticBin, true) : undefined,
+      {
+        href: base + '/kategori/' + cat.slug,
+        label: loc(cat.data.name, locale),
+        image: { src: '/assets/categories/beige-crate.webp', alt: cat.data.name },
+        cutout: true,
+      },
+    ];
+    const photographs = (cat.slug === 'plastik-urunler'
+      ? plasticPhotos
+      : cat.slug === 'cop-konteynerleri'
+        ? wasteCards.map(card => toMenuPhoto(card, true))
+        : [configured, ...products.map(card => toMenuPhoto(card))]
+    ).filter(photo => photo !== undefined).slice(0, 2);
     const descendants = populated.filter(child => {
       let current = child;
       for (let i = 0; current.parentId && i < populated.length; i++) {
