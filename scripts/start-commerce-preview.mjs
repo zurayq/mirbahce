@@ -62,7 +62,7 @@ await run('scripts/init-db.mjs');
 const db = await mysql.createConnection({ ...connectionOptions, database: dbName });
 try {
   const [[products]] = await db.query('SELECT COUNT(*) AS total FROM products');
-  if (Number(products.total) === 0) await run('scripts/seed-preview.mjs', ['--disposable']);
+  await run('scripts/seed-preview.mjs', ['--disposable', ...(Number(products.total) ? ['--refresh-defaults'] : [])]);
   const [[admins]] = await db.query('SELECT COUNT(*) AS total FROM admins');
   const adminEmail = 'preview@example.invalid';
   // This credential is generated only for the separate preview database.

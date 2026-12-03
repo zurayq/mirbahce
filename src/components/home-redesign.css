@@ -75,7 +75,7 @@
 .mb-footer .mb-footer-brand .brand { font-size: inherit; justify-self: start; }
 .mb-footer .brand:has(.brand-image) { max-width: 100%; }
 .mb-footer .brand-image { width: min(218px, 62vw); height: 56px; max-width: 100%; }
-.mb-footer .brand-image img { background: #f9f8f2; padding: 8px 10px; border-radius: 8px; }
+.mb-footer .brand-image img { background: transparent; padding: 0; border-radius: 0; }
 .mb-footer-brand p { margin: 0; max-width: 32ch; }
 .mb-footer-social { display: flex; flex-wrap: wrap; gap: 5px 15px; }
 .mb-footer-contact .contacts { gap: 8px; overflow-wrap: anywhere; }

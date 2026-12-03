@@ -47,6 +47,8 @@ if (origin && process.env.MIRBAHCE_TEST_CHROME) {
       const footer = page.locator('footer .brand img');
       await footer.scrollIntoViewIfNeeded();
       await footer.evaluate(node => node.decode());
+      assert.equal(await footer.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)');
+      assert.equal(await footer.evaluate(node => getComputedStyle(node).padding), '0px');
       if (process.env.MIRBAHCE_TEST_ARTIFACTS && width === 1440) {
         await page.locator('footer').screenshot({ path: process.env.MIRBAHCE_TEST_ARTIFACTS + '/mirbahce-logo-footer.png' });
       }
