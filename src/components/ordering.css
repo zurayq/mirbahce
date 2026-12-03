@@ -167,3 +167,7 @@
   .product-purchase-row:has(.quantity) > .button { min-width:0; text-align:center; }
   .product-purchase-row:has(.button-dark) > .product-wa-order { grid-column:1/-1; }
 }
+
+.comparison thead a { display:grid; gap:.5rem; justify-items:start; }
+.comparison-photo { display:block; position:relative; width:clamp(8rem,16vw,11.25rem); aspect-ratio:1; overflow:hidden; border-radius:12px; background:var(--paper); }
+.comparison-photo img { object-fit:contain; }

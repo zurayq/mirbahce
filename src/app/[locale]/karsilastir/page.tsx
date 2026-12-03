@@ -35,7 +35,9 @@ export default async function Comparison({ params, searchParams }: Props) {
       <table className="document-table comparison">
         <thead><tr><th scope="col">{words.item}</th>{chosen.map(item => <th scope="col" key={item.id}>
           <Link href={url + item.slug}>
-            <Picture image={productPhotos(item.data.gallery, item.data.studio, item.data.lifestyle).all[0]} locale={locale} sizes="240px" />
+            <span className="comparison-photo">
+              <Picture image={productPhotos(item.data.gallery, item.data.studio, item.data.lifestyle).all[0]} locale={locale} sizes="(max-width: 600px) 34vw, 180px" decorative />
+            </span>
             {loc(item.data.name, locale)}
           </Link>
         </th>)}</tr></thead>
