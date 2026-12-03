@@ -11922,5 +11922,491 @@
       "placeholder": false
     },
     "category": "bahce-mobilyalari"
+  },
+  {
+    "id": "262ab189-81d9-5dd7-8fc6-695725217b08",
+    "slug": "ck-4283-40-litre-pedalli-cop-kovasi",
+    "category": "pedalli-cop-kovalari",
+    "status": "published",
+    "featured": 0,
+    "price": null,
+    "discount_price": null,
+    "price_visible": 0,
+    "data": {
+      "name": {
+        "tr": "40 L Pedallı Çöp Kovası",
+        "en": "40 L Pedal Bin",
+        "ar": "سلة نفايات بدواسة 40 لترًا",
+        "ru": "Контейнер для мусора с педалью 40 л"
+      },
+      "description": {
+        "tr": "Gri gövdeli, kapaklı 40 L çöp kovası. Alt kısımdaki ayak pedalı, kapağı elle dokunmadan açmayı sağlar.",
+        "en": "A 40 L bin with a gray body and a lid that opens using the foot pedal.",
+        "ar": "سلة نفايات رمادية سعة 40 لترًا بغطاء يفتح بدواسة قدم.",
+        "ru": "Серый контейнер для мусора объёмом 40 л с крышкой, которая открывается педалью."
+      },
+      "short": {
+        "tr": "Gri gövdeli, kapaklı 40 L çöp kovası. Alt kısımdaki ayak pedalı, kapağı elle dokunmadan açmayı sağlar.",
+        "en": "A 40 L bin with a gray body and a lid that opens using the foot pedal.",
+        "ar": "سلة نفايات رمادية سعة 40 لترًا بغطاء يفتح بدواسة قدم.",
+        "ru": "Серый контейнер для мусора объёмом 40 л с крышкой, которая открывается педалью."
+      },
+      "sku": "ÇK-4283",
+      "studio": {
+        "src": "/assets/catalogue-staging/ck-4283-40-litre-pedalli-cop-kovasi/gray/studio.webp",
+        "alt": {
+          "tr": "40 L Pedallı Çöp Kovası",
+          "en": "40 L Pedal Bin",
+          "ar": "سلة نفايات بدواسة 40 لترًا",
+          "ru": "Контейнер для мусора с педалью 40 л"
+        }
+      },
+      "lifestyle": {
+        "src": "/assets/catalogue-staging/ck-4283-40-litre-pedalli-cop-kovasi/gray/lifestyle.webp",
+        "alt": {
+          "tr": "40 L Pedallı Çöp Kovası",
+          "en": "40 L Pedal Bin",
+          "ar": "سلة نفايات بدواسة 40 لترًا",
+          "ru": "Контейнер для мусора с педалью 40 л"
+        }
+      },
+      "gallery": [
+        {
+          "src": "/assets/catalogue-staging/ck-4283-40-litre-pedalli-cop-kovasi/gray/studio.webp",
+          "alt": {
+            "tr": "40 L Pedallı Çöp Kovası",
+            "en": "40 L Pedal Bin",
+            "ar": "سلة نفايات بدواسة 40 لترًا",
+            "ru": "Контейнер для мусора с педалью 40 л"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "id": "gray",
+          "name": {
+            "tr": "Gri",
+            "en": "Gray",
+            "ar": "رمادي",
+            "ru": "Серый"
+          },
+          "color": {
+            "tr": "Gri",
+            "en": "Gray",
+            "ar": "رمادي",
+            "ru": "Серый"
+          },
+          "hex": "#9E9EAF",
+          "sourceFilename": "https://mirbahce.com.tr/wp-content/uploads/2026/06/ck-4283.png",
+          "gallery": [
+            {
+              "src": "/assets/catalogue-staging/ck-4283-40-litre-pedalli-cop-kovasi/gray/studio.webp",
+              "alt": {
+                "tr": "40 L Pedallı Çöp Kovası",
+                "en": "40 L Pedal Bin",
+                "ar": "سلة نفايات بدواسة 40 لترًا",
+                "ru": "Контейнер для мусора с педалью 40 л"
+              }
+            }
+          ],
+          "lifestyle": {
+            "src": "/assets/catalogue-staging/ck-4283-40-litre-pedalli-cop-kovasi/gray/lifestyle.webp",
+            "alt": {
+              "tr": "40 L Pedallı Çöp Kovası",
+              "en": "40 L Pedal Bin",
+              "ar": "سلة نفايات بدواسة 40 لترًا",
+              "ru": "Контейнер для мусора с педалью 40 л"
+            }
+          }
+        }
+      ],
+      "specs": [
+        {
+          "label": {
+            "tr": "Ürün ölçüleri",
+            "en": "Product dimensions",
+            "ar": "أبعاد المنتج",
+            "ru": "Размеры товара"
+          },
+          "value": {
+            "tr": "300 × 430 × 550 mm",
+            "en": "300 × 430 × 550 mm",
+            "ar": "300 × 430 × 550 مم",
+            "ru": "300 × 430 × 550 мм"
+          }
+        },
+        {
+          "label": {
+            "tr": "Hacim",
+            "en": "Capacity",
+            "ar": "السعة",
+            "ru": "Объём"
+          },
+          "value": {
+            "tr": "40 L",
+            "en": "40 L",
+            "ar": "40 لتر",
+            "ru": "40 л"
+          }
+        },
+        {
+          "label": {
+            "tr": "Malzeme",
+            "en": "Material",
+            "ar": "المادة",
+            "ru": "Материал"
+          },
+          "value": {
+            "tr": "Plastik (HDPE)",
+            "en": "Plastic (HDPE)",
+            "ar": "بلاستيك (HDPE)",
+            "ru": "Пластик (HDPE)"
+          }
+        }
+      ],
+      "availability": "",
+      "placeholder": false,
+      "seo": {
+        "title": {
+          "tr": "40 L Pedallı Çöp Kovası",
+          "en": "40 L Pedal Bin",
+          "ar": "سلة نفايات بدواسة 40 لترًا",
+          "ru": "Контейнер для мусора с педалью 40 л"
+        },
+        "description": {
+          "tr": "Gri gövdeli, kapaklı 40 L çöp kovası. Alt kısımdaki ayak pedalı, kapağı elle dokunmadan açmayı sağlar.",
+          "en": "A 40 L bin with a gray body and a lid that opens using the foot pedal.",
+          "ar": "سلة نفايات رمادية سعة 40 لترًا بغطاء يفتح بدواسة قدم.",
+          "ru": "Серый контейнер для мусора объёмом 40 л с крышкой, которая открывается педалью."
+        },
+        "image": "",
+        "canonical": "",
+        "index": true
+      }
+    }
+  },
+  {
+    "id": "209847fc-77f9-5c06-9151-8bbc21f8585c",
+    "slug": "ck-500-240-litre-tekerlekli-cop-konteyneri",
+    "category": "tekerlekli-konteynerler",
+    "status": "published",
+    "featured": 0,
+    "price": null,
+    "discount_price": null,
+    "price_visible": 0,
+    "data": {
+      "name": {
+        "tr": "240 L Tekerlekli Çöp Konteyneri",
+        "en": "240 L Wheeled Waste Bin",
+        "ar": "حاوية نفايات بعجلتين 240 لترًا",
+        "ru": "Контейнер для отходов на колёсах 240 л"
+      },
+      "description": {
+        "tr": "Yeşil, kapaklı 240 L dış mekân çöp konteyneri. İki tekerlekli yapısı konteynerin taşınmasını kolaylaştırır.",
+        "en": "A green 240 L outdoor waste bin with a hinged lid and two wheels for moving it.",
+        "ar": "حاوية نفايات خضراء للاستخدام الخارجي سعة 240 لترًا، بغطاء مفصلي وعجلتين للنقل.",
+        "ru": "Зелёный уличный контейнер для отходов объёмом 240 л с откидной крышкой и двумя колёсами."
+      },
+      "short": {
+        "tr": "Yeşil, kapaklı 240 L dış mekân çöp konteyneri. İki tekerlekli yapısı konteynerin taşınmasını kolaylaştırır.",
+        "en": "A green 240 L outdoor waste bin with a hinged lid and two wheels for moving it.",
+        "ar": "حاوية نفايات خضراء للاستخدام الخارجي سعة 240 لترًا، بغطاء مفصلي وعجلتين للنقل.",
+        "ru": "Зелёный уличный контейнер для отходов объёмом 240 л с откидной крышкой и двумя колёсами."
+      },
+      "sku": "ÇK-500",
+      "studio": {
+        "src": "/assets/catalogue-staging/ck-500-240-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+        "alt": {
+          "tr": "240 L Tekerlekli Çöp Konteyneri",
+          "en": "240 L Wheeled Waste Bin",
+          "ar": "حاوية نفايات بعجلتين 240 لترًا",
+          "ru": "Контейнер для отходов на колёсах 240 л"
+        }
+      },
+      "lifestyle": {
+        "src": "/assets/catalogue-staging/ck-500-240-litre-tekerlekli-cop-konteyneri/green/lifestyle.webp",
+        "alt": {
+          "tr": "240 L Tekerlekli Çöp Konteyneri",
+          "en": "240 L Wheeled Waste Bin",
+          "ar": "حاوية نفايات بعجلتين 240 لترًا",
+          "ru": "Контейнер для отходов на колёсах 240 л"
+        }
+      },
+      "gallery": [
+        {
+          "src": "/assets/catalogue-staging/ck-500-240-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+          "alt": {
+            "tr": "240 L Tekerlekli Çöp Konteyneri",
+            "en": "240 L Wheeled Waste Bin",
+            "ar": "حاوية نفايات بعجلتين 240 لترًا",
+            "ru": "Контейнер для отходов на колёсах 240 л"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "id": "green",
+          "name": {
+            "tr": "Yeşil",
+            "en": "Green",
+            "ar": "أخضر",
+            "ru": "Зелёный"
+          },
+          "color": {
+            "tr": "Yeşil",
+            "en": "Green",
+            "ar": "أخضر",
+            "ru": "Зелёный"
+          },
+          "hex": "#497B60",
+          "sourceFilename": "https://mirbahce.com.tr/wp-content/uploads/2026/06/ck-500.png",
+          "gallery": [
+            {
+              "src": "/assets/catalogue-staging/ck-500-240-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+              "alt": {
+                "tr": "240 L Tekerlekli Çöp Konteyneri",
+                "en": "240 L Wheeled Waste Bin",
+                "ar": "حاوية نفايات بعجلتين 240 لترًا",
+                "ru": "Контейнер для отходов на колёсах 240 л"
+              }
+            }
+          ],
+          "lifestyle": {
+            "src": "/assets/catalogue-staging/ck-500-240-litre-tekerlekli-cop-konteyneri/green/lifestyle.webp",
+            "alt": {
+              "tr": "240 L Tekerlekli Çöp Konteyneri",
+              "en": "240 L Wheeled Waste Bin",
+              "ar": "حاوية نفايات بعجلتين 240 لترًا",
+              "ru": "Контейнер для отходов на колёсах 240 л"
+            }
+          }
+        }
+      ],
+      "specs": [
+        {
+          "label": {
+            "tr": "Ürün ölçüleri",
+            "en": "Product dimensions",
+            "ar": "أبعاد المنتج",
+            "ru": "Размеры товара"
+          },
+          "value": {
+            "tr": "585 × 730 × 1100 mm",
+            "en": "585 × 730 × 1100 mm",
+            "ar": "585 × 730 × 1100 مم",
+            "ru": "585 × 730 × 1100 мм"
+          }
+        },
+        {
+          "label": {
+            "tr": "Hacim",
+            "en": "Capacity",
+            "ar": "السعة",
+            "ru": "Объём"
+          },
+          "value": {
+            "tr": "240 L",
+            "en": "240 L",
+            "ar": "240 لتر",
+            "ru": "240 л"
+          }
+        },
+        {
+          "label": {
+            "tr": "Malzeme",
+            "en": "Material",
+            "ar": "المادة",
+            "ru": "Материал"
+          },
+          "value": {
+            "tr": "Plastik (HDPE)",
+            "en": "Plastic (HDPE)",
+            "ar": "بلاستيك (HDPE)",
+            "ru": "Пластик (HDPE)"
+          }
+        }
+      ],
+      "availability": "",
+      "placeholder": false,
+      "seo": {
+        "title": {
+          "tr": "240 L Tekerlekli Çöp Konteyneri",
+          "en": "240 L Wheeled Waste Bin",
+          "ar": "حاوية نفايات بعجلتين 240 لترًا",
+          "ru": "Контейнер для отходов на колёсах 240 л"
+        },
+        "description": {
+          "tr": "Yeşil, kapaklı 240 L dış mekân çöp konteyneri. İki tekerlekli yapısı konteynerin taşınmasını kolaylaştırır.",
+          "en": "A green 240 L outdoor waste bin with a hinged lid and two wheels for moving it.",
+          "ar": "حاوية نفايات خضراء للاستخدام الخارجي سعة 240 لترًا، بغطاء مفصلي وعجلتين للنقل.",
+          "ru": "Зелёный уличный контейнер для отходов объёмом 240 л с откидной крышкой и двумя колёсами."
+        },
+        "image": "",
+        "canonical": "",
+        "index": true
+      }
+    }
+  },
+  {
+    "id": "8ca4b48e-765b-54e7-8422-23da07f7af26",
+    "slug": "ck-1100-1100-litre-tekerlekli-cop-konteyneri",
+    "category": "tekerlekli-konteynerler",
+    "status": "published",
+    "featured": 0,
+    "price": null,
+    "discount_price": null,
+    "price_visible": 0,
+    "data": {
+      "name": {
+        "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+        "en": "1100 L Four Wheel Waste Container",
+        "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+        "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+      },
+      "description": {
+        "tr": "Site ve işletmelerin ortak atık alanları için 1100 L kapaklı konteyner. Geniş yeşil gövdesi dört tekerlek üzerinde taşınır.",
+        "en": "A lidded 1100 L container for shared residential and commercial waste areas. The wide green body moves on four wheels.",
+        "ar": "حاوية نفايات مغطاة سعة 1100 لتر للمناطق المشتركة في المجمعات السكنية والمنشآت، بهيكل أخضر عريض وأربع عجلات.",
+        "ru": "Контейнер с крышкой объёмом 1100 л для общих зон сбора отходов жилых комплексов и предприятий. Широкий зелёный корпус установлен на четырёх колёсах."
+      },
+      "short": {
+        "tr": "Site ve işletmelerin ortak atık alanları için 1100 L kapaklı konteyner. Geniş yeşil gövdesi dört tekerlek üzerinde taşınır.",
+        "en": "A lidded 1100 L container for shared residential and commercial waste areas. The wide green body moves on four wheels.",
+        "ar": "حاوية نفايات مغطاة سعة 1100 لتر للمناطق المشتركة في المجمعات السكنية والمنشآت، بهيكل أخضر عريض وأربع عجلات.",
+        "ru": "Контейнер с крышкой объёмом 1100 л для общих зон сбора отходов жилых комплексов и предприятий. Широкий зелёный корпус установлен на четырёх колёсах."
+      },
+      "sku": "ÇK-1100",
+      "studio": {
+        "src": "/assets/catalogue-staging/ck-1100-1100-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+        "alt": {
+          "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+          "en": "1100 L Four Wheel Waste Container",
+          "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+          "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+        }
+      },
+      "lifestyle": {
+        "src": "/assets/catalogue-staging/ck-1100-1100-litre-tekerlekli-cop-konteyneri/green/lifestyle.webp",
+        "alt": {
+          "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+          "en": "1100 L Four Wheel Waste Container",
+          "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+          "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+        }
+      },
+      "gallery": [
+        {
+          "src": "/assets/catalogue-staging/ck-1100-1100-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+          "alt": {
+            "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+            "en": "1100 L Four Wheel Waste Container",
+            "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+            "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "id": "green",
+          "name": {
+            "tr": "Yeşil",
+            "en": "Green",
+            "ar": "أخضر",
+            "ru": "Зелёный"
+          },
+          "color": {
+            "tr": "Yeşil",
+            "en": "Green",
+            "ar": "أخضر",
+            "ru": "Зелёный"
+          },
+          "hex": "#50785E",
+          "sourceFilename": "https://mirbahce.com.tr/wp-content/uploads/2026/06/ck-1100.png",
+          "gallery": [
+            {
+              "src": "/assets/catalogue-staging/ck-1100-1100-litre-tekerlekli-cop-konteyneri/green/studio.webp",
+              "alt": {
+                "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+                "en": "1100 L Four Wheel Waste Container",
+                "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+                "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+              }
+            }
+          ],
+          "lifestyle": {
+            "src": "/assets/catalogue-staging/ck-1100-1100-litre-tekerlekli-cop-konteyneri/green/lifestyle.webp",
+            "alt": {
+              "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+              "en": "1100 L Four Wheel Waste Container",
+              "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+              "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+            }
+          }
+        }
+      ],
+      "specs": [
+        {
+          "label": {
+            "tr": "Ürün ölçüleri",
+            "en": "Product dimensions",
+            "ar": "أبعاد المنتج",
+            "ru": "Размеры товара"
+          },
+          "value": {
+            "tr": "1360 × 1080 × 1350 mm",
+            "en": "1360 × 1080 × 1350 mm",
+            "ar": "1360 × 1080 × 1350 مم",
+            "ru": "1360 × 1080 × 1350 мм"
+          }
+        },
+        {
+          "label": {
+            "tr": "Hacim",
+            "en": "Capacity",
+            "ar": "السعة",
+            "ru": "Объём"
+          },
+          "value": {
+            "tr": "1100 L",
+            "en": "1100 L",
+            "ar": "1100 لتر",
+            "ru": "1100 л"
+          }
+        },
+        {
+          "label": {
+            "tr": "Malzeme",
+            "en": "Material",
+            "ar": "المادة",
+            "ru": "Материал"
+          },
+          "value": {
+            "tr": "Plastik (HDPE)",
+            "en": "Plastic (HDPE)",
+            "ar": "بلاستيك (HDPE)",
+            "ru": "Пластик (HDPE)"
+          }
+        }
+      ],
+      "availability": "",
+      "placeholder": false,
+      "seo": {
+        "title": {
+          "tr": "1100 L Dört Tekerlekli Çöp Konteyneri",
+          "en": "1100 L Four Wheel Waste Container",
+          "ar": "حاوية نفايات بأربع عجلات 1100 لتر",
+          "ru": "Контейнер для отходов на четырёх колёсах 1100 л"
+        },
+        "description": {
+          "tr": "Site ve işletmelerin ortak atık alanları için 1100 L kapaklı konteyner. Geniş yeşil gövdesi dört tekerlek üzerinde taşınır.",
+          "en": "A lidded 1100 L container for shared residential and commercial waste areas. The wide green body moves on four wheels.",
+          "ar": "حاوية نفايات مغطاة سعة 1100 لتر للمناطق المشتركة في المجمعات السكنية والمنشآت، بهيكل أخضر عريض وأربع عجلات.",
+          "ru": "Контейнер с крышкой объёмом 1100 л для общих зон сбора отходов жилых комплексов и предприятий. Широкий зелёный корпус установлен на четырёх колёсах."
+        },
+        "image": "",
+        "canonical": "",
+        "index": true
+      }
+    }
   }
 ]

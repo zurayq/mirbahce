@@ -30,14 +30,14 @@ const brandLabels = new Set([
 ]);
 const buyerLabels = new Set([
   ...brandLabels,
-  'material', 'materials', 'construction', 'tabletop', 'finish', 'weight',
+  'material', 'materials', 'construction', 'tabletop', 'finish', 'weight', 'volume',
   'colour', 'color', 'available colours', 'available colors', 'canopy and fabric colour',
   'set contents', 'set configuration', 'load capacity', 'chair load capacity', 'seat load capacity',
-  'malzeme', 'malzemeler', 'yapı', 'masa tablası', 'yüzey', 'ağırlık', 'renk', 'mevcut renkler',
+  'malzeme', 'malzemeler', 'yapı', 'masa tablası', 'yüzey', 'ağırlık', 'hacim', 'renk', 'mevcut renkler',
   'tente ve kumaş rengi', 'takım içeriği', 'taşıma kapasitesi', 'sandalye taşıma kapasitesi', 'oturma kapasitesi',
-  'المادة', 'المواد', 'التركيب', 'سطح الطاولة', 'الوزن', 'اللون', 'الألوان المتاحة',
+  'المادة', 'المواد', 'التركيب', 'سطح الطاولة', 'الوزن', 'الحجم', 'السعة', 'اللون', 'الألوان المتاحة',
   'لون المظلة والقماش', 'محتويات الطقم', 'تكوين الطقم', 'سعة التحميل', 'سعة تحميل الكرسي', 'قدرة تحميل المقعد',
-  'материал', 'материалы', 'конструкция', 'столешница', 'вес', 'цвет', 'доступные цвета',
+  'материал', 'материалы', 'конструкция', 'столешница', 'вес', 'объём', 'объем', 'цвет', 'доступные цвета',
   'цвет тента и ткани', 'состав комплекта', 'допустимая нагрузка', 'нагрузка на стул', 'нагрузка на сиденье',
 ]);
 
