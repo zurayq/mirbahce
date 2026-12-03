@@ -10,6 +10,8 @@ import { StorefrontActivity } from './storefront-activity';
 
 function gtag(...args: [command: string, ...values: unknown[]]) {
   const browser = window as Window & { dataLayer?: unknown[] };
+  // The Google tag bootstrap uses an Arguments object for command entries.
+  // eslint-disable-next-line prefer-rest-params
   (browser.dataLayer ??= []).push(arguments);
   return args[0];
 }

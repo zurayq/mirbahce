@@ -39,6 +39,7 @@ export type Card = Pick<Product, 'id' | 'slug' | 'categoryId' | 'featured'> & {
   lifestyle?: Product['data']['lifestyle'];
   colours: CardColour[];
   placeholder: boolean;
+  soldOut?: boolean;
   variants: boolean;
   original: string;
   price: string;
@@ -46,14 +47,6 @@ export type Card = Pick<Product, 'id' | 'slug' | 'categoryId' | 'featured'> & {
 };
 export type HomeData = { cats: Category[]; cards: Card[]; active: Campaign[] };
 const direction = 'directional';
-const legacyCategoryImages = new Set([
-  '/assets/categories/olive-chair.webp',
-  '/assets/categories/pergola-terrace.webp',
-  '/assets/categories/blue-pallet.webp',
-  '/assets/categories/green-lid-bin.webp',
-  '/assets/categories/beige-crate.webp',
-  '/assets/categories/tents.webp',
-]);
 export function ContactLinks({
   site,
   locale,
@@ -187,7 +180,6 @@ function FooterGroup({ title, children }: { title: string; children: React.React
 export function Footer({ site, cats, locale }: { site: PublicSite; cats: Category[]; locale: Locale }) {
   const base = '/' + locale;
   const location = readMapCoordinates(site.mapCoordinates);
-  const credit = { tr: 'Geliştiren', en: 'Developed by', ar: 'تطوير', ru: 'Разработка' };
   return (
     <footer className="site-footer mb-footer">
       <div className="shell footer-body">
@@ -219,7 +211,7 @@ export function Footer({ site, cats, locale }: { site: PublicSite; cats: Categor
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} {loc(site.footer.title, locale) || site.name}</span>
         <Language locale={locale} languages={site.languages} />
-        <small>{credit[locale]} <a href="https://urar.space">URAR Space</a></small>
+        <small dir="ltr" lang="en">Made with love by <a href="https://urar.space">URAR Space</a></small>
       </div>
     </footer>
   );
@@ -346,19 +338,9 @@ export function HomeSections({
   data: HomeData;
 }) {
   const populated = populatedCategories(data.cats, data.cards);
-  const configured = [...new Set(site.categoryIds)].flatMap(id => populated.filter(cat => cat.id === id));
-  const fallback = primaryCategories(populated).filter(cat => !configured.includes(cat));
-  const categorySelection = [...configured, ...fallback.slice(0, Math.max(0, 5 - configured.length))].map(cat => {
-    const product = categoryCards(cat, populated, data.cards).find(card => card.gallery[0]?.src);
-    const src = cat.data.image.src;
-    const custom = src && !src.startsWith('/seed/') && !legacyCategoryImages.has(src);
-    return { ...cat, data: { ...cat.data, placeholder: false,
-      image: custom ? cat.data.image : product?.gallery[0] ?? cat.data.image,
-    } };
-  });
   const shortcuts = site.shortcutCategoryIds?.length
     ? [...new Set(site.shortcutCategoryIds)].flatMap(id => populated.filter(cat => cat.id === id))
-    : [...primaryCategories(populated), ...populated.filter(cat => cat.parentId && populated.some(parent => parent.id === cat.parentId))];
+    : [...new Set([...site.categoryIds.flatMap(id => populated.filter(cat => cat.id === id)), ...primaryCategories(populated), ...populated.filter(cat => cat.parentId)])];
   const cards = featuredCards(data.cards, site.featuredIds, populated);
   const promotions = data.active.filter(item => item.data.showBanner !== false);
   const aboutPhoto = site.about.image.src && site.about.image.src !== '/seed/about.webp' && !site.about.image.src.startsWith('https://mirbahce.com.tr/wp-content/')
@@ -369,12 +351,11 @@ export function HomeSections({
     if (!visible) return null;
     if (key === 'hero')
       return <Hero key={key} slides={site.slides} locale={locale} />;
-    if (key === 'categories' && categorySelection.length)
+    if (key === 'categories' && shortcuts.length)
       return (
-        <section key={key} className="shell category-strip" id={key} aria-label={loc(site.categories.title, locale)}>
-          <CategoryGrid cats={categorySelection} locale={locale} />
-          {shortcuts.length > 0 && <nav className="mb-shortcuts" aria-label={homeLabels[locale].shortcuts}>
-            <h2>{homeLabels[locale].shortcuts}</h2>
+        <section key={key} className="shell category-strip mb-category-main" id={key} aria-labelledby="shop-category-heading">
+          <div className="mb-shortcuts">
+            <h2 id="shop-category-heading">{homeLabels[locale].shortcuts}</h2>
             <div className="mb-shortcut-grid">
               {shortcuts.map(cat => {
                 const product = categoryCards(cat, populated, data.cards).find(card => card.gallery[0]?.src);
@@ -385,7 +366,7 @@ export function HomeSections({
                 </Link>;
               })}
             </div>
-          </nav>}
+          </div>
         </section>
       );
     if (key === 'featured' && (cards.length || site.featured.image.src))
@@ -455,16 +436,11 @@ export function HomeSections({
           </div>
         </section>
       );
-    if (key === 'contact')
-      return (
-        <section key={key} className="contact-band" id={key}>
-          <div className="shell content-section">
-            <SectionTitle value={site.contact} locale={locale} />
-            <SectionImage value={site.contact} locale={locale} />
-            <ContactLinks site={site} locale={locale} buttons />
-          </div>
-        </section>
-      );
+    if (key === 'contact' && loc(site.contact.title, locale))
+      return <section key={key} id={key} className="shell mb-home-contact">
+        <div><h2>{loc(site.nav.contact, locale)}</h2><p>{loc(site.contact.description, locale)}</p></div>
+        <Link className="button button-dark" href={`/${locale}/iletisim`}>{loc(site.nav.contact, locale)} <ArrowRight size={16} className={direction} /></Link>
+      </section>;
     return null;
   });
   const afterFeatured = site.order.findIndex((row) => row.key === 'featured');

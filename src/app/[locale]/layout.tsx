@@ -46,7 +46,6 @@ export default async function PublicLayout({
       <MobileContact
         locale={locale}
         phone={settings.phone}
-        number={settings.whatsapp}
       />
     </>
   );
