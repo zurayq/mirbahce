@@ -31,3 +31,9 @@ curl --fail --silent --show-error --max-time 45 --request POST \
 The endpoint claims due order and quotation jobs in bounded batches. Failed jobs retry with backoff up to six attempts. Administrators can retry later after correcting configuration. Test retries by making a staging-only message fail, restoring SMTP and checking the next due run. A 200 response confirms the batch ran. Verify actual delivery and statuses in the order or quotation views.
 
 Keep catalogue data and media backups together. Roll back by returning Passenger to the previous verified release, with the same persistent media directory. Use the matching backup if a schema or data rollback is required.
+
+## Search, shared links and handoff
+
+- Run `MIRBAHCE_TEST_ORIGIN=https://your-staging-host node scripts/search-and-discovery-smoke.mjs` only against disposable staging loaded with the curated catalogue. Pass `INDEXING_DISABLED=true` to the test if the target is not indexable. Optional `MIRBAHCE_TEST_CHROME` enables the mobile and desktop browser pass.
+- Before sharing a production URL, confirm HTTPS and verify its canonical, Turkish social card, sitemap and robots on the real domain. Use crawler-visible HTML and structured product facts; `/llms.txt` is a supplementary public catalogue index, not a requirement or a ranking guarantee, and stays unavailable with indexing disabled.
+- Use real values in the admin for price and stock. Never use the disposable seed prices in production or in Merchant Center. Verify delivery terms, the approved privacy and order wording, and SMTP delivery on the target host before switching on orders or submitting a product feed.

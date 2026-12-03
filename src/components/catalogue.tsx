@@ -17,7 +17,8 @@ import { Picture } from './pictures';
 import { rows } from '@/lib/db';
 import { verifiedAvailability, type Inventory } from '@/lib/stock';
 import { saleText } from '@/lib/checkout-copy';
-import { normalizeSearch, productMatches, publicSpecifications } from '@/lib/public-product';
+import { normalizeSearch, publicSpecifications } from '@/lib/public-product';
+import { catalogueSearch } from '@/lib/catalogue-search';
 import { isLegacyPhotoPath, productCoverPhotos } from '@/lib/product-photos';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -48,7 +49,7 @@ export async function Catalogue({
       row.slug === first(query, 'category') && (!scope || scope.has(row.id)),
   );
   const categoryScope = chosen ? descendants(cats, chosen.id) : scope;
-  const input = first(query, 'q').trim().slice(0, 120);
+  const input = first(query, 'q').trim().slice(0, 90);
   const attr = first(query, 'attribute').slice(0, 200);
   const value = first(query, 'value').trim().slice(0, 200);
   const sorting = first(query, 'sort');
@@ -76,14 +77,13 @@ export async function Catalogue({
   const attributes = [...new Set([...specs.values()].flatMap(rows =>
     rows.map(spec => loc(spec.label, locale)),
   ))].sort((a, b) => a.localeCompare(b, locale)).slice(0, 130);
-  const keywords = normalizeSearch(input, locale).split(/\s+/).filter(Boolean);
+  const ranked = input ? catalogueSearch(input, locale, list, cats).products : list;
   const variantFilter = Boolean(colour || availability || (settings.showPrices && maxPrice));
   const priceSort = settings.showPrices && (sorting === 'price-up' || sorting === 'price-down');
   const selected = new Map<string, { variant: string; price: number | null }>();
   const inventoryByOption = new Map(stock.map(row => [row.product_id + ':' + row.variant, row]));
-  const filtered = list.filter((product) => {
+  const filtered = ranked.filter((product) => {
     const data = product.data;
-    if (!productMatches(data, keywords, locale)) return false;
     if ((attr || value) && !specs.get(product.id)?.some(spec =>
       (!attr || loc(spec.label, locale) === attr) &&
       (!value || normalizeSearch(loc(spec.value, locale), locale).includes(normalizeSearch(value, locale))),
@@ -139,6 +139,13 @@ export async function Catalogue({
       path: base + '/kategori/' + cat.slug,
     })),
   ];
+  const wasteCategory = item?.slug === 'plastik-urunler'
+    ? cats.find(cat => cat.slug === 'cop-konteynerleri')
+    : undefined;
+  const wasteIds = wasteCategory && descendants(cats, wasteCategory.id);
+  const showWaste = wasteIds && items.some(product =>
+    !product.data.placeholder && product.categoryId && wasteIds.has(product.categoryId),
+  );
   const options = item
     ? cats.filter((cat) => cat.parentId === item.id)
     : cats.filter((cat) => !cat.parentId);
@@ -180,6 +187,9 @@ export async function Catalogue({
           <div className="document-links">
             <Link href={base + '/katalog'}>{documentCopy[locale].catalogue}</Link>
             <Link href={base + '/karsilastir'}>{documentCopy[locale].compare}</Link>
+            {showWaste && wasteCategory && <Link href={base + '/kategori/' + wasteCategory.slug}>
+              {loc(wasteCategory.data.name, locale)}
+            </Link>}
           </div>
         </div>
         {categoryCover && (
@@ -212,7 +222,7 @@ export async function Catalogue({
           <input
             type="search"
             defaultValue={input}
-            maxLength={120}
+            maxLength={90}
             name="q"
             aria-label={loc(copy.search, locale)}
             placeholder={loc(copy.searchPlaceholder, locale)}

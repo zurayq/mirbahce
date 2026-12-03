@@ -182,9 +182,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
     translatedLocales(data.name,settings).includes(locale);
   const structuredOverall = {
     '@context': 'https://schema.org',
-    name, url,
+    name, url, '@id': url + '#product',
+    brand: data.google?.brand?.trim() ? { '@type': 'Brand', name: data.google.brand.trim() } : undefined,
     description: loc(data.short, locale) || loc(data.description, locale).slice(0,1000),
-    image: productCoverPhotos(data).all.map(asset=>imageUrl(asset.src)),
+    image: productCoverPhotos(data).all.map(asset=>imageUrl(asset.src)).filter(Boolean),
     category: category ? loc(category.data.name, locale) : undefined,
     additionalProperty: specs.map(spec=>({
       '@type':'PropertyValue', name:loc(spec.label,locale), value:loc(spec.value,locale),
@@ -196,9 +197,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
     return {
       '@type':'Product',
       name: name+' · '+option.name,
-      url: target, color: option.name,
+      url: target, '@id': target + '#product', color: option.name,
       sku: option.sku && option.sku !== data.sku ? option.sku : undefined,
-      image: option.gallery.slice(0,2).map(asset=>imageUrl(asset.src)),
+      image: option.gallery.slice(0,2).map(asset=>imageUrl(asset.src)).filter(Boolean),
       offers: canShowOffer && option.offerPrice && option.schemaAvailability
         ? {'@type':'Offer',url:target,price:option.offerPrice,priceCurrency:settings.currency,availability:option.schemaAvailability}
         : undefined,
@@ -206,7 +207,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   });
   const structured:Record<string,unknown> = variantsForSearch.length > 1 ? {
     ...structuredOverall,
-    '@type':'ProductGroup', productGroupID:product.id,
+    '@type':'ProductGroup', productGroupID:data.sku || product.id,
     variesBy:['https://schema.org/color'], hasVariant:variantsForSearch,
   } : {
     ...structuredOverall,

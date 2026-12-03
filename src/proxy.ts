@@ -57,6 +57,6 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    '/((?!api/|_next/|media/|seed/|favicon.ico|robots.txt|sitemap.xml|merchant.xml).*)',
+    '/((?!api/|_next/|media/|seed/|assets/|favicon.ico|robots.txt|sitemap.xml|merchant.xml|llms.txt).*)',
   ],
 };

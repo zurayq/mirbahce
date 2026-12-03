@@ -63,14 +63,5 @@ export function publicSpecifications(data: Product['data'], locale: Locale) {
 
 export function normalizeSearch(value: string | undefined, locale: Locale) {
   return (value ?? '').toLocaleLowerCase(locale).normalize('NFD')
-    .replace(/\p{M}/gu, '').replaceAll('ı', 'i');
-}
-
-export function productMatches(data: Product['data'], words: string[], locale: Locale) {
-  if (!words.length) return true;
-  const searchText = normalizeSearch([
-    loc(data.name, locale), data.name.tr, data.sku, loc(data.short, locale),
-    ...publicSpecifications(data, locale).flatMap(spec => [loc(spec.label, locale), loc(spec.value, locale)]),
-  ].join(' '), locale);
-  return words.every(word => searchText.includes(word));
+    .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replaceAll('ـ', '').replace(/[ىي]/g, 'ي');
 }

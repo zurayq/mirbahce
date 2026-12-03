@@ -299,7 +299,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-masa.webp",
+        "src": "/assets/catalogue-staging/pm311-folding-table/dark-green/studio.webp",
         "alt": {
           "tr": "Masa",
           "en": "Tables",
@@ -344,7 +344,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-pedalli-cop-kovalari.webp",
+        "src": "",
         "alt": {
           "tr": "Pedallı Çöp Kovaları",
           "en": "Pedal bins",
@@ -389,7 +389,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-sandalye.webp",
+        "src": "/assets/catalogue-staging/venus-armchair/cappuccino/studio.webp",
         "alt": {
           "tr": "Sandalye",
           "en": "Chairs",
@@ -434,7 +434,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-setler.webp",
+        "src": "/assets/catalogue-staging/garda-sofa-set/cappuccino-grey/studio.webp",
         "alt": {
           "tr": "Setler",
           "en": "Sets",
@@ -479,7 +479,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-sezlong.webp",
+        "src": "/assets/catalogue-staging/miami-sun-lounger/white/studio.webp",
         "alt": {
           "tr": "Şezlong",
           "en": "Sun loungers",
@@ -524,7 +524,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-standart-plastik-paletler.webp",
+        "src": "",
         "alt": {
           "tr": "Standart Plastik Paletler",
           "en": "Standard plastic pallets",
@@ -569,7 +569,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-tabure.webp",
+        "src": "/assets/catalogue-staging/bambi-stool/orange/studio.webp",
         "alt": {
           "tr": "Tabure",
           "en": "Stools",
@@ -614,7 +614,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-tekerlekli-konteynerler.webp",
+        "src": "",
         "alt": {
           "tr": "Tekerlekli Konteynerler",
           "en": "Wheeled containers",
@@ -659,7 +659,7 @@
         "ar": ""
       },
       "image": {
-        "src": "/seed/category-tekyon-paletler.webp",
+        "src": "",
         "alt": {
           "tr": "Tekyön Paletler",
           "en": "One-way pallets",

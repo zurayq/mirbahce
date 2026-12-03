@@ -4,5 +4,5 @@ import typescript from 'eslint-config-next/typescript';
 export default defineConfig([
   ...next,
   ...typescript,
-  globalIgnores(['.runtime/**', '.next/**', 'next-env.d.ts']),
+  globalIgnores(['.runtime/**', '.next/**', '.next-commerce-preview/**', 'next-env.d.ts']),
 ]);

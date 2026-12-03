@@ -13,6 +13,17 @@ export async function localeParam(params: Promise<{ locale: string }>) {
   return locale;
 }
 export const imageUrl = (src?: string) => (src && !isLegacyPhotoPath(src) ? publicUrl(src) : undefined);
+// Old records contain the original seeded terrace picture, not an explicit
+// editor override. Replace only that seed while preserving opted-in images.
+const customSocialImage = (src?: string) =>
+  src === '/seed/terrace.webp' ? undefined : imageUrl(src);
+const socialCover = '/assets/social/mirbahce-preview-v1.jpg';
+const socialCoverDescription: Record<Locale, string> = {
+  tr: 'Mirbahçe bahçe mobilyaları: zeytin ağacının altında yeşil masa ve sandalyeler.',
+  en: 'Mirbahçe garden furniture: a green table and chairs under an olive tree.',
+  ar: 'أثاث حدائق ميربهتشه: طاولة وكراسٍ خضراء تحت شجرة زيتون.',
+  ru: 'Садовая мебель Mirbahçe: зелёные стол и стулья под оливковым деревом.',
+};
 export function pageMetadata(
   site: PublicSite,
   locale: Locale,
@@ -43,7 +54,10 @@ export function pageMetadata(
           ['x-default', publicUrl('/' + (eligible.includes('tr') ? 'tr' : eligible[0]) + path)],
         ])
       : undefined;
-  const cover = imageUrl(seo?.image) || imageUrl(photo) || imageUrl(site.seo.image);
+  const customCover = customSocialImage(seo?.image) || imageUrl(photo) || customSocialImage(site.seo.image);
+  const image = customCover
+    ? { url: customCover, alt: name }
+    : { url: publicUrl(socialCover), alt: socialCoverDescription[locale], width: 1200, height: 630, type: 'image/jpeg' };
   return {
     title: path && !name.includes(site.name) ? name + ' | ' + site.name : name,
     description: summary || undefined,
@@ -56,13 +70,13 @@ export function pageMetadata(
       title: name,
       description: summary,
       locale: { tr: 'tr_TR', en: 'en_US', ar: 'ar', ru: 'ru_RU' }[locale],
-      images: cover ? [{ url: cover, alt: name }] : undefined,
+      images: [image],
     },
     twitter: {
-      card: cover ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: name,
       description: summary,
-      images: cover ? [cover] : undefined,
+      images: [{ url: image.url, alt: image.alt }],
     },
   };
 }
