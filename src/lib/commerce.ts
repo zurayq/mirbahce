@@ -325,12 +325,23 @@ export const transitions: Record<OrderStatus, OrderStatus[]> = {
   rejected: [],
   cancelled: [],
 };
+export function withApprovalDeliveryFee(snapshot: Snapshot, fee?: string): Snapshot {
+  if (fee === undefined) return snapshot;
+  if (snapshot.method !== 'delivery')
+    throw new HttpError(409, 'Mağazadan teslim siparişine teslimat ücreti eklenemez.');
+  const shipping = new Decimal(fee).toFixed(2);
+  if (shipping === new Decimal(snapshot.shipping).toFixed(2)) return snapshot;
+  return { ...snapshot, shipping, shippingBeforeApproval: snapshot.shipping,
+    total: new Decimal(snapshot.subtotal).plus(shipping).toFixed(2) };
+}
+
 export async function updateOrder(
   id: string,
   next: OrderStatus,
   paid: boolean,
   notes: string,
   admin: string,
+  approval?: { deliveryFee?: string; increasedFeeAgreed?: boolean },
 ) {
   await transaction(async (cx) => {
     await lockCommerce(cx);
@@ -340,8 +351,13 @@ export async function updateOrder(
       cx,
     );
     if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
+    if (approval?.deliveryFee !== undefined && (order.status !== 'pending' || next !== 'accepted'))
+      throw new HttpError(409, 'Teslimat ücreti yalnızca sipariş onaylanırken değiştirilebilir.');
     if (order.status !== next) {
-      const snapshot = json<Snapshot>(order.snapshot);
+      const original = json<Snapshot>(order.snapshot);
+      const snapshot = withApprovalDeliveryFee(original, approval?.deliveryFee);
+      if (new Decimal(snapshot.shipping).gt(original.shipping) && !approval?.increasedFeeAgreed)
+        throw new HttpError(400, 'Artan teslimat ücretini müşterinin kabul ettiğini doğrulayın.');
       if (
         !transitions[order.status].includes(next) ||
         (next === 'ready' && snapshot.method !== 'pickup') ||
@@ -411,6 +427,11 @@ export async function updateOrder(
           );
         }
       }
+      if (snapshot !== original) await execute(
+        'UPDATE commerce_orders SET snapshot=? WHERE id=?',
+        [JSON.stringify(snapshot), id],
+        cx,
+      );
       await execute(
         'INSERT INTO commerce_order_events (order_id,status,admin_id) VALUES (?,?,?)',
         [id, next, admin],

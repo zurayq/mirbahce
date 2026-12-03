@@ -179,3 +179,7 @@
 /* Compact editorial reminder above the product controls. */
 .studio-product .admin-dimensions-notice { display:flex; align-items:center; gap:.4rem; margin:0; color:var(--muted); font-size:.8rem; line-height:1.45; }
 .admin-dimensions-notice > span { color:#a53b30; font-size:1.12em; line-height:1; }
+
+.order-email-preview { display:grid; gap:.75rem; border:1px solid var(--line); border-radius:18px; padding:clamp(.8rem,2vw,1.25rem); background:var(--panel); }
+.order-email-preview iframe { width:100%; max-width:780px; min-height:330px; border:1px solid var(--line); border-radius:10px; }
+.order-email-preview .admin-btn { justify-self:start; }

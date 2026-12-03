@@ -139,4 +139,5 @@ export type Snapshot = Summary & {
   address: string;
   pin?: {lat:number;lng:number};
   privacyNotice?: { version: string; acknowledgedAt: string };
+  shippingBeforeApproval?: string;
 };

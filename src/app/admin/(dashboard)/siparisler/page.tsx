@@ -82,6 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <Card><h2>Sipariş işlemleri</h2>
         <OrderForm key={selected.status + selected.paid} id={selected.id} status={selected.status}
           paid={Boolean(selected.paid)} notes={selected.notes}
+          method={snapshot.method} shipping={snapshot.shipping} currency={snapshot.currency}
           next={transitions[selected.status].filter(item => snapshot.method === 'pickup' ? item !== 'dispatched' : item !== 'ready')}
           retry={jobs.some(job => job.state !== 'sent')} />
         {!!jobs.length && <details className="admin-details"><summary>E-posta durumu</summary>

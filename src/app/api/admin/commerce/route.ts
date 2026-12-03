@@ -4,14 +4,16 @@ import {
   bodyJson,
   errorResponse,
   HttpError,
+  appOrigin,
   requireAdmin,
 } from '@/lib/security';
-import { id, slug, text, type Product } from '@/lib/model';
-import { lockCommerce, updateOrder, type Inventory } from '@/lib/commerce';
-import { saleSchema, status } from '@/lib/commerce-model';
+import { id, money, slug, text, type Product } from '@/lib/model';
+import { lockCommerce, sales, trackingPath, updateOrder, withApprovalDeliveryFee, type Inventory, type OrderRow } from '@/lib/commerce';
+import { saleSchema, status, type Snapshot } from '@/lib/commerce-model';
 import { execute, json, rows, transaction } from '@/lib/db';
-import { deliverOrderMail } from '@/lib/order-mail';
+import { buildOrderMessage, deliverOrderMail } from '@/lib/order-mail';
 import { adminActivity } from '@/lib/admin-activity';
+import { catalogue } from '@/lib/store';
 
 const action = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('settings'), value: saleSchema }),
@@ -31,20 +33,43 @@ const action = z.discriminatedUnion('kind', [
     status,
     paid: z.boolean(),
     notes: text(7000),
+    deliveryFee: money.optional(),
+    increasedFeeAgreed: z.boolean().optional(),
   }),
+  z.object({ kind: z.literal('order-preview'), id, deliveryFee: money.optional(), paid: z.boolean() }),
   z.object({ kind: z.literal('retry'), id }),
 ]);
 export async function POST(request: Request) {
   try {
     const admin = await requireAdmin(request);
     const input = action.parse(await bodyJson(request));
-    if (input.kind === 'order') {
+    if (input.kind === 'order-preview') {
+      const [[order], { items }, sale] = await Promise.all([
+        rows<OrderRow>('SELECT * FROM commerce_orders WHERE id=?', [input.id]),
+        catalogue(), sales(),
+      ]);
+      if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
+      if (order.status !== 'pending') throw new HttpError(409, 'Bu sipariş artık onay beklemiyor.');
+      const snapshot = withApprovalDeliveryFee(json<Snapshot>(order.snapshot), input.deliveryFee);
+      const origin = appOrigin();
+      const message = await buildOrderMessage({
+        id: order.id, event: 'accepted', locale: order.locale, customer: true,
+        paid: input.paid, snapshot, products: items, origin,
+        trackingUrl: origin + trackingPath(order.id, order.locale),
+      });
+      return Response.json({
+        subject: message.subject, html: message.html,
+        attachments: message.attachments?.map(item => item.filename) ?? [],
+        emailEnabled: sale.emails,
+      }, { headers: { 'Cache-Control': 'private, no-store' } });
+    } else if (input.kind === 'order') {
       await updateOrder(
         input.id,
         input.status,
         input.paid,
         input.notes,
         admin.id,
+        { deliveryFee: input.deliveryFee, increasedFeeAgreed: input.increasedFeeAgreed },
       );
       after(() => deliverOrderMail(input.id).catch(() => undefined));
     } else if (input.kind === 'retry') {
