@@ -86,7 +86,7 @@ export function CardMedia({
         {card.placeholder ? (
           <small>{loc(copy.placeholder, locale)}</small>
         ) : (
-          !card.variants && !soldOut && Boolean(price) && (
+          !card.variants && !soldOut && (
             <QuickAddToBag
               item={{
                 id: card.id,

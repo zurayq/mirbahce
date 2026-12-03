@@ -138,11 +138,11 @@ See [COMMERCE-CHECKLIST.md](COMMERCE-CHECKLIST.md) for scope, pending items, and
 
 ### Try website ordering on your computer
 
-Run `npm run preview:commerce` from the project folder. It uses your local MySQL connection from `.env.local`, but creates or reuses only the separate `mirbahce_preview_commerce` database. If the local MySQL account cannot create a database, create that named test database and give the same local account access before retrying. Your usual database stays unchanged.
+Run `npm run preview:commerce` from the project folder. It uses your local MySQL connection from `.env.local`, but creates or reuses only the separate `mirbahce_preview_commerce` database. If the local MySQL account cannot create a database, create that named test database and give the same local account access before retrying. Your usual database stays unchanged. If an older demo was left in catalogue-only mode, run `npm run preview:commerce -- --repair-checkout` to restore ordering and the test privacy notice in the recognized local demo only.
 
-Open the printed preview URL, normally `http://127.0.0.1:3010`. The test catalogue has ₺10 prices, one package per product, both payment methods, and a clearly marked test privacy notice. Admin is at `/admin`; the command prints the separate demo login. This preview is not indexed and does not send real email.
+Open the printed preview URL, normally `http://127.0.0.1:3010`. The test catalogue has ₺500 prices, ₺200 delivery for the demo Ankara region, one package per product, both payment methods, and a clearly marked test privacy notice. Admin is at `/admin`; the command prints the separate demo login. This preview is not indexed and does not send real email.
 
-For on-site requests without a published price, the product link opens the website quote form with the selected color and quantity prefilled. Direct checkout orders appear in **Siparişler**; quotes appear in **Teklifler**. Delivery regions and the fee for each region can be edited in **Ayarlar → Satış Ayarları**.
+The product page always offers Add to cart for available items. Priced items use checkout once sales and the published privacy notice are enabled. Unpriced items stay in the cart and use a separate price enquiry with the chosen variant and quantity. Direct checkout orders appear in **Siparişler**; quotes appear in **Teklifler**. Delivery regions and the fee for each region can be edited in **Ayarlar → Satış Ayarları**.
 
 Run `npm run db:init` to add the manual restock queue. **Stok Bildirimleri** shows phone requests and email requests when automatic email is not configured. The team can open a draft once the exact variant returns to stock and mark it handled after they send it. There is no automatic SMS provider. Scheduled authenticated maintenance removes expired manual requests after 90 days.
 

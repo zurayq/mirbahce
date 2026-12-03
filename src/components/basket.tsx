@@ -115,9 +115,10 @@ export function BasketIcon({
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawer = useDialogMotion(drawerRef, true);
   const title = saleText(locale, 'bag');
-  const directOrder = ordering && items.some(item => item.priceLabel);
+  const hasPriced = items.some(item => item.priceLabel);
+  const directOrder = ordering && hasPriced;
   const hasUnpriced = items.some(item => !item.priceLabel);
-  const remaining = {tr:'Fiyatı olmayan ürünler sepetinizde kalır.',en:'Items without a price will stay in your bag.',ar:'ستبقى المنتجات التي لا تعرض سعرًا في حقيبتك.',ru:'Товары без цены останутся в корзине.'}[locale];
+  const remaining = {tr:'Fiyatı olmayan ürünler sepetinizde kalır.',en:'Items without a price will stay in your cart.',ar:'ستبقى المنتجات التي لا تعرض سعرًا في حقيبتك.',ru:'Товары без цены останутся в корзине.'}[locale];
   return (
     <>
       <button
@@ -192,15 +193,17 @@ export function BasketIcon({
           <p>{saleText(locale, 'empty')}</p>
         )}
         <div className="bag-actions">
-          {items.length ? <a className="button button-dark"
+          {items.length && hasPriced && !ordering ? (
+            <p className="bag-order-note">{saleText(locale, 'kvkkUnavailable')}</p>
+          ) : items.length ? <a className="button button-dark"
             href={'/' + locale + (directOrder ? '/odeme' : '/teklif')}
             data-storefront-event={directOrder ? 'checkout-start' : 'quote-start'}>
-            {directOrder ? saleText(locale, 'checkout') : loc(copy.requestTitle, locale)}
+            {directOrder ? saleText(locale, 'checkout') : saleText(locale, 'confirmPrice')}
           </a> : <Link className="button button-dark" href={'/' + locale + '/urunler'} onClick={() => drawer.close(true)}>
             {saleText(locale, 'continue')}
           </Link>}
           {directOrder && hasUnpriced && <p className="bag-order-note">{remaining}</p>}
-          {directOrder && hasUnpriced && <a className="text-link" href={'/' + locale + '/teklif'} data-storefront-event="quote-start">{loc(copy.requestTitle, locale)}</a>}
+          {hasPriced && hasUnpriced && <a className="text-link" href={'/' + locale + '/teklif'} data-storefront-event="quote-start">{saleText(locale, 'confirmPrice')}</a>}
         </div>
       </dialog>
     </>

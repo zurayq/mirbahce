@@ -16,7 +16,8 @@ const messages = {
   orderSummary: ['Sipariş özeti', 'Order summary', 'ملخص الطلب', 'Состав заказа'],
   storeAddress: ['Mağaza adresi', 'Store address', 'عنوان المتجر', 'Адрес магазина'],
   selectRegion: ['Bölge seçin', 'Select a region', 'اختر المنطقة', 'Выберите регион'],
-  bag: ['Sepet', 'Shopping bag', 'حقيبة التسوق', 'Корзина'],
+  bag: ['Sepet', 'Shopping cart', 'حقيبة التسوق', 'Корзина'],
+  confirmPrice: ['Fiyatı mağazadan öğrenin', 'Confirm price with the store', 'استفسر عن السعر من المتجر', 'Уточнить цену в магазине'],
   checkout: [
     'Siparişi tamamla',
     'Checkout',
@@ -95,10 +96,10 @@ const messages = {
     'Комментарий к заказу (необязательно)',
   ],
   call: ['Hemen Ara', 'Call now', 'اتصل الآن', 'Позвонить'],
-  add: ['Sepete ekle', 'Add to bag', 'أضف إلى الحقيبة', 'В корзину'],
+  add: ['Sepete ekle', 'Add to cart', 'أضف إلى الحقيبة', 'В корзину'],
   added: [
     'Sepete eklendi',
-    'Added to bag',
+    'Added to cart',
     'أضيف إلى الحقيبة',
     'Добавлено в корзину',
   ],
@@ -111,7 +112,7 @@ const messages = {
   ],
   empty: [
     'Sepetiniz boş.',
-    'Your bag is empty.',
+    'Your cart is empty.',
     'حقيبتك فارغة.',
     'В корзине пока ничего нет.',
   ],

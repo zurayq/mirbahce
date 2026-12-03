@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { chromium } from '@playwright/test';
+const origin = process.env.MIRBAHCE_TEST_ORIGIN;
+const dir = process.env.MIRBAHCE_TEST_ARTIFACTS;
+const browser = await chromium.launch({ executablePath: process.env.MIRBAHCE_TEST_CHROME });
+const picture = (page, name) => dir && page.screenshot({path: dir + '/' + name + '.png'});
+try {
+  const page = await browser.newPage({viewport: {width: 1440, height: 1100}, reducedMotion:'reduce'});
+  await page.goto(origin + '/en/urun/tokyo-set-spg-t035');
+  const info = page.locator('.product-info');
+  await info.getByRole('heading', {name: 'Tokyo Corner Lounge Set'}).waitFor();
+  await info.getByRole('heading', {name: 'Product dimensions'}).waitFor();
+  await info.getByRole('link', {name: 'Contact us for dimensions'}).waitFor();
+  assert.match(await info.locator('.detail-price').innerText(), /500/);
+  const add = info.getByRole('button', {name:'Add to cart', exact: true});
+  await add.waitFor();
+  assert.equal(await info.getByText('Send a request on the website', {exact:true}).count(), 0);
+  await info.getByRole('link', {name:'Order on WhatsApp'}).waitFor();
+  await picture(page, 'mirbahce-tokyo-add-to-cart');
+  await add.click();
+  await page.getByRole('button',{name:'Shopping cart',exact:true}).click();
+  const cart = page.getByRole('dialog', {name:'Shopping cart'});
+  await cart.getByRole('link', {name:'Tokyo Corner Lounge Set'}).waitFor();
+  await cart.getByRole('link', {name:'Checkout'}).click();
+  await page.waitForURL('**/en/odeme');
+  await page.getByRole('radio', {name:'Pay at the store'}).check();
+  await page.locator('input[name="name"]').fill('QA Shopper');
+  await page.locator('input[name="email"]').fill('qa-shopper@example.invalid');
+  await page.locator('input[name="phone"]').fill('+12025550145');
+  await page.getByRole('button', {name:'Review order'}).click();
+  await page.locator('.quote-summary').getByText(/500/).first().waitFor();
+  await page.getByRole('checkbox', {name:'I have read the KVKK privacy notice.'}).check();
+  await page.getByRole('checkbox', {name:'I have read the sales and fulfilment terms.'}).check();
+  await page.getByRole('button', {name:'Place order'}).click();
+  await page.waitForURL('**/en/siparis/**');
+
+
+  // Secondary fixture intentionally has no price and still goes into the cart.
+  const noPrice = await browser.newPage({viewport:{width:390,height:900}, isMobile:true, hasTouch:true});
+  await noPrice.goto(origin + '/en/urun/zara-chair');
+  const dimensions = noPrice.locator('.product-dimensions');
+  assert.match(await dimensions.innerText(), /98 cm/);
+  assert.equal(await noPrice.locator('.detail-price').count(), 0);
+  await noPrice.getByRole('button', {name:'Add to cart', exact:true}).click();
+  await noPrice.getByRole('button',{name:'Shopping cart',exact:true}).click();
+  const unpricedCart = noPrice.getByRole('dialog', {name:'Shopping cart'});
+  await unpricedCart.getByRole('link', {name:'Zara Chair'}).waitFor();
+  await unpricedCart.getByRole('link', {name:'Confirm price with the store'}).waitFor();
+  assert.equal(await unpricedCart.getByRole('link', {name:'Checkout', exact:true}).count(), 0);
+
+  await page.goto(origin + '/en/urun/perforated-plastic-crate?variant=yellow');
+  const button = page.locator('.product-swatch.unavailable[aria-pressed="true"]');
+  await button.waitFor();
+  assert.equal(await button.locator('span').evaluate(swatch => getComputedStyle(swatch).filter), 'grayscale(1)');
+  assert.equal(await button.locator('span').evaluate(swatch => getComputedStyle(swatch,'::after').transform !== 'none'), true);
+  assert.match(await info.locator('.availability').innerText(), /out of stock|not available/i);
+  assert.equal(await info.getByRole('button',{name:'Add to cart',exact:true}).count(), 0);
+  const panel = page.locator('details.restock-panel');
+  assert.equal(await panel.locator('input[name="email"]').isVisible(), false);
+  await panel.getByText('Notify me when it’s back', {exact:true}).click();
+  await panel.getByRole('link',{name:'KVKK privacy notice'}).waitFor();
+  await panel.locator('input[name="email"]').fill('restock-test@example.invalid');
+  await picture(page, 'mirbahce-sold-out-notify');
+  await panel.getByRole('button',{name:'Notify me',exact:true}).click();
+  await panel.getByRole('status').filter({hasText:'Your stock alert was saved.'}).waitFor();
+  await page.reload();
+  await panel.getByText('Notify me when it’s back', {exact:true}).click();
+  await panel.getByRole('radio',{name:'Phone'}).check();
+  assert.equal(await panel.locator('input[name="email"]').count(),0);
+  await panel.locator('input[name="phone"]').fill('+12025550197');
+  await panel.getByRole('button',{name:'Notify me',exact:true}).click();
+  await panel.getByRole('status').filter({hasText:'Your stock alert was saved.'}).waitFor();
+  console.log('Tokyo cart and checkout, unpriced cart, verified Zara dimensions, sold-out swatch, and both inline alert methods passed.');
+} finally { await browser.close(); }

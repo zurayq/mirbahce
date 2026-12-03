@@ -41,6 +41,13 @@ const dimensionsHeading = {
   tr: 'Ürün ölçüleri', en: 'Product dimensions', ar: 'أبعاد المنتج', ru: 'Размеры товара',
 };
 
+const askForDimensions = {
+  tr: 'Ölçü bilgisi için bize ulaşın',
+  en: 'Contact us for dimensions',
+  ar: 'تواصل معنا لمعرفة الأبعاد',
+  ru: 'Уточнить размеры у нас',
+};
+
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ variant?: string }>;
@@ -250,20 +257,20 @@ export default async function ProductPage({ params, searchParams }: Props) {
         floatingWhatsapp={settings.floatingWhatsappEnabled !== false}
         category={category ? loc(category.data.name, locale) : ''}
         description={[loc(data.short, locale), tentSection ? customTents : ''].filter(Boolean).join(' ')}
-        dimensions={dimensions.length > 0 && (
+        dimensions={!data.placeholder && (
           <section className="product-dimensions" aria-labelledby="product-dimensions-heading">
             <h2 id="product-dimensions-heading">
               <Image src="/assets/icons/product-dimensions.webp" alt="" width={24} height={24} unoptimized />
               {dimensionsHeading[locale]}
             </h2>
-            <dl>
+            {dimensions.length ? <dl>
               {dimensions.map((spec, index) => (
                 <div key={index}>
                   <dt>{loc(spec.label, locale)}</dt>
                   <dd><bdi>{loc(spec.value, locale)}</bdi></dd>
                 </div>
               ))}
-            </dl>
+            </dl> : <Link className="text-link" href={base + '/iletisim'}>{askForDimensions[locale]}</Link>}
           </section>
         )}
         noticeHref={notice?.href}
@@ -291,7 +298,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
         )}
         placeholder={data.placeholder}
         wholesale={wholesale}
-        onlineOrder={onlineOrder}
         restockAvailable={Boolean(notice) && (!data.variants.length || variants.length > 0) && options.some(option => option.unavailable) && await restockAvailable()}
       />
       <div className="product-information product-information-clean">

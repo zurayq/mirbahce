@@ -173,7 +173,7 @@ try {
     localStorage.setItem('mirbahce:quote:v1',JSON.stringify(basket));
   });
   await buyer.reload({waitUntil:'networkidle'});
-  await buyer.getByRole('button',{name:'Shopping bag'}).click();
+  await buyer.getByRole('button',{name:'Shopping cart'}).click();
   await buyer.getByRole('link',{name:'Checkout',exact:true}).click();
   pass('A quote-only item does not block priced checkout',!(await buyer.locator('.order-items').innerText()).includes('Quote only QA entry'));
   await buyer.locator('input[name=name]').fill('Browser Tester');

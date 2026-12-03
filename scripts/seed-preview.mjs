@@ -20,6 +20,21 @@ const cx = await mysql.createConnection({
   host: DB_HOST, port: Number(DB_PORT || 3306), database: DB_NAME,
   user: DB_USER, password: DB_PASSWORD, charset: 'utf8mb4',
 });
+function installPreviewNotice(data) {
+  const kvkk = data.pages.find(page => page.slug === 'kvkk');
+  if (!kvkk) throw new Error('Preview fixture needs the KVKK page.');
+  kvkk.published = true;
+  kvkk.content.title = {
+    tr: 'KVKK Aydınlatma Metni (Demo)', en: 'Privacy notice (demo)',
+    ar: 'إشعار الخصوصية (معاينة)', ru: 'Уведомление о конфиденциальности (демо)',
+  };
+  kvkk.content.description = {
+    tr: 'Yalnızca test ortamı. Gerçek kişisel veri girmeyin.',
+    en: 'Disposable preview only. Do not enter real personal data.',
+    ar: 'هذه معاينة للاختبار فقط. لا تدخل بيانات شخصية حقيقية.',
+    ru: 'Только тестовый просмотр. Не вводите реальные персональные данные.',
+  };
+}
 try {
   await cx.beginTransaction();
   const [[site]] = await cx.execute('SELECT data FROM site WHERE id=1 FOR UPDATE');
@@ -28,7 +43,20 @@ try {
   if (process.argv.includes('--refresh-defaults')) {
     const [[settings]] = await cx.query('SELECT data FROM commerce_settings WHERE id=1 FOR UPDATE');
     const delivery = settings && (typeof settings.data === 'string' ? JSON.parse(settings.data) : settings.data);
-    if (delivery?.policies === 'Disposable preview only. No actual purchase.') {
+    const recognized = delivery?.policies === 'Disposable preview only. No actual purchase.';
+    if (process.argv.includes('--repair-checkout')) {
+      if (!recognized) throw new Error('Checkout repair only applies to a recognized disposable Mirbahçe demo.');
+      const data = typeof site.data === 'string' ? JSON.parse(site.data) : site.data;
+      installPreviewNotice(data);
+      await cx.execute('UPDATE site SET data=? WHERE id=1', [JSON.stringify(data)]);
+      if (!delivery.enabled || !delivery.pickup && !delivery.delivery) {
+        delivery.enabled = true;
+        if (!delivery.pickup && !delivery.delivery) delivery.pickup = true;
+        if (delivery.pickup && !delivery.pickupAddress) delivery.pickupAddress = 'Mirbahçe QA showroom';
+        await cx.execute('UPDATE commerce_settings SET data=? WHERE id=1', [JSON.stringify(delivery)]);
+      }
+    }
+    if (recognized) {
       const [migration] = await cx.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('disposable-preview-inherited-prices-500')");
       if (migration.affectedRows) {
         const [rows] = await cx.query("SELECT id,price,data FROM products WHERE price IN ('10.00','500.00') FOR UPDATE");
@@ -53,15 +81,7 @@ try {
     const data = typeof site.data === 'string' ? JSON.parse(site.data) : site.data;
     data.showPrices = true;
     data.currency = 'TRY';
-    const kvkk = data.pages.find(page => page.slug === 'kvkk');
-    if (!kvkk) throw new Error('Preview fixture needs the KVKK page.');
-    kvkk.published = true;
-    kvkk.content.description = {
-      tr: 'Yalnızca test ortamı. Gerçek kişisel veri girmeyin.',
-      en: 'Disposable preview only. Do not enter real personal data.',
-      ar: 'هذه معاينة للاختبار فقط. لا تدخل بيانات شخصية حقيقية.',
-      ru: 'Только тестовый просмотр. Не вводите реальные персональные данные.',
-    };
+    installPreviewNotice(data);
     await cx.execute('UPDATE site SET data=? WHERE id=1', [JSON.stringify(data)]);
     const ids = new Map();
     for (const cat of categories) {

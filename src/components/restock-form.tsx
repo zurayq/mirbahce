@@ -23,8 +23,8 @@ export function RestockForm({ locale, product, variant, noticeHref }: {locale:Lo
       setState(r.ok?'done':'error');
     } catch {setState('error');}
   }
-  return <div className="restock-panel">
-    <h2>{words[0]}</h2>
+  return <details className="restock-panel">
+    <summary className="button button-outline">{words[0]}</summary>
     {state==='done' ? <p role="status">{words[9]}</p> : <form onSubmit={submit}>
       <p>{words[3]} <Link className="text-link" href={noticeHref} target="_blank" rel="noopener noreferrer">{words[5]}</Link></p>
       <fieldset className="restock-channel" aria-label={locale==='tr'?'Bildirim yöntemi':locale==='ar'?'طريقة الإشعار':locale==='ru'?'Способ уведомления':'Notification method'}>
@@ -41,5 +41,5 @@ export function RestockForm({ locale, product, variant, noticeHref }: {locale:Lo
       <button type="submit" className="button button-dark" disabled={state==='pending'}>{words[2]}</button>
       {state==='error' && <p className="form-error" role="alert">{words[4]}</p>}
     </form>}
-  </div>;
+  </details>;
 }

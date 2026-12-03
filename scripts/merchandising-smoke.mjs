@@ -75,7 +75,7 @@ try {
     assert.equal(summary.shipping, shipping);
     assert.equal(summary.total, total);
   }
-  await page.getByRole('button', { name: 'Add to bag', exact: true }).click();
+  await page.getByRole('button', { name: 'Add to cart', exact: true }).click();
   await page.goto(origin + '/en/odeme');
   await page.getByRole('radio', { name: 'Pay on delivery' }).check();
   await page.locator('select').filter({ has: page.locator('option', { hasText: 'Ankara' }) }).selectOption('Ankara');

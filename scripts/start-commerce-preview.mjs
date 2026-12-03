@@ -62,7 +62,9 @@ await run('scripts/init-db.mjs');
 const db = await mysql.createConnection({ ...connectionOptions, database: dbName });
 try {
   const [[products]] = await db.query('SELECT COUNT(*) AS total FROM products');
-  await run('scripts/seed-preview.mjs', ['--disposable', ...(Number(products.total) ? ['--refresh-defaults'] : [])]);
+  const existing = Number(products.total) > 0;
+  const repair = existing && process.argv.includes('--repair-checkout');
+  await run('scripts/seed-preview.mjs', ['--disposable', ...(existing ? ['--refresh-defaults'] : []), ...(repair ? ['--repair-checkout'] : [])]);
   const [[admins]] = await db.query('SELECT COUNT(*) AS total FROM admins');
   const adminEmail = 'preview@example.invalid';
   // This credential is generated only for the separate preview database.
@@ -78,6 +80,6 @@ try {
 } finally {
   await db.end();
 }
-console.log('Commerce demo: ' + origin + '/en/urun/perforated-plastic-crate');
+console.log('Commerce demo: ' + origin + '/en/urun/tokyo-set-spg-t035');
 console.log('Demo prices and stock only. Your regular database is unchanged; no live email is sent.');
 await run('node_modules/next/dist/bin/next', ['dev', '--hostname', '127.0.0.1', '--port', String(port)]);

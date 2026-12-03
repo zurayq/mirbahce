@@ -39,7 +39,6 @@ export function VariantShowcase({
   placeholder,
   wholesale,
   restockAvailable,
-  onlineOrder,
 }: {
   locale: Locale;
   item: Omit<BasketItem, 'variant' | 'variantName' | 'quantity'>;
@@ -54,7 +53,6 @@ export function VariantShowcase({
   noticeHref?: string;
   placeholder: boolean;
   restockAvailable: boolean;
-  onlineOrder: boolean;
   wholesale: {
     minimum: number;
     increment: number;
@@ -79,9 +77,8 @@ export function VariantShowcase({
   const quick = whatsApp(number, message);
   const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
   const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Order on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
-  const canOrder = onlineOrder && !option.unavailable && Boolean(option.price);
+  const canAddToCart = !option.unavailable;
   const unavailableHelp = { tr: 'Stok durumunu sorun', en: 'Ask about availability', ar: 'استفسر عن التوفر', ru: 'Узнать о наличии' }[locale];
-  const webRequest = { tr: 'Siteden talep oluştur', en: 'Send a request on the website', ar: 'أرسل طلبًا عبر الموقع', ru: 'Оставить заявку на сайте' }[locale];
   const quotePath = '/' + locale + '/teklif?' + new URLSearchParams({
     product: item.slug, variant: option.id, quantity: String(quantity),
   });
@@ -172,7 +169,7 @@ export function VariantShowcase({
                 }}
                 label={loc(copy.quantity, locale)}
               />}
-              {canOrder && <button
+              {canAddToCart && <button
                 className="button button-dark"
                 onClick={() =>
                   setAdded(
@@ -191,7 +188,6 @@ export function VariantShowcase({
               >
                 {saleText(locale, added ? 'added' : 'add')}
               </button>}
-              {!canOrder && !option.unavailable && <Link className="button button-dark" href={quotePath}>{webRequest}</Link>}
               {number && !option.unavailable && (
                 <a className="button product-wa-order" href={quick} target="_blank" rel="noopener noreferrer">
                   {waOrder}
@@ -203,7 +199,7 @@ export function VariantShowcase({
             ) : option.unavailable ? (
               <Link className="button button-outline" href={quotePath}>{unavailableHelp}</Link>
             ) : null}
-            {canOrder && <Link className="text-link" href={quotePath}>{bulkLabel}</Link>}
+            {canAddToCart && <Link className="text-link" href={quotePath}>{bulkLabel}</Link>}
             {fulfillment}
           </div>
         )}

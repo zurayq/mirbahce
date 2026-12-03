@@ -42,8 +42,19 @@
   border: 2px solid var(--green);
 }
 .product-swatch.unavailable {
-  opacity: 0.5;
+  color: #4b4b4b;
   text-decoration: line-through;
+}
+.product-swatch.unavailable > span { position: relative; }
+.product-swatch.unavailable > span::after {
+  content: "";
+  position: absolute;
+  inset-inline: 2px;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: #242424;
+  box-shadow: 0 0 0 1px #fff9;
+  transform: rotate(-45deg);
 }
 .mobile-commerce-contact {
   display: none;
