@@ -29,15 +29,15 @@ try {
     const [[settings]] = await cx.query('SELECT data FROM commerce_settings WHERE id=1 FOR UPDATE');
     const delivery = settings && (typeof settings.data === 'string' ? JSON.parse(settings.data) : settings.data);
     if (delivery?.policies === 'Disposable preview only. No actual purchase.') {
-      const [migration] = await cx.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('disposable-preview-prices-500')");
+      const [migration] = await cx.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('disposable-preview-inherited-prices-500')");
       if (migration.affectedRows) {
-        const [rows] = await cx.query("SELECT id,price,data FROM products WHERE price='10.00' FOR UPDATE");
+        const [rows] = await cx.query("SELECT id,price,data FROM products WHERE price IN ('10.00','500.00') FOR UPDATE");
         const known = new Set(products.map(product => product.id));
         for (const row of rows) {
           if (!known.has(row.id)) continue;
           const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
-          data.variants = (data.variants ?? []).map(variant => variant.price === '10.00'
-            ? { ...variant, price: '500.00' } : variant);
+          data.variants = (data.variants ?? []).map(variant => variant.price === row.price
+            ? { ...variant, price: undefined } : variant);
           await cx.execute('UPDATE products SET price=?,data=? WHERE id=?', ['500.00', JSON.stringify(data), row.id]);
         }
         const region = delivery.regions?.find(item => item.name === 'Ankara' && item.fee === '0.00');
@@ -83,7 +83,7 @@ try {
       const units = packageSpec?.value.tr?.trim().match(/^(\d+)(?:\s+(?:adet|pcs?|pieces?))?$/i)?.[1];
       const packageSize = previewPackage(data.packageSize) ?? previewPackage(Number(units)) ?? 1;
       const variants = (data.variants ?? []).map(variant => ({
-        ...variant, price, priceVisible: true,
+        ...variant, price: undefined, priceVisible: true,
         packageSize: previewPackage(variant.packageSize) ?? packageSize, availability: undefined,
       }));
       const available = variants.filter(variant => variant.published !== false);
@@ -104,7 +104,7 @@ try {
         emails: Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM),
       }),
     ]);
-    await cx.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('disposable-preview-prices-500')");
+    await cx.execute("INSERT IGNORE INTO app_migrations (name) VALUES ('disposable-preview-inherited-prices-500')");
     await cx.commit();
     console.log(`Seeded ${products.length} products at ₺500 with one preview package per product and ₺200 demo delivery.`);
   }
