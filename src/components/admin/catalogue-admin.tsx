@@ -82,6 +82,9 @@ export function ProductEditor({
   }
   return (
     <div className="admin-stack studio-product" data-section={section}>
+      {!publicSpecifications(data, 'tr').some(isDimensionSpec) && (
+        <p className="admin-dimensions-notice"><span aria-hidden="true">•</span> Ürün ölçüleri mevcut değil.</p>
+      )}
       <div className="admin-actions studio-product-toolbar">
         {section !== 'translations' && <LocaleTabs value={locale} onChange={setLocale} />}
         {initial?.status === 'published' && (
@@ -213,7 +216,6 @@ export function ProductEditor({
       </Card>
       <Card className="studio-product-section" data-panel="price">
         <h2>Fiyat ve stok</h2>
-        {draft.price === null && <p className="admin-field-note">Ortak fiyat henüz belli değilse boş bırakabilirsiniz.</p>}
         {initial && <Button asChild variant="secondary"><Link href={'/admin/stok?q=' + encodeURIComponent(data.sku || data.name.tr)}>Varyant fiyatları ve stok</Link></Button>}
         <div className="admin-two">
           <Field
@@ -321,9 +323,6 @@ export function ProductEditor({
       </Card>
       <Card className="studio-product-section" data-panel="specs">
         <h2>Teknik özellikler</h2>
-        {!publicSpecifications(data, 'tr').some(isDimensionSpec) && (
-          <p className="admin-field-note">Ölçüler henüz doğrulanmadıysa boş bırakabilirsiniz.</p>
-        )}
         {data.specs.map((spec, index) => (
           <div key={index} className="ordered-row">
             <div className="admin-two">

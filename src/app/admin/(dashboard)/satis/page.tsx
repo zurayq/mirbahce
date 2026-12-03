@@ -12,7 +12,7 @@ export default async function Page() {
         <h1>Satış Ayarları</h1>
       </div>
       {!checkoutPrivacyNotice(store, 'tr') && (
-        <p className="admin-field-note">Online sipariş için onaylı KVKK Aydınlatma Metni yayınlanmalıdır. <Link href="/admin/site">Siteyi Düzenle</Link></p>
+        <p role="status">Online sipariş için onaylı KVKK Aydınlatma Metni yayınlanmalıdır. <Link href="/admin/site">Siteyi Düzenle</Link></p>
       )}
       <SalesForm settings={settings} />
     </section>

@@ -28,6 +28,7 @@ try {
   if (Number(existing)) throw new Error('Preview seed only runs against an empty catalogue.');
   const data = typeof site.data === 'string' ? JSON.parse(site.data) : site.data;
   data.showPrices = true;
+  data.currency = 'TRY';
   const kvkk = data.pages.find(page => page.slug === 'kvkk');
   if (!kvkk) throw new Error('Preview fixture needs the KVKK page.');
   kvkk.published = true;
@@ -47,19 +48,28 @@ try {
     const [[stored]] = await cx.execute('SELECT id FROM categories WHERE slug=?',[cat.slug]);
     ids.set(cat.slug, stored.id);
   }
-  for (const [index, product] of products.entries()) {
-    const price = (150 + index * 15).toFixed(2);
-    const variants = product.data.variants ?? [];
+  // Inventory is stored in pieces. Seed one package in total per product,
+  // on its first published option. Without a declared size use one QA piece.
+  const previewPackage = (value) =>
+    Number.isSafeInteger(value) && value > 0 && value <= 100_000_000 ? value : null;
+  for (const product of products) {
+    const price = '10.00';
+    const { data } = product;
+    const packageSpec = data.specs.find(spec => /^(paket adedi|paketteki adet|paket içi)$/i.test(spec.label.tr.trim()));
+    const units = packageSpec?.value.tr?.trim().match(/^(\d+)(?:\s+(?:adet|pcs?|pieces?))?$/i)?.[1];
+    const packageSize = previewPackage(data.packageSize) ?? previewPackage(Number(units)) ?? 1;
+    const variants = (data.variants ?? []).map(variant => ({
+      ...variant, price, priceVisible: true,
+      packageSize: previewPackage(variant.packageSize) ?? packageSize, availability: undefined,
+    }));
     const available = variants.filter(variant => variant.published !== false);
     await cx.execute('INSERT INTO products (id,slug,category_id,status,featured,price,price_visible,data) VALUES (?,?,?,?,?,?,1,?)', [
       product.id, product.slug, ids.get(product.category), product.status, product.featured, price,
-      JSON.stringify({ ...product.data, availability: '', wholesale: undefined, packageSize: 1, variants: variants.map(variant => ({
-        ...variant, price, priceVisible: true, packageSize: 1, availability: undefined,
-      })) }),
+      JSON.stringify({ ...data, availability: '', wholesale: undefined, packageSize, variants }),
     ]);
-    for (const [position, variant] of (available.length ? available : [{ id: '' }]).entries()) {
+    for (const [position, variant] of (variants.length ? available : [{ id: '', packageSize }]).entries()) {
       await cx.execute('INSERT INTO inventory (product_id,variant,quantity,threshold,tracking,exact_public) VALUES (?,?,?,0,1,0)',
-        [product.id, variant.id, position === 0 ? 1 : 0]);
+        [product.id, variant.id, position === 0 ? variant.packageSize : 0]);
     }
   }
   await cx.execute('INSERT INTO commerce_settings (id,data) VALUES (1,?) ON DUPLICATE KEY UPDATE data=VALUES(data)', [
@@ -71,7 +81,7 @@ try {
     }),
   ]);
   await cx.commit();
-  console.log(`Seeded ${products.length} products with preview prices and stock only.`);
+  console.log(`Seeded ${products.length} products at ₺10 with one preview package per product.`);
 } catch (error) {
   await cx.rollback();
   throw error;

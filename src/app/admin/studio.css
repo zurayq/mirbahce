@@ -176,5 +176,6 @@
   .studio-shell .studio-public-link { min-height:40px; }
 }
 
-/* Subtle admin guidance, not a validation error. */
-.studio-shell .admin-field-note { margin:0; color:#9b392e; font-size:.8rem; line-height:1.45; }
+/* Compact editorial reminder above the product controls. */
+.studio-product .admin-dimensions-notice { display:flex; align-items:center; gap:.4rem; margin:0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+.admin-dimensions-notice > span { color:#a53b30; font-size:1.12em; line-height:1; }
