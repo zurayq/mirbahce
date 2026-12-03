@@ -45,7 +45,7 @@ try {
     await cx.execute('INSERT INTO products (id,slug,category_id,status,featured,price,price_visible,data) VALUES (?,?,?,?,?,?,1,?)', [
       product.id, product.slug, ids.get(product.category), product.status, product.featured, price,
       JSON.stringify({ ...product.data, availability: '', wholesale: undefined, packageSize: 1, variants: variants.map(variant => ({
-        ...variant, price, priceVisible: true, packageSize: 1, availability: '',
+        ...variant, price, priceVisible: true, packageSize: 1, availability: undefined,
       })) }),
     ]);
     for (const [position, variant] of (available.length ? available : [{ id: '' }]).entries()) {
