@@ -17,7 +17,6 @@ export type DisplayOption = {
   name: string;
   hex?: string;
   gallery: Asset[];
-  sku: string;
   price: string;
   original: string;
   availability: string;
@@ -103,7 +102,6 @@ export function VariantShowcase({
       <div className="product-info">
         {category && <p className="eyebrow">{category}</p>}
         <h1>{item.name}</h1>
-        {option.sku && <p className="sku">{option.sku}</p>}
         {description && <p className="product-lede">{description}</p>}
         {dimensions}
         {options.some((row) => row.id) && (

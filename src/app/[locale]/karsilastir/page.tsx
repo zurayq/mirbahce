@@ -1,5 +1,5 @@
 import { publicSpecifications } from '@/lib/public-product';
-import { productPhotos } from '@/lib/product-photos';
+import { productCoverPhotos } from '@/lib/product-photos';
 import Link from 'next/link';
 import { Picture } from '@/components/pictures';
 import { documentCopy } from '@/lib/document-copy';
@@ -36,7 +36,7 @@ export default async function Comparison({ params, searchParams }: Props) {
         <thead><tr><th scope="col">{words.item}</th>{chosen.map(item => <th scope="col" key={item.id}>
           <Link href={url + item.slug}>
             <span className="comparison-photo">
-              <Picture image={productPhotos(item.data.gallery, item.data.studio, item.data.lifestyle).all[0]} locale={locale} sizes="(max-width: 600px) 34vw, 180px" decorative />
+              <Picture image={productCoverPhotos(item.data).all[0]} locale={locale} sizes="(max-width: 600px) 34vw, 180px" decorative />
             </span>
             {loc(item.data.name, locale)}
           </Link>

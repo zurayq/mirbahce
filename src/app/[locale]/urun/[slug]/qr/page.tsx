@@ -23,7 +23,6 @@ export default async function ProductLabel({ params, searchParams }: {
     <div className="document-heading"><div><p className="eyebrow">Mirbahçe</p><h1>{documentCopy[locale].qr}</h1></div><PrintAction locale={locale} /></div>
     <article><h2>{loc(item.data.name, locale)}</h2>
       {option && <p>{loc(option.name, locale)}</p>}
-      {(option?.sku || item.data.sku) && <p><bdi>{option?.sku || item.data.sku}</bdi></p>}
       <Image src={source} unoptimized width={220} height={220} alt={documentCopy[locale].qr} />
       <Link href={href}><bdi>{url}</bdi></Link>
     </article>

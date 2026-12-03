@@ -8,6 +8,7 @@ import {
   translatedLocales,
   categoryDescription,
 } from '@/lib/seo';
+import { isLegacyPhotoPath } from '@/lib/product-photos';
 import { activeCategories, publicSite } from '@/lib/store';
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -41,7 +42,7 @@ export async function generateMetadata({
     categoryDescription(name, item.data.description, locale),
     item.data.seo,
     translatedLocales(item.data.name, settings),
-    item.data.image.src,
+    isLegacyPhotoPath(item.data.image.src) ? undefined : item.data.image.src,
   );
   if (
     item.data.placeholder ||

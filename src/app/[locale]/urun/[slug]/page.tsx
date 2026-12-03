@@ -1,4 +1,4 @@
-import { productPhotos } from "@/lib/product-photos";
+import { productCoverPhotos, productPhotos } from "@/lib/product-photos";
 import Link from "next/link";
 import Image from "next/image";
 import { restockAvailable } from "@/lib/restock";
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     loc(data.short, locale) || loc(data.description, locale),
     data.seo,
     translatedLocales(data.name, settings),
-    productPhotos(data.gallery,data.studio,data.lifestyle).all[0]?.src,
+    productCoverPhotos(data).all[0]?.src,
   );
   if (data.placeholder) result.robots = { index: false, follow: true };
   return result;
@@ -119,7 +119,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       offerPrice: optionPrice?.final,
       schemaAvailability: availabilityUri(status),
       gallery: (() => {
-        const cover=productPhotos(data.gallery,data.studio,data.lifestyle);
+        const cover=productCoverPhotos(data);
         if (!item) return cover.all;
         const variant=productPhotos(item.gallery ?? [],undefined,item.lifestyle);
         if (variant.studio) return variant.all;
@@ -184,7 +184,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     '@context': 'https://schema.org',
     name, url,
     description: loc(data.short, locale) || loc(data.description, locale).slice(0,1000),
-    image: productPhotos(data.gallery,data.studio,data.lifestyle).all.map(asset=>imageUrl(asset.src)),
+    image: productCoverPhotos(data).all.map(asset=>imageUrl(asset.src)),
     category: category ? loc(category.data.name, locale) : undefined,
     additionalProperty: specs.map(spec=>({
       '@type':'PropertyValue', name:loc(spec.label,locale), value:loc(spec.value,locale),

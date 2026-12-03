@@ -18,6 +18,7 @@ import { rows } from '@/lib/db';
 import { verifiedAvailability, type Inventory } from '@/lib/stock';
 import { saleText } from '@/lib/checkout-copy';
 import { normalizeSearch, productMatches, publicSpecifications } from '@/lib/public-product';
+import { isLegacyPhotoPath, productCoverPhotos } from '@/lib/product-photos';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 export const first = (query: SearchParams, key: string) =>
@@ -57,6 +58,11 @@ export async function Catalogue({
   const list = items.filter((product) =>
     !categoryScope || (product.categoryId && categoryScope.has(product.categoryId)),
   );
+  const configuredCover = item?.data.image;
+  const categoryCover = !item ? undefined :
+    configuredCover?.src && !isLegacyPhotoPath(configuredCover.src) ? configuredCover :
+    items.filter(product => product.categoryId && scope?.has(product.categoryId) && !product.data.placeholder)
+      .map(product => productCoverPhotos(product.data).studio).find(Boolean);
   const choices = [
     ...new Set(
       list.flatMap((product) =>
@@ -165,7 +171,7 @@ export async function Catalogue({
       <Breadcrumbs trail={trail} />
       <div
         className={
-          'catalogue-intro' + (item?.data.image.src ? ' illustrated' : '')
+          'catalogue-intro' + (categoryCover ? ' illustrated' : '')
         }
       >
         <div>
@@ -176,10 +182,10 @@ export async function Catalogue({
             <Link href={base + '/karsilastir'}>{documentCopy[locale].compare}</Link>
           </div>
         </div>
-        {item?.data.image.src && (
+        {categoryCover && (
           <div className="catalogue-cover">
             <Picture
-              image={item.data.image}
+              image={categoryCover}
               locale={locale}
               sizes="(max-width: 680px) 100vw, 35vw"
             />

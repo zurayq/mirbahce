@@ -1,5 +1,6 @@
 import type { Card } from '@/components/showroom';
 import type { Asset, Category, Locale } from './model';
+import { isLegacyPhotoPath } from './product-photos';
 
 export const homeLabels = {
   tr: { viewCategory: 'Tüm ürünleri gör', shortcuts: 'Ürün kategorileri', featured: 'Öne Çıkan Ürünler', explore: 'Tümünü keşfet', previous: 'Önceki ürünler', next: 'Sonraki ürünler', directions: 'Yol tarifi al', map: 'Konum haritası' },
@@ -12,7 +13,7 @@ const order = ['bahce-mobilyalari', 'cadirlar', 'pergolalar', 'plastik-paletler'
 const illustrated = new Set(['bahce-mobilyalari', 'cadirlar', 'plastik-paletler', 'plastik-urunler', 'sandalye', 'masa', 'setler', 'sezlong', 'tabure']);
 
 export function shortcutIllustration(category: Category): Asset | undefined {
-  if (category.data.shortcutImage?.src) return category.data.shortcutImage;
+  if (category.data.shortcutImage?.src && !isLegacyPhotoPath(category.data.shortcutImage.src)) return category.data.shortcutImage;
   if (illustrated.has(category.slug)) return {
     src: '/assets/categories/shortcut-' + category.slug + '.webp',
     alt: category.data.name,

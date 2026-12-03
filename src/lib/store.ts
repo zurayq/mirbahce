@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import Decimal from 'decimal.js';
+import { normalizeReviewedProductMedia } from './product-photos';
 import type { PoolConnection } from 'mysql2/promise';
 import { json, rows } from './db';
 import {
@@ -54,7 +55,7 @@ export const readProduct = (row: ProductDb): Product => ({
   price: row.price,
   discount: row.discount_price,
   priceVisible: Boolean(row.price_visible),
-  data: json(row.data),
+  data: normalizeReviewedProductMedia(json(row.data)),
   updatedAt: utc(row.updated_at),
 });
 export const site = cache(async (cx?: PoolConnection) => {

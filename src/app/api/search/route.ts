@@ -1,4 +1,4 @@
-import { isLegacyPhotoPath, productPhotos } from '@/lib/product-photos';
+import { isLegacyPhotoPath, productCoverPhotos } from '@/lib/product-photos';
 import { isLocale, loc } from '@/lib/model';
 import { catalogue, publicSite } from '@/lib/store';
 import { normalizeSearch, productMatches } from '@/lib/public-product';
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       .map((item) => ({
         name: loc(item.data.name, lang),
         slug: item.slug,
-        image: productPhotos(item.data.gallery,item.data.studio,item.data.lifestyle).all[0],
+        image: productCoverPhotos(item.data).all[0],
       })),
     categories: cats
       .filter((item) =>

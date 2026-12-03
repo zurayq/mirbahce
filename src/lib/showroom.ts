@@ -1,4 +1,4 @@
-import { productPhotos } from "./product-photos";
+import { productCoverPhotos, productPhotos } from "./product-photos";
 import {
   catalogue,
   campaigns,
@@ -28,7 +28,7 @@ export function toCard(
   stock: Inventory[] = [],
 ): Card {
   const price = publicPrice(product, settings, active, cats);
-  const cover = productPhotos(product.data.gallery,product.data.studio,product.data.lifestyle);
+  const cover = productCoverPhotos(product.data);
   const variants = product.data.variants.filter(item => item.published !== false);
   const soldOut = (variants.length ? variants : [undefined]).every(variant =>
     verifiedAvailability(stock.find(row => row.product_id === product.id && row.variant === (variant?.id || '')),

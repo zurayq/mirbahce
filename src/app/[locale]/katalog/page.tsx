@@ -1,4 +1,4 @@
-import { productPhotos } from '@/lib/product-photos';
+import { productCoverPhotos } from '@/lib/product-photos';
 import Link from 'next/link';
 import { Picture } from '@/components/pictures';
 import { PrintAction } from '@/components/print-document';
@@ -25,9 +25,8 @@ export default async function CatalogueDocument({ params }: Props) {
           const { data } = item;
           const colours = data.variants.filter(variant => variant.published !== false);
           return <article key={item.id}>
-            <div className="document-photo"><Picture image={productPhotos(data.gallery, data.studio, data.lifestyle).all[0]} locale={locale} sizes="200px" /></div>
+            <div className="document-photo"><Picture image={productCoverPhotos(data).all[0]} locale={locale} sizes="200px" /></div>
             <div><h3><Link href={'/' + locale + '/urun/' + item.slug}>{loc(data.name, locale)}</Link></h3>
-              {data.sku && <bdi>{data.sku}</bdi>}
               <p>{loc(data.short, locale)}</p>
               {colours.length > 0 && <small>{colours.map(item => loc(item.name, locale)).join(' · ')}</small>}
             </div>

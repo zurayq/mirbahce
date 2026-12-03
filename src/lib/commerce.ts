@@ -1,4 +1,4 @@
-import { productPhotos } from './product-photos';
+import { productCoverPhotos, productPhotos } from './product-photos';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import Decimal from 'decimal.js';
 import type { PoolConnection } from 'mysql2/promise';
@@ -194,7 +194,7 @@ export async function review(
       sku: variant?.sku || product.data.sku,
       image:
         productPhotos(variant?.gallery ?? [],undefined,variant?.lifestyle).all[0]?.src ||
-        productPhotos(product.data.gallery,product.data.studio,product.data.lifestyle).all[0]?.src ||
+        productCoverPhotos(product.data).all[0]?.src ||
         '',
       list: price.base,
       unit,
