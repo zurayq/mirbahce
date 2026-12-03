@@ -145,7 +145,7 @@ try {
   const [[unique]]=await db.execute('SELECT COUNT(*) AS n FROM restock_alerts WHERE product_id=? AND variant=?',[id,variant]);
   pass('Repeat restock signup creates exactly one alert',Number(unique.n)===1);
   await phone.goto(origin+tent,{waitUntil:'networkidle'});
-  pass('Sold-out product stays visible with an alert but cannot order',await phone.getByText('Notify me when it’s back',{exact:true}).isVisible()&&await phone.getByRole('button',{name:/add to bag/i}).isDisabled()&&await phone.getByRole('link',{name:'Order on WhatsApp'}).count()===0);
+  pass('Sold-out product stays visible with an alert but cannot order',await phone.getByText('Notify me when it’s back',{exact:true}).isVisible()&&await phone.getByRole('button',{name:/add to bag/i}).count()===0&&await phone.getByRole('link',{name:'Order on WhatsApp'}).count()===0);
   const orderUpdate=(status)=>admin.post('/api/admin/commerce',{data:{kind:'order',id:input.id,status,paid:false,notes:''}});
   await data(await orderUpdate('accepted'),200);
   pass('Admin acceptance does not double-decrement stock',await qty(id,variant)===0);

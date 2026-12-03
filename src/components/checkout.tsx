@@ -14,9 +14,11 @@ const CheckoutMap=dynamic(()=>import('./checkout-map').then(module=>module.Check
 export function Checkout({
   locale,
   settings,
+  privacy,
 }: {
   locale: Locale;
   settings: SaleSettings;
+  privacy: boolean;
 }) {
   const basket = useBasket();
   const items = basket.filter(item=>Boolean(item.priceLabel));
@@ -223,7 +225,7 @@ export function Checkout({
           {text('notes')}
           <textarea name="message" maxLength={3500} />
         </label>
-        <p className="checkout-privacy"><Link href={'/'+locale+'/kurumsal/gizlilik'}>{{tr:'Gizlilik bilgileri',en:'Privacy information',ar:'معلومات الخصوصية',ru:'Информация о конфиденциальности'}[locale]}</Link></p>
+        {privacy && <p className="checkout-privacy"><Link href={'/'+locale+'/kurumsal/gizlilik'}>{{tr:'Gizlilik bilgileri',en:'Privacy information',ar:'معلومات الخصوصية',ru:'Информация о конфиденциальности'}[locale]}</Link></p>}
         </div>
       <section className="quote-summary" aria-live="polite">
         <h2>{text('orderSummary')}</h2>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { documentCopy } from '@/lib/document-copy';
-import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { copy } from '@/lib/copy';
 import { loc, type Category, type Locale, type PublicSite } from '@/lib/model';
 import {
@@ -17,16 +17,11 @@ import { Picture } from './pictures';
 import { rows } from '@/lib/db';
 import { verifiedAvailability, type Inventory } from '@/lib/stock';
 import { saleText } from '@/lib/checkout-copy';
+import { normalizeSearch, productMatches, publicSpecifications } from '@/lib/public-product';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 export const first = (query: SearchParams, key: string) =>
   (Array.isArray(query[key]) ? query[key][0] : query[key]) || '';
-const normalize = (value: string) =>
-  value
-    .toLocaleLowerCase('tr')
-    .replaceAll('ı', 'i')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '');
 const pageLength = 16;
 export async function Catalogue({
   item,
@@ -59,86 +54,51 @@ export async function Catalogue({
   const colour = first(query, 'colour').slice(0, 150);
   const availability = first(query, 'availability');
   const maxPrice = first(query, 'maxPrice').slice(0, 16);
+  const list = items.filter((product) =>
+    !categoryScope || (product.categoryId && categoryScope.has(product.categoryId)),
+  );
   const choices = [
     ...new Set(
-      items.flatMap((product) =>
+      list.flatMap((product) =>
         product.data.variants
           .filter((option) => option.published !== false && option.hex)
-          .map((option) => loc(option.name, locale)),
+          .map((option) => loc(option.name, locale)).filter(Boolean),
       ),
     ),
-  ].sort();
-  const list = items.filter(
-    (product) =>
-      !categoryScope ||
-      (product.categoryId && categoryScope.has(product.categoryId)),
-  );
-  const attributes = [
-    ...new Set(
-      list.flatMap((product) =>
-        product.data.specs.map((spec) => loc(spec.label, locale)),
-      ),
-    ),
-  ]
-    .slice(0, 130)
-    .sort((a, b) => a.localeCompare(b, locale));
-  const keywords = normalize(input).split(/\s+/).filter(Boolean);
+  ].sort((a, b) => a.localeCompare(b, locale));
+  const specs = new Map(list.map(product => [product.id, publicSpecifications(product.data, locale)]));
+  const attributes = [...new Set([...specs.values()].flatMap(rows =>
+    rows.map(spec => loc(spec.label, locale)),
+  ))].sort((a, b) => a.localeCompare(b, locale)).slice(0, 130);
+  const keywords = normalizeSearch(input, locale).split(/\s+/).filter(Boolean);
+  const variantFilter = Boolean(colour || availability || (settings.showPrices && maxPrice));
+  const priceSort = settings.showPrices && (sorting === 'price-up' || sorting === 'price-down');
+  const selected = new Map<string, { variant: string; price: number | null }>();
+  const inventoryByOption = new Map(stock.map(row => [row.product_id + ':' + row.variant, row]));
   const filtered = list.filter((product) => {
     const data = product.data;
-    if (keywords.length) {
-      const haystack = normalize(
-        [
-          loc(data.name, locale),
-          data.name.tr,
-          data.sku,
-          loc(data.short, locale),
-          ...data.specs.flatMap((spec) => [
-            loc(spec.label, locale),
-            loc(spec.value, locale),
-          ]),
-        ].join(' '),
-      );
-      if (!keywords.every((word) => haystack.includes(word))) return false;
-    }
-    const variants = data.variants.filter(
-      (option) => option.published !== false,
-    );
+    if (!productMatches(data, keywords, locale)) return false;
+    if ((attr || value) && !specs.get(product.id)?.some(spec =>
+      (!attr || loc(spec.label, locale) === attr) &&
+      (!value || normalizeSearch(loc(spec.value, locale), locale).includes(normalizeSearch(value, locale))),
+    )) return false;
+    if (!variantFilter && !priceSort) return true;
+    const variants = data.variants.filter(option => option.published !== false);
     const options = data.variants.length ? variants : [undefined];
-    if (
-      (colour || availability || (settings.showPrices && maxPrice)) &&
-      !options.some((option) => {
-        const inventory = stock.find(
-          (row) =>
-            row.product_id === product.id && row.variant === (option?.id || ''),
-        );
-        const actual = verifiedAvailability(
-          inventory,
-          data.availability, option?.availability,
-        );
-        const price = publicPrice(
-          product,
-          settings,
-          active,
-          cats,
-          { variant: option },
-        );
-        return (
-          (!colour || (option?.hex && loc(option.name, locale) === colour)) &&
-          (!availability || availability === actual) &&
-          (!settings.showPrices ||
-            !maxPrice ||
-            (price && Number(price.final) <= Number(maxPrice)))
-        );
-      })
-    )
-      return false;
-    if (!attr && !value) return true;
-    return data.specs.some(
-      (spec) =>
-        (!attr || loc(spec.label, locale) === attr) &&
-        (!value ||
-          normalize(loc(spec.value, locale)).includes(normalize(value))),
-    );
+    const matched = options.flatMap(option => {
+      const inv = inventoryByOption.get(product.id + ':' + (option?.id || ''));
+      const actual = verifiedAvailability(inv, data.availability, option?.availability);
+      const price = publicPrice(product, settings, active, cats, { variant: option });
+      if (
+        (colour && (!option?.hex || loc(option.name, locale) !== colour)) ||
+        (availability && availability !== actual) ||
+        (settings.showPrices && maxPrice && (!price || !(Number(price.final) <= Number(maxPrice))))
+      ) return [];
+      return [{ variant: option?.hex ? option.id : '', price: price ? Number(price.final) : null }];
+    });
+    if (priceSort) matched.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    if (matched[0]) selected.set(product.id, matched[0]);
+    return !variantFilter || Boolean(matched.length);
   });
   if (sorting === 'latest')
     filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -146,21 +106,11 @@ export async function Catalogue({
     filtered.sort((a, b) =>
       loc(a.data.name, locale).localeCompare(loc(b.data.name, locale), locale),
     );
-  if (
-    (sorting === 'price-up' || sorting === 'price-down') &&
-    settings.showPrices
-  ) {
-    const prices = new Map(
-      filtered.map((product) => {
-        const price = publicPrice(product, settings, active, cats);
-        return [product.id, price ? Number(price.final) : null];
-      }),
-    );
+  if (priceSort) {
     filtered.sort((a, b) => {
-      const av = prices.get(a.id),
-        bv = prices.get(b.id);
-      if (av == null || bv == null)
-        return av == null ? (bv == null ? 0 : 1) : -1;
+      const av = selected.get(a.id)?.price;
+      const bv = selected.get(b.id)?.price;
+      if (av == null || bv == null) return av == null ? (bv == null ? 0 : 1) : -1;
       return sorting === 'price-up' ? av - bv : bv - av;
     });
   }
@@ -171,7 +121,10 @@ export async function Catalogue({
   );
   const shown = filtered
     .slice((current - 1) * pageLength, current * pageLength)
-    .map((product) => toCard(product, settings, active, cats, locale, stock));
+    .map((product) => ({
+      ...toCard(product, settings, active, cats, locale, stock),
+      initialVariant: selected.get(product.id)?.variant,
+    }));
   const trail = [
     { label: loc(copy.home, locale), path: base },
     { label: loc(copy.all, locale), path: base + '/urunler' },
@@ -199,6 +152,14 @@ export async function Catalogue({
         page: String(index),
       }).filter(([, v]) => Boolean(v)),
     );
+  const filterCount = [chosen, attr, value, colour, availability, settings.showPrices && maxPrice, sorting].filter(Boolean).length;
+  const hasFilters = Boolean(input || filterCount);
+  const labels = {
+    tr: ['Filtreler ve sıralama', 'Uygula', 'Ara'],
+    en: ['Filters and sorting', 'Apply filters', 'Search'],
+    ar: ['التصفية والترتيب', 'تطبيق الفلاتر', 'بحث'],
+    ru: ['Фильтры и сортировка', 'Применить', 'Найти'],
+  }[locale];
   return (
     <main className="shell catalogue-page">
       <Breadcrumbs trail={trail} />
@@ -240,9 +201,8 @@ export async function Catalogue({
           ))}
         </nav>
       )}
-      <form action={path} className="filters">
-        <div className="filter-search">
-          <Search size={19} />
+      <form action={path} className="filters catalogue-filters">
+        <div className="catalogue-search-row">
           <input
             type="search"
             defaultValue={input}
@@ -251,7 +211,11 @@ export async function Catalogue({
             aria-label={loc(copy.search, locale)}
             placeholder={loc(copy.searchPlaceholder, locale)}
           />
+          <button className="button button-dark">{labels[2]}</button>
         </div>
+        <details className="catalogue-filter-details" open={filterCount > 0}>
+          <summary>{labels[0]}{filterCount > 0 && <span> ({filterCount})</span>}</summary>
+          <div className="catalogue-filter-fields">
         {!item && (
           <select
             name="category"
@@ -261,7 +225,6 @@ export async function Catalogue({
             <option value="">{loc(copy.categories, locale)}</option>
             {cats.map((cat) => (
               <option key={cat.id} value={cat.slug}>
-                {cat.parentId ? '— ' : ''}
                 {loc(cat.data.name, locale)}
               </option>
             ))}
@@ -341,17 +304,16 @@ export async function Catalogue({
             defaultValue={maxPrice}
           />
         )}
-        <button className="button button-dark">
-          <SlidersHorizontal size={17} />
-          {loc(copy.filter, locale)}
-        </button>
+            <button className="button button-dark">{labels[1]}</button>
+          </div>
+        </details>
       </form>
       <div className="results-head">
         <span>
           {new Intl.NumberFormat(locale).format(filtered.length)}{' '}
           {loc(copy.result, locale)}
         </span>
-        {(input || chosen || sorting || attr || value) && (
+        {hasFilters && (
           <Link className="text-link" href={path}>
             {loc(copy.clear, locale)}
           </Link>
@@ -367,9 +329,11 @@ export async function Catalogue({
               locale,
             )}
           </p>
-          <Link className="button button-outline" href={base + '/iletisim'}>
-            {loc(copy.contact, locale)}
-          </Link>
+          {hasFilters ? (
+            <Link className="button button-outline" href={path}>{loc(copy.clear, locale)}</Link>
+          ) : (
+            <Link className="button button-outline" href={base + '/iletisim'}>{loc(copy.contact, locale)}</Link>
+          )}
         </div>
       )}
       {last > 1 && (

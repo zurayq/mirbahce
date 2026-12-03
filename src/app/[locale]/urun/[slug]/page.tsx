@@ -35,6 +35,7 @@ import {
   publicSite,
   publicUrl,
 } from '@/lib/store';
+import { publicSpecifications } from '@/lib/public-product';
 import { toCard } from '@/lib/showroom';
 // Keep the stored values and their published order; grouped sizes are not
 // assumed to follow a universal width/depth/height convention.
@@ -93,16 +94,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const ancestry = categoryTrail(cats, category);
   const tentSection = ancestry.some((cat) => /(?:^|-)cadir(?:lar|-|$)|(?:^|-)tent(?:s|-|$)/i.test(cat.slug));
   const customTents = { tr: 'Çadırları dilediğiniz tasarım ve renkte üretebiliriz.', en: 'We can make tents in any design and color you choose.', ar: 'يمكننا تصنيع الخيام بأي تصميم ولون تختاره.', ru: 'Изготовим шатры любого дизайна и цвета.' }[locale];
-  const sourceLabel = /^(source|kaynak|источник|المصدر)(?:\s*[:：])?$|source\s*(photo|image|file)|catalogue?\s+source|katalog\s+kaynağı|kaynak\s*(fotoğraf|görsel|dosya)|исходн|источник каталога|الصورة الأصلية|مصدر الكتالوج/i;
-  const sourceFile = /\.(pdf|jpe?g|png|webp)(?:$|[,\s])/i;
-  const specs = data.specs.filter((spec) =>
-    !Object.values(spec.label).some(label=>sourceLabel.test(label.trim())) &&
-    !Object.values(spec.value).some(value=>sourceFile.test(value.trim())));
-  const visibleSpecs = specs.filter((spec) => loc(spec.label, locale)?.trim() && loc(spec.value, locale)?.trim());
-  const dimensions = visibleSpecs.filter((spec) => Object.entries(spec.label).some(
+  const specs = publicSpecifications(data, locale);
+  const dimensions = specs.filter((spec) => Object.entries(spec.label).some(
     ([language, label]) => dimensionLabels.has(label.normalize('NFKC').trim().toLocaleLowerCase(language)),
   ));
-  const otherSpecs = visibleSpecs.filter((spec) => !dimensions.includes(spec));
+  const otherSpecs = specs.filter((spec) => !dimensions.includes(spec));
   const base = '/' + locale;
   const path = base + '/urun/' + product.slug;
   const name = loc(data.name, locale);
@@ -112,6 +108,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
     searchParams,
     sales(),
   ]);
+  const privacy = settings.pages.some(page => page.slug === 'gizlilik' && page.published);
+  const returns = settings.pages.find(page => page.slug === 'teslimat-iade' && page.published);
+  const fulfillmentCopy = {
+    tr: ['Teslimat ve mağazadan teslim', 'Mağazadan teslim alırken ödeyin.', 'Teslimat bölgeleri ve ücretleri'],
+    en: ['Delivery and pickup', 'Pay when you pick up in store.', 'Delivery areas and fees'],
+    ar: ['التوصيل والاستلام', 'ادفع عند الاستلام من المتجر.', 'مناطق التوصيل ورسومه'],
+    ru: ['Доставка и самовывоз', 'Оплата при получении в магазине.', 'Районы и стоимость доставки'],
+  }[locale];
   const variants = data.variants.filter((item) => item.published !== false);
   const options = (variants.length ? variants : [undefined]).map((item) => {
     const inv = stock.find(
@@ -253,7 +257,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         initial={
           options.some((item) => item.id === query.variant)
             ? query.variant!
-            : options[0].id
+            : (options.find(item => !item.unavailable && item.offerPrice) ?? options.find(item => !item.unavailable) ?? options[0]).id
         }
         number={settings.whatsapp}
         floatingWhatsapp={settings.floatingWhatsappEnabled !== false}
@@ -273,6 +277,29 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 </div>
               ))}
             </dl>
+          </section>
+        )}
+        privacy={privacy}
+        fulfillment={(saleSettings.enabled || returns) && (
+          <section className="product-fulfillment">
+            <h2>{fulfillmentCopy[0]}</h2>
+            {saleSettings.enabled && saleSettings.pickup && saleSettings.pickupAddress && (
+              <p>{fulfillmentCopy[1]} <span>{saleSettings.pickupAddress}</span></p>
+            )}
+            {saleSettings.enabled && saleSettings.delivery && saleSettings.regions.length > 0 && (
+              <details>
+                <summary>{fulfillmentCopy[2]}</summary>
+                <dl>
+                  {saleSettings.regions.map(region => (
+                    <div key={region.name}>
+                      <dt>{region.name}</dt>
+                      <dd>{formatMoney(region.fee, settings.currency, locale)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+            {returns && <Link className="text-link" href={base + '/kurumsal/' + returns.slug}>{loc(returns.content.title, locale)}</Link>}
           </section>
         )}
         placeholder={data.placeholder}
@@ -297,15 +324,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </dl>
           </section>
         )}
-        <section>
-          <h2>{{ tr: 'Teslimat', en: 'Delivery', ar: 'التوصيل', ru: 'Доставка' }[locale]}</h2>
-          {saleSettings.enabled && (saleSettings.pickup || saleSettings.delivery) ? (
-            <div className="prose-copy">
-              {saleSettings.pickup && <p>{saleText(locale, 'pickup')} · {saleSettings.pickupAddress}</p>}
-              {saleSettings.delivery && <p>{saleText(locale, 'delivery')} · {saleSettings.regions.map((region) => region.name).join(', ')}</p>}
-            </div>
-          ) : <Link className="text-link" href={base + '/iletisim'}>{loc(copy.contact, locale)}</Link>}
-        </section>
       </div>
       {related.length > 0 && (
         <section className="content-section related">

@@ -1,3 +1,5 @@
+import { publicSpecifications } from '@/lib/public-product';
+import { productPhotos } from '@/lib/product-photos';
 import Link from 'next/link';
 import { Picture } from '@/components/pictures';
 import { documentCopy } from '@/lib/document-copy';
@@ -18,7 +20,7 @@ export default async function Comparison({ params, searchParams }: Props) {
   const bySlug = new Map(available.map(item => [item.slug, item]));
   const chosen = [...new Set(Array.isArray(p) ? p.slice(0, 4) : p ? [p] : [])]
     .flatMap(slug => bySlug.get(slug) || []);
-  const specs = [...new Set(chosen.flatMap(item => item.data.specs.map(spec => loc(spec.label, locale))).filter(Boolean))];
+  const specs = [...new Set(chosen.flatMap(item => publicSpecifications(item.data, locale).map(spec => loc(spec.label, locale))).filter(Boolean))];
   const url = '/' + locale + '/urun/';
   return <main className="shell subpage print-document">
     <h1>{words.compare}</h1>
@@ -33,7 +35,7 @@ export default async function Comparison({ params, searchParams }: Props) {
       <table className="document-table comparison">
         <thead><tr><th scope="col">{words.item}</th>{chosen.map(item => <th scope="col" key={item.id}>
           <Link href={url + item.slug}>
-            <Picture image={item.data.studio?.src ? item.data.studio : item.data.gallery[0]} locale={locale} sizes="240px" />
+            <Picture image={productPhotos(item.data.gallery, item.data.studio, item.data.lifestyle).all[0]} locale={locale} sizes="240px" />
             {loc(item.data.name, locale)}
           </Link>
         </th>)}</tr></thead>
@@ -44,7 +46,7 @@ export default async function Comparison({ params, searchParams }: Props) {
           })}</tr>
           <tr><th scope="row">{words.colour}</th>{chosen.map(item => <td key={item.id}>{item.data.variants.filter(option => option.published !== false).map(option => loc(option.name, locale)).join(' · ') || '—'}</td>)}</tr>
           {specs.map(label => <tr key={label}><th scope="row">{label}</th>{chosen.map(item => {
-            const values = item.data.specs.filter(spec => loc(spec.label, locale) === label).map(spec => loc(spec.value, locale));
+            const values = publicSpecifications(item.data, locale).filter(spec => loc(spec.label, locale) === label).map(spec => loc(spec.value, locale));
             return <td key={item.id}>{values.join(' · ') || '—'}</td>;
           })}</tr>)}
         </tbody>

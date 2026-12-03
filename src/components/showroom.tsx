@@ -40,6 +40,7 @@ export type Card = Pick<Product, 'id' | 'slug' | 'categoryId' | 'featured'> & {
   colours: CardColour[];
   placeholder: boolean;
   soldOut?: boolean;
+  initialVariant?: string;
   variants: boolean;
   original: string;
   price: string;

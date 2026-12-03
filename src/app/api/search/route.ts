@@ -1,6 +1,7 @@
 import { isLegacyPhotoPath, productPhotos } from '@/lib/product-photos';
 import { isLocale, loc } from '@/lib/model';
 import { catalogue, publicSite } from '@/lib/store';
+import { normalizeSearch, productMatches } from '@/lib/public-product';
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = (url.searchParams.get('q') || '').trim().slice(0, 90);
@@ -13,26 +14,12 @@ export async function GET(request: Request) {
   ]);
   if (!settings.languages.includes(lang))
     return Response.json({ products: [], categories: [] });
-  const normalize = (value: string) =>
-    value
-      .toLocaleLowerCase(lang)
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .replaceAll('ı', 'i');
-  const words = normalize(query).split(/\s+/);
+  const words = normalizeSearch(query, lang).split(/\s+/).filter(Boolean);
   const matches = (value: string) =>
-    words.every((word) => normalize(value).includes(word));
+    words.every((word) => normalizeSearch(value, lang).includes(word));
   return Response.json({
     products: items
-      .filter((item) =>
-        matches(
-          loc(item.data.name, lang) +
-            ' ' +
-            item.data.name.tr +
-            ' ' +
-            item.data.sku,
-        ),
-      )
+      .filter(item => !item.data.placeholder && productMatches(item.data, words, lang))
       .slice(0, 8)
       .map((item) => ({
         name: loc(item.data.name, lang),

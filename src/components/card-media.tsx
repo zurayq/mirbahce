@@ -47,7 +47,8 @@ export function CardMedia({
   const name = loc(card.name, locale);
   const path = '/' + locale + '/urun/' + card.slug;
   const studio = card.gallery[0];
-  const [selection, setSelection] = useState('');
+  const [picked, setSelection] = useState<{ initial?: string; id: string }>();
+  const selection = picked && picked.initial === card.initialVariant ? picked.id : card.initialVariant;
   const selected = colours.find((item) => item.id === selection);
   const primary = selected?.studio || studio;
   const secondary = selected ? selected.lifestyle : lifestyle;
@@ -56,7 +57,10 @@ export function CardMedia({
   const destination = selected
     ? path + '?variant=' + encodeURIComponent(selected.id)
     : path;
-  const visible = colours.slice(0, 4);
+  const initial = colours.find(item => item.id === card.initialVariant);
+  const visible = initial && !colours.slice(0, 4).includes(initial)
+    ? [initial, ...colours.slice(0, 3)]
+    : colours.slice(0, 4);
   const soldOut = selected?.unavailable ?? card.soldOut;
   return (
     <article className="product-card" data-sold-out={soldOut || undefined}>
@@ -122,7 +126,7 @@ export function CardMedia({
                 .filter(Boolean)
                 .join(' · ')}
               title={colour.name}
-              onClick={() => setSelection(colour.id)}
+              onClick={() => setSelection({ initial: card.initialVariant, id: colour.id })}
             >
               <span style={{ backgroundColor: colour.hex }} />
             </button>

@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { documentCopy } from '@/lib/document-copy';
-import { Check, MessageCircle } from 'lucide-react';
 import { Gallery } from './gallery';
 import { RestockForm } from './restock-form';
 import { addBasket, Quantity, type BasketItem } from './basket';
@@ -36,6 +35,8 @@ export function VariantShowcase({
   category,
   description,
   dimensions,
+  fulfillment,
+  privacy,
   placeholder,
   wholesale,
   restockAvailable,
@@ -50,6 +51,8 @@ export function VariantShowcase({
   category: string;
   description: string;
   dimensions?: ReactNode;
+  fulfillment?: ReactNode;
+  privacy: boolean;
   placeholder: boolean;
   restockAvailable: boolean;
   onlineOrder: boolean;
@@ -78,6 +81,17 @@ export function VariantShowcase({
   const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
   const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Order on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
   const canOrder = !option.unavailable && Boolean(option.price);
+  const unavailableHelp = { tr: 'Stok durumunu sorun', en: 'Ask about availability', ar: 'استفسر عن التوفر', ru: 'Узнать о наличии' }[locale];
+  const askPrice = { tr: 'Fiyat ve sipariş bilgisi alın', en: 'Ask about price and ordering', ar: 'استفسر عن السعر والطلب', ru: 'Узнать цену и как заказать' }[locale];
+  const askIntro = (option.unavailable ? {
+    tr: 'Merhaba, bu ürün yeniden ne zaman stokta olur?', en: 'Hi, when will this product be back in stock?',
+    ar: 'مرحبًا، متى سيتوفر هذا المنتج مجددًا؟', ru: 'Здравствуйте! Когда этот товар снова будет в наличии?',
+  } : {
+    tr: 'Merhaba, bu ürünün fiyatını ve nasıl sipariş verebileceğimi öğrenebilir miyim?',
+    en: 'Hi, could you tell me the price and how to order this product?',
+    ar: 'مرحبًا، ما سعر هذا المنتج وكيف يمكنني طلبه؟', ru: 'Здравствуйте! Подскажите цену и как заказать этот товар.',
+  })[locale];
+  const helpPath = number ? whatsApp(number, [askIntro, productLine, url].join('\n')) : '/' + locale + '/iletisim';
   return (
     <div className="product-detail">
       <Gallery
@@ -166,9 +180,8 @@ export function VariantShowcase({
                 }}
                 label={loc(copy.quantity, locale)}
               />}
-              {onlineOrder && <button
+              {onlineOrder && canOrder && <button
                 className="button button-dark"
-                disabled={!canOrder}
                 onClick={() =>
                   setAdded(
                     addBasket({
@@ -184,17 +197,23 @@ export function VariantShowcase({
                   )
                 }
               >
-                {added && <Check size={16} />}{' '}
                 {saleText(locale, added ? 'added' : 'add')}
               </button>}
               {number && canOrder && (
                 <a className="button product-wa-order" href={quick} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={17} aria-hidden="true" />{waOrder}
+                  {waOrder}
                 </a>
               )}
             </div>
-            {option.unavailable && restockAvailable && <RestockForm key={option.id} locale={locale} product={item.id} variant={option.id} />}
-            {!option.unavailable && <Link className="text-link" href={'/' + locale + '/iletisim'}>{bulkLabel}</Link>}
+            {option.unavailable && restockAvailable ? (
+              <RestockForm key={option.id} locale={locale} product={item.id} variant={option.id} privacy={privacy} />
+            ) : option.unavailable || !option.price || (!onlineOrder && !number) ? (
+              <Link className="button button-outline" href={helpPath} target={number ? '_blank' : undefined} rel={number ? 'noopener noreferrer' : undefined}>
+                {option.unavailable ? unavailableHelp : askPrice}
+              </Link>
+            ) : null}
+            {canOrder && (onlineOrder || number) && <Link className="text-link" href={'/' + locale + '/iletisim'}>{bulkLabel}</Link>}
+            {fulfillment}
           </div>
         )}
       </div>
