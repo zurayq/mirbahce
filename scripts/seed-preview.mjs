@@ -28,6 +28,15 @@ try {
   if (Number(existing)) throw new Error('Preview seed only runs against an empty catalogue.');
   const data = typeof site.data === 'string' ? JSON.parse(site.data) : site.data;
   data.showPrices = true;
+  const kvkk = data.pages.find(page => page.slug === 'kvkk');
+  if (!kvkk) throw new Error('Preview fixture needs the KVKK page.');
+  kvkk.published = true;
+  kvkk.content.description = {
+    tr: 'Yalnızca test ortamı. Gerçek kişisel veri girmeyin.',
+    en: 'Disposable preview only. Do not enter real personal data.',
+    ar: 'هذه معاينة للاختبار فقط. لا تدخل بيانات شخصية حقيقية.',
+    ru: 'Только тестовый просмотр. Не вводите реальные персональные данные.',
+  };
   await cx.execute('UPDATE site SET data=? WHERE id=1', [JSON.stringify(data)]);
   const ids = new Map();
   for (const cat of categories) {

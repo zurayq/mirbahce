@@ -7,7 +7,7 @@ import {
   publicSite,
   publicUrl,
 } from './store';
-import { sales, type Inventory } from './commerce';
+import { checkoutPrivacyNotice, sales, type Inventory } from './commerce';
 import { rows } from './db';
 import { hasTrackedStock, verifiedAvailability } from './stock';
 import { validGtin } from './identifiers';
@@ -37,6 +37,7 @@ export async function googleFeed() {
   const ready =
     site.merchantFeed &&
     settings.enabled &&
+    Boolean(checkoutPrivacyNotice(site, 'tr')) &&
     settings.delivery &&
     settings.regions.length > 0 &&
     site.currency === 'TRY' &&

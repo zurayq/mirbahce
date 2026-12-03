@@ -127,8 +127,8 @@ try {
   const id=fixture.id, variant='blue';
   const baseline=await qty(id,variant);assert.equal(baseline,1,'Start with fresh preview stock');
   const selection={locale:'en',method:'delivery',region:'Ankara',items:[{id,variant,quantity:1}]};
-  const {review}=await data(await guest.put('/api/checkout',{data:selection}),200);
-  const input={...selection,id:randomUUID(),name:'Preview Customer',email:'shopper@example.invalid',phone:'5555555555',company:'',message:'',website:'',district:'Çankaya',address:'Preview street 10',pin:{lat:39.9334,lng:32.8597},acknowledge:true,review};
+  const {review,noticeVersion}=await data(await guest.put('/api/checkout',{data:selection}),200);
+  const input={...selection,id:randomUUID(),name:'Preview Customer',email:'shopper@example.invalid',phone:'5555555555',company:'',message:'',website:'',district:'Çankaya',address:'Preview street 10',pin:{lat:39.9334,lng:32.8597},acknowledge:true,privacyAcknowledged:true,noticeVersion,review};
   await data(await guest.post('/api/checkout',{data:{...input,address:''}}),400);
   pass('Server rejects missing delivery address',await qty(id,variant)===1);
   const saved=await data(await guest.post('/api/checkout',{data:input}),201);

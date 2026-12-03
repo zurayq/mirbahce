@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { CardGrid, SectionTitle } from '@/components/showroom';
 import { VariantShowcase } from '@/components/variant-showcase';
 import { rows } from '@/lib/db';
-import { sales } from '@/lib/commerce';
+import { checkoutPrivacyNotice, sales } from '@/lib/commerce';
 import {
   hasTrackedStock,
   verifiedAvailability,
@@ -192,7 +192,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
         }
       : null;
   const url = publicUrl(path);
-  const canShowOffer = settings.seo.index && data.seo.index && saleSettings.enabled &&
+  const onlineOrder = saleSettings.enabled && Boolean(checkoutPrivacyNotice(settings, locale));
+  const canShowOffer = settings.seo.index && data.seo.index && onlineOrder &&
     translatedLocales(data.name,settings).includes(locale);
   const structuredOverall = {
     '@context': 'https://schema.org',
@@ -304,7 +305,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         )}
         placeholder={data.placeholder}
         wholesale={wholesale}
-        onlineOrder={saleSettings.enabled}
+        onlineOrder={onlineOrder}
         restockAvailable={(!data.variants.length || variants.length > 0) && options.some(option => option.unavailable) && await restockAvailable()}
       />
       <div className="product-information product-information-clean">

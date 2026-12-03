@@ -12,7 +12,7 @@ import {
   site,
   categories,
 } from './store';
-import { loc, type Product } from './model';
+import { loc, type Locale, type Product, type Site } from './model';
 import {
   defaultSales,
   type SaleSettings,
@@ -38,6 +38,17 @@ export type OrderRow = {
 };
 const hash = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export function checkoutPrivacyNotice(store: Pick<Site, 'pages'>, locale: Locale) {
+  const page = store.pages.find(page => page.slug === 'kvkk' && page.published);
+  if (!page) return null;
+  const translations = [page.content.title.tr, page.content.description.tr,
+    loc(page.content.title, locale), loc(page.content.description, locale)];
+  if (translations.some(value => !value?.trim() || /^(taslak|draft|مسودة|проект)(?:\s|[·:.-]|$)/iu.test(value.trim()))) return null;
+  return {
+    href: '/' + locale + '/kurumsal/' + page.slug,
+    version: hash({ locale, slug: page.slug, content: page.content, gallery: page.gallery }),
+  };
+}
 export async function sales(cx?: PoolConnection) {
   const [settings] = await rows<{ data: unknown }>(
     'SELECT data FROM commerce_settings WHERE id=1',
@@ -76,7 +87,7 @@ export async function lookupOrder(id: string, token: string) {
 export async function review(
   selection: Selection,
   cx?: PoolConnection,
-): Promise<{ summary: Summary; review: string }> {
+): Promise<{ summary: Summary; review: string; noticeVersion: string }> {
   const [settings, store, cats, active] = await Promise.all([
     sales(cx),
     site(cx),
@@ -85,6 +96,9 @@ export async function review(
   ]);
   if (!settings.enabled || !store.languages.includes(selection.locale))
     throw new HttpError(409, 'Doğrudan sipariş kapalı.');
+  const notice = checkoutPrivacyNotice(store, selection.locale);
+  if (!notice)
+    throw new HttpError(409, 'KVKK Aydınlatma Metni yayınlanana kadar sipariş alınamıyor.');
   const region = settings.regions.find(
     (item) => item.name === selection.region,
   );
@@ -208,7 +222,7 @@ export async function review(
       selection.method === 'pickup' ? settings.pickupAddress : region!.name,
     policies: settings.policies,
   };
-  return { summary, review: hash({ summary, method: selection.method }) };
+  return { summary, noticeVersion: notice.version, review: hash({ summary, method: selection.method, noticeVersion: notice.version }) };
 }
 
 export async function submitOrder(input: OrderInput) {
@@ -226,6 +240,8 @@ export async function submitOrder(input: OrderInput) {
       return { path: trackingPath(input.id, input.locale) };
     }
     const result = await review(input, cx);
+    if (input.noticeVersion !== result.noticeVersion)
+      throw new HttpError(409, 'KVKK Aydınlatma Metni değişti. Sayfayı yenileyip metni tekrar okuyun.');
     if (input.review !== result.review)
       throw new HttpError(
         409,
@@ -240,6 +256,7 @@ export async function submitOrder(input: OrderInput) {
       ...result.summary,
       method: input.method,
       name: input.name,
+      privacyNotice: { version: result.noticeVersion, acknowledgedAt: new Date().toISOString() },
       phone: input.phone,
       company: input.company,
       ...(input.address.trim() && input.pin ? {pin: input.pin} : {}),

@@ -8,7 +8,7 @@ import { consentCookie } from '@/lib/privacy';
 import { Header, Footer } from '@/components/showroom';
 import { catalogue, publicSite } from '@/lib/store';
 import { populatedCategories } from '@/lib/home-catalogue';
-import { sales } from '@/lib/commerce';
+import { checkoutPrivacyNotice, sales } from '@/lib/commerce';
 import { isLocale } from '@/lib/model';
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +36,7 @@ export default async function PublicLayout({
   if (!settings.languages.includes(locale)) notFound();
   return (
     <>
-      <Header site={settings} cats={navigationCats} cards={cards} locale={locale} ordering={saleSettings.enabled} />
+      <Header site={settings} cats={navigationCats} cards={cards} locale={locale} ordering={saleSettings.enabled && Boolean(checkoutPrivacyNotice(settings, locale))} />
       {children}
       <Footer site={settings} cats={navigationCats} locale={locale} />
       {process.env.INDEXING_DISABLED !== 'true' && <StorefrontMetrics locale={locale} choice={choice}

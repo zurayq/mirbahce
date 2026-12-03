@@ -61,6 +61,8 @@ export const orderInput = checkoutSelection.extend({
   address: text(600),
   pin: z.object({lat:z.number().min(-85).max(85),lng:z.number().min(-180).max(180)}).nullable().optional(),
   acknowledge: z.literal(true),
+  privacyAcknowledged: z.literal(true, { error: 'KVKK Aydınlatma Metni’ni okuduğunuzu onaylayın.' }),
+  noticeVersion: z.string().regex(/^[a-f0-9]{64}$/),
   review: z.string().regex(/^[a-f0-9]{64}$/),
 });
 export type Selection = z.infer<typeof checkoutSelection>;
@@ -136,4 +138,5 @@ export type Snapshot = Summary & {
   message: string;
   address: string;
   pin?: {lat:number;lng:number};
+  privacyNotice?: { version: string; acknowledgedAt: string };
 };

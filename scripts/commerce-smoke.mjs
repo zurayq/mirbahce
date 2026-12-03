@@ -95,6 +95,9 @@ try {
     JSON.stringify({
       ...settings,
       showPrices: true,
+      pages: settings.pages.map(page => page.slug === 'kvkk' ? {
+        ...page, published: true, content: { ...page.content, description: t('Test fixture only. Do not enter real data.') },
+      } : page),
       languages: ['tr', 'en', 'ar', 'ru'],
     }),
   ]);
@@ -188,6 +191,8 @@ try {
     district: 'QA District',
     address: 'QA Street 100',
     acknowledge: true,
+    privacyAcknowledged: true,
+    noticeVersion: review.noticeVersion,
     review: review.review,
   };
   await body(
@@ -196,6 +201,18 @@ try {
     }),
     409,
   );
+  await body(await guest.post('/api/checkout', {
+    data: { ...order, id: ids[0], privacyAcknowledged: undefined },
+  }), 400);
+  await body(await guest.post('/api/checkout', {
+    data: { ...order, id: ids[0], privacyAcknowledged: false },
+  }), 400);
+  await body(await guest.post('/api/checkout', {
+    data: { ...order, id: ids[0], noticeVersion: '0'.repeat(64) },
+  }), 409);
+  assert.equal(await quantity(), 5, 'Missing or stale notice acknowledgment must not reserve inventory');
+  const [[prior]] = await conn.execute('SELECT id FROM commerce_orders WHERE id=?', [ids[0]]);
+  assert.equal(prior, undefined, 'The server must not store an order without the notice acknowledgment');
   const first = await body(
     await guest.post('/api/checkout', { data: { ...order, id: ids[0] } }),
     201,
@@ -208,6 +225,10 @@ try {
     first,
   );
   await body(await guest.post('/api/checkout', { data: { ...order, id: ids[1] } }), 409);
+  const [[saved]] = await conn.execute('SELECT snapshot FROM commerce_orders WHERE id=?', [ids[0]]);
+  const snapshot = typeof saved.snapshot === 'string' ? JSON.parse(saved.snapshot) : saved.snapshot;
+  assert.equal(snapshot.privacyNotice.version, review.noticeVersion);
+  assert.ok(Number.isFinite(Date.parse(snapshot.privacyNotice.acknowledgedAt)));
   assert.equal(await quantity(), 2, 'Checkout immediately reserves the order stock');
   const update = (id, status) => put({ kind: 'order', id, status, paid: false, notes: '' });
   const winner = ids[0];
@@ -325,7 +346,7 @@ try {
   const pickupReview = await body(await guest.put('/api/checkout', { data: pickup }), 200);
   assert.equal(pickupReview.summary.shipping, '0.00');
   const pickupOrder = await body(await guest.post('/api/checkout', { data: {
-    ...order, ...pickup, id: pickupId, address: '', district: '', review: pickupReview.review,
+    ...order, ...pickup, id: pickupId, address: '', district: '', review: pickupReview.review, noticeVersion: pickupReview.noticeVersion,
   } }), 201);
   assert.equal((await guest.get(pickupOrder.path)).status(), 200);
   const adminPage = await browser.newPage({

@@ -14,11 +14,11 @@ const CheckoutMap=dynamic(()=>import('./checkout-map').then(module=>module.Check
 export function Checkout({
   locale,
   settings,
-  privacy,
+  notice,
 }: {
   locale: Locale;
   settings: SaleSettings;
-  privacy: boolean;
+  notice: { href: string; version: string };
 }) {
   const basket = useBasket();
   const items = basket.filter(item=>Boolean(item.priceLabel));
@@ -37,6 +37,7 @@ export function Checkout({
     ru: ['Необязательно', 'Обязательно'],
   }[locale][delivery ? 1 : 0];
   const [approved, setApproved] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [result, setResult] = useState<{
     summary: Summary;
     review: string;
@@ -80,6 +81,8 @@ export function Checkout({
                 address: form?.get('address') || '',
                 pin: address.trim() ? pin : null,
                 acknowledge: approved,
+                privacyAcknowledged,
+                noticeVersion: notice.version,
                 review: current?.review,
               }
             : selection,
@@ -89,6 +92,8 @@ export function Checkout({
       if (!response.ok) {
         if (submit && response.status === 409) {
           setResult(undefined);
+          setPrivacyAcknowledged(false);
+          setApproved(false);
           requestId.current = '';
         }
         setError(
@@ -102,6 +107,12 @@ export function Checkout({
         saveBasket(basket.filter(item=>!item.priceLabel));
         window.location.assign(data.path);
       } else {
+        if (data.noticeVersion !== notice.version) {
+          setResult(undefined);
+          setPrivacyAcknowledged(false);
+          setError(text('kvkkChanged'));
+          return;
+        }
         setResult({ ...data, selection: signature });
         setApproved(false);
         requestId.current = '';
@@ -128,12 +139,13 @@ export function Checkout({
         onSubmit={(event) => {
           event.preventDefault();
           if (!current) void send(false);
-          else if (approved) void send(true, new FormData(event.currentTarget));
+          else if (approved && privacyAcknowledged) void send(true, new FormData(event.currentTarget));
         }}
       >
         <div className="checkout-details">
         <fieldset className="checkout-contact">
           <legend>{text('contactDetails')}</legend>
+          <p className="checkout-privacy"><Link href={notice.href} target="_blank" rel="noopener noreferrer">{text('kvkkNotice')}</Link></p>
           <div className="two-fields">
           <label className="input-label">
             {text('name')}
@@ -225,7 +237,6 @@ export function Checkout({
           {text('notes')}
           <textarea name="message" maxLength={3500} />
         </label>
-        {privacy && <p className="checkout-privacy"><Link href={'/'+locale+'/kurumsal/gizlilik'}>{{tr:'Gizlilik bilgileri',en:'Privacy information',ar:'معلومات الخصوصية',ru:'Информация о конфиденциальности'}[locale]}</Link></p>}
         </div>
       <section className="quote-summary" aria-live="polite">
         <h2>{text('orderSummary')}</h2>
@@ -249,6 +260,11 @@ export function Checkout({
         <div className="checkout-final">
         {current && (
           <>
+            <label className="checkout-method">
+              <input type="checkbox" name="privacyAcknowledged" checked={privacyAcknowledged}
+                onChange={(event) => setPrivacyAcknowledged(event.target.checked)} required />
+              {text('kvkkRead')}
+            </label>
             <p className="prose-copy">{current.summary.policies}</p>
             <label className="checkout-method">
               <input
@@ -263,7 +279,7 @@ export function Checkout({
         )}
         {error && <div className="checkout-help"><p role="alert" className="form-error">{error}</p></div>}
         <div className="action-row">
-          <button type="submit" className="button button-dark" disabled={busy || Boolean(current && !approved)}>
+          <button type="submit" className="button button-dark" disabled={busy || Boolean(current && (!approved || !privacyAcknowledged))}>
             {text(current ? 'submit' : 'review')}
           </button>
         </div>

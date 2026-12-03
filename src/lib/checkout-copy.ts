@@ -1,6 +1,11 @@
 import { languageIndex } from './commerce-model';
 import type { Locale } from './model';
 const messages = {
+  kvkkNotice: ['KVKK Aydınlatma Metni', 'KVKK privacy notice', 'إشعار الخصوصية بموجب قانون حماية البيانات التركي', 'Уведомление о конфиденциальности KVKK'],
+  kvkkContact: ['İletişime geçin', 'Contact us', 'تواصل معنا', 'Связаться с нами'],
+  kvkkRead: ['KVKK Aydınlatma Metni’ni okudum.', 'I have read the KVKK privacy notice.', 'قرأت إشعار الخصوصية بموجب قانون حماية البيانات التركي.', 'Я прочитал уведомление о конфиденциальности KVKK.'],
+  kvkkUnavailable: ['Şu anda online sipariş alınamıyor. Sipariş için bizimle iletişime geçin.', 'Online ordering is unavailable right now. Contact us to order.', 'الطلب عبر الإنترنت غير متاح حاليًا. تواصل معنا للطلب.', 'Онлайн-заказ пока недоступен. Свяжитесь с нами, чтобы заказать.'],
+  kvkkChanged: ['KVKK Aydınlatma Metni değişti. Sayfayı yenileyip metni tekrar okuyun.', 'The privacy notice changed. Refresh this page and read the updated notice.', 'تم تحديث إشعار الخصوصية. حدّث الصفحة واقرأ الإشعار الجديد.', 'Уведомление изменилось. Обновите страницу и прочитайте его заново.'],
   contactDetails: ['İletişim bilgileriniz', 'Your contact details', 'بيانات التواصل', 'Ваши контактные данные'],
   paymentMethod: ['Nasıl ödemek istersiniz?', 'How would you like to pay?', 'كيف تود الدفع؟', 'Как вы хотите оплатить заказ?'],
   orderSummary: ['Sipariş özeti', 'Order summary', 'ملخص الطلب', 'Состав заказа'],
