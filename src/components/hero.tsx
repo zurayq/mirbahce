@@ -7,6 +7,8 @@ import { loc, type Locale, type Section } from '@/lib/model';
 import { localizeLink } from '@/lib/paths';
 import { Picture } from './pictures';
 
+const terracePlaceholder = 'data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAAAwBQCdASogABIAPwVwrk+rpqQiMAgBcCCJYgCnFCPyYlx65TCevYv+LHLHUIZz0tUmgAD+ZsQvwTHmigI3idglekWNDkjVoTte+XZfblHEbJtnIlWRw3Ygs+t1G0BSI/Ov1YRM0knyW4U8GBs8xvoWHJMr8GxvZLH1z/ZFGmssXrEnxBl8X1yTH60KkEEwVXTbDJ/cTq59eLgE4GsYEGHcgbFoai3FVekOGc60c3nbeYnsm8J8P0QhRleBoAAA';
+
 export function Hero({
   slides,
   locale,
@@ -29,14 +31,6 @@ export function Hero({
         duration: 1.25,
         ease: 'power2.out',
         clearProps: 'transform',
-      });
-      gsap.from('.hero-copy > *', {
-        opacity: 0,
-        y: 12,
-        duration: 0.55,
-        stagger: 0.07,
-        ease: 'power2.out',
-        clearProps: 'all',
       });
       if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
         const photo = frame.current?.querySelector('.hero-image');
@@ -75,6 +69,7 @@ export function Hero({
             locale={locale}
             sizes="100vw"
             priority={selected === 0}
+            blurDataURL={slide.image.src === '/assets/editorial/olive-terrace.webp' ? terracePlaceholder : undefined}
           />
         </div>
       )}

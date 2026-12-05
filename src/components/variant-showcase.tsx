@@ -40,6 +40,7 @@ export function VariantShowcase({
   placeholder,
   wholesale,
   restockAvailable,
+  ordering,
 }: {
   locale: Locale;
   item: Omit<BasketItem, 'variant' | 'variantName' | 'quantity'>;
@@ -54,6 +55,7 @@ export function VariantShowcase({
   noticeHref?: string;
   placeholder: boolean;
   restockAvailable: boolean;
+  ordering: boolean;
   wholesale: {
     minimum: number;
     increment: number;
@@ -78,7 +80,7 @@ export function VariantShowcase({
   const quick = whatsApp(number, message);
   const bulkLabel = { tr: 'Toplu sipariş için iletişime geçin', en: 'Ask about a bulk order', ar: 'استفسر عن طلب كمية كبيرة', ru: 'Узнать об оптовом заказе' }[locale];
   const waOrder = { tr: 'WhatsApp ile sipariş ver', en: 'Order on WhatsApp', ar: 'اطلب عبر واتساب', ru: 'Заказать в WhatsApp' }[locale];
-  const canAddToCart = !option.unavailable;
+  const canAddToCart = ordering && !option.unavailable && Boolean(option.price);
   const unavailableHelp = { tr: 'Stok durumunu sorun', en: 'Ask about availability', ar: 'استفسر عن التوفر', ru: 'Узнать о наличии' }[locale];
   const quotePath = '/' + locale + '/teklif?' + new URLSearchParams({
     product: item.slug, variant: option.id, quantity: String(quantity),
@@ -190,6 +192,11 @@ export function VariantShowcase({
               >
                 {saleText(locale, added ? 'added' : 'add')}
               </button>}
+              {!canAddToCart && !option.unavailable && (
+                <Link className="button button-dark" href={quotePath}>
+                  {saleText(locale, 'confirmPrice')}
+                </Link>
+              )}
               {number && !option.unavailable && (
                 <a className="button product-wa-order" href={quick} target="_blank" rel="noopener noreferrer">
                   {waOrder}

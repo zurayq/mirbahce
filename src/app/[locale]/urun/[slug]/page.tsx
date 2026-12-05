@@ -282,6 +282,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </dl> : <Link className="text-link" href={base + '/iletisim'}>{askForDimensions[locale]}</Link>}
           </section>
         )}
+        ordering={saleSettings.enabled && Boolean(notice)}
         noticeHref={notice?.href}
         fulfillment={(saleSettings.enabled || returns) && (
           <section className="product-fulfillment">

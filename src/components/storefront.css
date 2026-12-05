@@ -368,10 +368,22 @@ img.image-focal,
   inset-inline: 0;
   inset-block-end: 0;
 }
+.catalogue-page .breadcrumbs {
+  margin-block-end: 14px;
+}
+.catalogue-page .category-tabs {
+  margin-block-end: 12px;
+}
+@media (min-width: 681px) {
+  .catalogue-page .product-picture {
+    aspect-ratio: 1.2;
+  }
+}
 .catalogue-page .catalogue-intro {
   background: transparent;
   border: 0;
-  padding: 12px 0;
+  padding: 4px 0;
+  margin-block-end: 14px;
   align-items: center;
 }
 .catalogue-page .catalogue-intro h1 {

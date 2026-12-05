@@ -8,6 +8,7 @@ export function Picture({
   locale,
   sizes = '(max-width: 720px) 100vw, 40vw',
   priority = false,
+  blurDataURL,
   fallback,
   decorative = false,
   eager = false,
@@ -18,6 +19,7 @@ export function Picture({
   locale: Locale;
   sizes?: string;
   priority?: boolean;
+  blurDataURL?: string;
   fallback?: string;
   decorative?: boolean;
   eager?: boolean;
@@ -37,6 +39,8 @@ export function Picture({
       fill
       sizes={sizes}
       preload={priority}
+      placeholder={blurDataURL ? 'blur' : 'empty'}
+      blurDataURL={blurDataURL}
       loading={!priority && eager ? 'eager' : undefined}
       onLoad={onLoad}
       onError={onError}
