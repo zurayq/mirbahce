@@ -100,7 +100,7 @@ export async function Catalogue({
         (availability && availability !== actual) ||
         (settings.showPrices && maxPrice && (!price || !(Number(price.final) <= Number(maxPrice))))
       ) return [];
-      return [{ variant: option?.hex ? option.id : '', price: price ? Number(price.final) : null }];
+      return [{ variant: option?.id ?? '', price: price ? Number(price.final) : null }];
     });
     if (priceSort) matched.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     if (matched[0]) selected.set(product.id, matched[0]);
@@ -127,10 +127,10 @@ export async function Catalogue({
   );
   const shown = filtered
     .slice((current - 1) * pageLength, current * pageLength)
-    .map((product) => ({
-      ...toCard(product, settings, active, cats, locale, stock),
-      initialVariant: selected.get(product.id)?.variant,
-    }));
+    .map((product) => {
+      const card = toCard(product, settings, active, cats, locale, stock);
+      return { ...card, initialVariant: selected.get(product.id)?.variant || card.initialVariant };
+    });
   const trail = [
     { label: loc(copy.home, locale), path: base },
     { label: loc(copy.all, locale), path: base + '/urunler' },

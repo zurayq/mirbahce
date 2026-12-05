@@ -51,16 +51,17 @@ export function CardMedia({
   const selection = picked && picked.initial === card.initialVariant ? picked.id : card.initialVariant;
   const selected = colours.find((item) => item.id === selection);
   const primary = selected?.studio || studio;
-  const secondary = selected ? selected.lifestyle : lifestyle;
+  const secondary = selected?.studio ? selected.lifestyle : lifestyle;
   const price = selected?.price ?? card.price;
   const original = selected?.original ?? card.original;
   const destination = selected
     ? path + '?variant=' + encodeURIComponent(selected.id)
     : path;
-  const initial = colours.find(item => item.id === card.initialVariant);
-  const visible = initial && !colours.slice(0, 4).includes(initial)
-    ? [initial, ...colours.slice(0, 3)]
-    : colours.slice(0, 4);
+  const swatches = colours.filter(item => item.hex);
+  const initial = swatches.find(item => item.id === card.initialVariant);
+  const visible = initial && !swatches.slice(0, 4).includes(initial)
+    ? [initial, ...swatches.slice(0, 3)]
+    : swatches.slice(0, 4);
   const soldOut = selected?.unavailable ?? card.soldOut;
   return (
     <article className="product-card" data-sold-out={soldOut || undefined}>
@@ -131,16 +132,16 @@ export function CardMedia({
               <span style={{ backgroundColor: colour.hex }} />
             </button>
           ))}
-          {colours.length > visible.length && (
+          {swatches.length > visible.length && (
             <Link
               href={destination}
               aria-label={
                 loc(copy.variant, locale) +
                 ' +' +
-                (colours.length - visible.length)
+                (swatches.length - visible.length)
               }
             >
-              +{colours.length - visible.length}
+              +{swatches.length - visible.length}
             </Link>
           )}
         </div>

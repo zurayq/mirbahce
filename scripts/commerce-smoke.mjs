@@ -96,7 +96,7 @@ try {
       ...settings,
       showPrices: true,
       pages: settings.pages.map(page => page.slug === 'kvkk' ? {
-        ...page, published: true, content: { ...page.content, description: t('Test fixture only. Do not enter real data.') },
+        ...page, published: true, content: { ...page.content, title: t('Privacy notice'), description: t('Test fixture only. Do not enter real data.') },
       } : page),
       languages: ['tr', 'en', 'ar', 'ru'],
     }),
@@ -157,6 +157,14 @@ try {
     }),
     200,
   );
+  await conn.query('UPDATE products SET price=NULL WHERE id=?', [product]);
+  const english = await guest.get('/en/urunler?q=QA+Commerce');
+  const card = (await english.text()).match(/<article class="product-card"[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.ok(card.includes('QA Commerce') && card.includes('70.00') && card.includes('?variant=green'),
+    'Catalogue card shows the public variant-only price and links to the same variant');
+  const englishProduct = await guest.get('/en/urun/' + slug + '?variant=green');
+  assert.ok(/>Add to (cart|bag)<\/button>/i.test(await englishProduct.text()),
+    'A priced variant has Add to cart on the English product page');
   const selection = {
     locale: 'ru',
     method: 'delivery',
@@ -233,6 +241,11 @@ try {
   const update = (id, status) => put({ kind: 'order', id, status, paid: false, notes: '' });
   const winner = ids[0];
   await body(await stock(null, false, 2), 409);
+  const preview = await body(await put({ kind: 'order-preview', id: winner, paid: false }), 200);
+  assert.match(preview.html, /bgcolor="#163e32"/);
+  assert.match(preview.html, /data:image\/png;base64,/);
+  assert.match(preview.html, /QA Commerce/);
+  assert.match(preview.html, /178,00/);
   await body(await update(winner, 'accepted'), 200);
   await body(await update(winner, 'accepted'), 200);
   assert.equal(await quantity(), 2, 'Accepting a reserved order does not decrement stock again');
