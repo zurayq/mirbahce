@@ -525,6 +525,8 @@ export function RequestDetails({ row }: { row: RequestRow }) {
   const [status, setStatus] = useState(row.status);
   const [notes, setNotes] = useState(row.notes);
   const action = useAction();
+  const [deleted, setDeleted] = useState(false);
+  if (deleted) return null;
   return (
     <details className="request-record">
       <summary>
@@ -627,6 +629,20 @@ export function RequestDetails({ row }: { row: RequestRow }) {
               Bildirimi gönder
             </Button>
           )}
+          <Button
+            type="button"
+            variant="danger"
+            disabled={action.busy}
+            onClick={async () => {
+              if (!window.confirm('Bu talebi kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.')) return;
+              if (await action.run(() => api('request-delete', { id: row.id }), 'Talep silindi.')) {
+                setDeleted(true);
+              }
+            }}
+          >
+            <Trash2 size={16} />
+            Talebi sil
+          </Button>
         </div>
         <Feedback message={action.message} error={action.error} />
       </div>

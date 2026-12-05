@@ -663,6 +663,14 @@ export async function mutate(action: string, raw: unknown, adminId: string) {
         );
         break;
       }
+      case 'request-delete': {
+        const value = z.object({ id }).parse(raw);
+        requireOne(
+          (await execute('DELETE FROM requests WHERE id=?', [value.id], cx))
+            .affectedRows,
+        );
+        return { id: value.id };
+      }
       case 'redirect': {
         const value = redirectSchema.parse(raw);
         const source = value.source.replace(/\/$/, '') || '/';
