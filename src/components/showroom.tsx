@@ -29,6 +29,7 @@ import { BasketIcon } from './basket';
 import { CardMedia, type CardColour } from './card-media';
 import { Language } from './language';
 import { Hero } from './hero';
+import { heroEditorialSlides } from '@/lib/hero-carousel';
 import { FeaturedCarousel, MegaNavigation } from './home-navigation';
 import { categoryCards, featuredCards, homeLabels, populatedCategories, primaryCategories, shortcutIllustration, type NavigationCard } from '@/lib/home-catalogue';
 import { Picture } from './pictures';
@@ -370,7 +371,7 @@ export function HomeSections({
   const sections = site.order.map(({ key, visible }) => {
     if (!visible) return null;
     if (key === 'hero')
-      return <Hero key={key} slides={site.slides} locale={locale} />;
+      return <Hero key={key} slides={site.slides.length === 1 ? [...site.slides, ...heroEditorialSlides] : site.slides} locale={locale} />;
     if (key === 'categories' && shortcuts.length)
       return (
         <section key={key} className="shell category-strip mb-category-main" id={key} aria-labelledby="shop-category-heading">
