@@ -111,3 +111,11 @@
 @media (prefers-reduced-motion: reduce) {
   .mb-mega-panel, .mb-shortcut-image, .mb-shortcut-grid a, .category-strip .category-image img { transition: none; }
 }
+
+/* The two Event Furniture previews are portrait product photos. */
+.mb-mega-panel:has(.mb-mega-heading[href$="/kategori/organizasyon-mobilyalari"]) .mb-mega-pictures > a {
+  background: #f4f2ef;
+}
+.mb-mega-panel:has(.mb-mega-heading[href$="/kategori/organizasyon-mobilyalari"]) .mb-mega-pictures img {
+  object-fit: contain;
+}
